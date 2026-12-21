@@ -99,6 +99,19 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 #mapui .btn.g{background:#fff;color:var(--ink2);border:1.5px solid #0a0a0f12}
 #mapui .fld{background:#fff;border-radius:16px;box-shadow:0 2px 10px #0a0a0f0a}
 #mapui .fld input::placeholder{color:var(--mute2)}
+#mapui .frow{display:flex;align-items:stretch;gap:10px;margin-bottom:8px}
+#mapui .frow .fld{flex:1;margin-bottom:0}
+#mapui .fbtn{flex:none;width:52px;border-radius:16px;background:#fff;box-shadow:0 2px 10px #0a0a0f0a;display:grid;place-items:center;color:var(--ink2);position:relative}
+#mapui .fbtn.on{background:var(--ink2);color:#fff}
+#mapui .fbtn i{position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:var(--lime);border:2px solid #fff}
+#mapui .fbtn.on i{border-color:var(--ink2)}
+.fpanel{background:#fff;border-radius:20px;box-shadow:0 2px 14px #0a0a0f12;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:4px}
+.fpanel .flab{font:700 11px 'DM Sans';text-transform:uppercase;letter-spacing:.06em;color:var(--mute2);margin-top:8px}
+.fpanel .fwrap{display:flex;flex-wrap:wrap;gap:7px}
+.fpanel .fch{padding:8px 13px;border-radius:999px;background:#f2f2f5;font:700 13px 'DM Sans';color:#3a3a42;white-space:nowrap}
+.fpanel .fch.on{background:var(--ink2);color:#fff}
+.fpanel .fclr{font:700 13px 'DM Sans';color:var(--ink2);padding:6px 11px;border-radius:999px;background:#f2f2f5}
+.fpanel .fnote{display:flex;align-items:center;gap:6px;font:600 12px 'DM Sans';color:var(--mute2);margin-top:8px}
 #mapui .chip{background:#fff;font-weight:700;box-shadow:0 2px 10px #0a0a0f0d}
 #mapui .chip.on{background:var(--ink2);color:#fff}
 #mapui .svc{gap:8px}
@@ -182,8 +195,9 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .reel .ritem .btn.g{background:#ffffff26;color:#fff;border:0}
 .reel .rtop{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:18px;justify-content:center;font:800 16px 'DM Sans';color:#ffffffa8;text-shadow:0 1px 6px #0007;z-index:4}
 .reel .rtop b{color:#fff}
-.reel .rmeta{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.reel .rmeta{display:flex;align-items:center;gap:9px;margin-bottom:6px}
 .reel .rmeta b{font:800 16px 'DM Sans';color:#fff;text-shadow:0 1px 6px #0008}
+.reel .rwhere{display:flex;align-items:center;gap:5px;font:600 12px 'DM Sans';color:#ffffffc9;margin-bottom:8px;text-shadow:0 1px 6px #0008}
 .reel .rfollow{border:1.5px solid #ffffff9e;color:#fff;font:700 12px 'DM Sans';padding:4px 12px;border-radius:999px}
 .reel .rrail{position:absolute;right:8px;bottom:calc(118px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff;z-index:3}
 .reel .ract{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font:700 11px 'DM Sans';text-shadow:0 1px 4px #0007}
@@ -270,9 +284,9 @@ const P=[['p1','s1','Maize meal 10kg','maize,flour',9.5,8.5],['p2','s1','Cooking
 const STAT=['Pending','Accepted','Preparing','Ready','Assigned','Picked up','In transit','Delivered'];const STATC=['Pending','Accepted','Preparing','Ready for collection','Collected'];const ERRSTAT=['Waiting for runner offers','Runner accepted','Item collected','On the way','Completed'];const SL=o=>o.ful==='collect'?STATC:STAT,fin=o=>o.s>=SL(o).length-1;
 const ERR=['Grocery shopping','Parcel collection','Document collection','Pharmacy collection','Other local errand'];
 const FEE=.3,BASE=1,KM=.45;
-let S={tab:'home',cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null}};
+let S={tab:'home',cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mukoto4')||'{}'),{tab:'home',sid:null,show:null,nav:null,mode:'st'})}catch(e){}
-const save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({cart:S.cart,orders:S.orders,errands:S.errands,favs:S.favs}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({cart:S.cart,orders:S.orders,errands:S.errands,favs:S.favs,fulBy:S.fulBy}))}catch(e){}};
 const $=s=>document.querySelector(s),M=n=>'$'+n.toFixed(2),Mp=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0)),pr=p=>p.o||p.p,st=i=>ST.find(s=>s.id===i),pd=i=>P.find(p=>p.id===i);
 const hv=(a,b)=>{const t=x=>x*Math.PI/180,h=Math.sin(t(b[0]-a[0])/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(t(b[1]-a[1])/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const km=s=>+(hv(S.me,s.ll)*1.3).toFixed(1),eta=s=>Math.round(20+km(s)*4+10),fee=s=>+(BASE+KM*km(s)).toFixed(2);
@@ -280,7 +294,30 @@ const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)};
 const groups=()=>{const g={};for(const i in S.cart){const p=pd(i);(g[p.sid]=g[p.sid]||[]).push([p,S.cart[i]])}return g};
 const tot=(sid,it,c)=>{const s=it.reduce((a,[p,q])=>a+pr(p)*q,0),d=c?0:fee(st(sid));return{s,d,f:FEE,t:s+d+FEE}};
-const list=()=>ST.filter(s=>(S.cat==='All'||s.c===S.cat)&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))).sort((a,b)=>km(a)-km(b));
+/* Store list, curated around the shopper: proximity first, then whatever the filter panel asks for. */
+const AREAS=[...new Set(ST.map(s=>s.a.split(',').pop().trim()))].sort();
+const SORTS=[['near','Nearest'],['cheap','Cheapest delivery'],['rating','Top rated']];
+const fulOf=id=>S.fulBy[id]||S.ful;
+const filtOn=()=>{const f=S.filt;return !!(f.area||f.maxKm||f.maxFee||f.minRat||f.sort!=='near')};
+const list=()=>{const f=S.filt;
+const arr=ST.filter(s=>(S.cat==='All'||s.c===S.cat)&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))&&(!f.area||s.a.includes(f.area))&&(!f.maxKm||km(s)<=f.maxKm)&&(!f.maxFee||fee(s)<=f.maxFee)&&(!f.minRat||s.r>=f.minRat));
+const cmp={near:(a,b)=>km(a)-km(b),cheap:(a,b)=>fee(a)-fee(b)||km(a)-km(b),rating:(a,b)=>b.r-a.r||km(a)-km(b)}[f.sort]||((a,b)=>km(a)-km(b));
+return arr.sort(cmp)};
+/* Filter panel beside the search field: area, distance, delivery fee, rating and sort. */
+const fchip=(label,act,v)=>`<button class="fch ${act?'on':''}" data-a="fset" data-v="${v}">${label}</button>`;
+const filtPanel=()=>{const f=S.filt;return `<div class="fpanel">
+<div class="row sp"><b style="font:800 15px 'DM Sans'">Filters</b><button class="fclr" data-a="fclear">Clear all</button></div>
+<span class="flab">Area</span>
+<div class="fwrap">${fchip('Any area',!f.area,'area:')}${AREAS.map(a=>fchip(esc(a),f.area===a,'area:'+a)).join('')}</div>
+<span class="flab">Max distance</span>
+<div class="fwrap">${[[0,'Any'],[2,'2 km'],[5,'5 km'],[10,'10 km'],[20,'20 km']].map(([k,l])=>fchip(l,f.maxKm===k,'maxKm:'+k)).join('')}</div>
+<span class="flab">Max delivery fee</span>
+<div class="fwrap">${[[0,'Any'],[1,'$1'],[2,'$2'],[3,'$3'],[5,'$5']].map(([k,l])=>fchip(l,f.maxFee===k,'maxFee:'+k)).join('')}</div>
+<span class="flab">Rating</span>
+<div class="fwrap">${[[0,'Any'],[3,'3★+'],[4,'4★+'],[4.5,'4.5★+']].map(([k,l])=>fchip(l,f.minRat===k,'minRat:'+k)).join('')}</div>
+<span class="flab">Sort by</span>
+<div class="fwrap">${SORTS.map(([k,l])=>fchip(l,f.sort===k,'sort:'+k)).join('')}</div>
+<span class="fnote">${ic('pin',13)} Curated around your location${S.located?'':' · allow location for exact distances'}</span></div>`};
 const seed=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0);
 const SP={s1:'photo-1542838132-92c53300491e',s2:'photo-1517248135467-4c7edcad34c4',s3:'photo-1587854692152-cbe660dbde88',s4:'photo-1498049794561-7780e7231661',s5:'photo-1586023492125-27b2c045efd7',s6:'photo-1488459716781-31db52582fe9'};
 const CAT={Groceries:SP.s1,Restaurants:SP.s2,Pharmacy:SP.s3,Electronics:SP.s4,Home:SP.s5,Fashion:'photo-1441986300917-64674bd600d8',Wholesale:'photo-1553413077-190dd305871c'},CF=Object.fromEntries(Object.entries(COL).map(([c,v])=>[v,CAT[c]]));
@@ -289,17 +326,18 @@ const img=(kw,w,h,id,fb)=>'background-image:'+[PH[kw]||SP[kw],CF[fb]].filter(Boo
 const sImg=(s,w=640,h=420)=>img(s.id,w,h,s.id,COL[s.c]);
 const UIMG=(k,w)=>`background-image:url(https://images.unsplash.com/${k}?auto=format&fit=crop&q=70&w=${w})`;
 const COLS=[['Forgotten items','All',['photo-1505740420928-5e560c06d30e','photo-1584744982491-665216d95f8b','photo-1584308666744-24d5c474f2ae','photo-1600369672770-985fd30004eb']],['Snacks and drinks','All',['photo-1600271886742-f049cd451bba','photo-1558961363-fa8fdf82db35','photo-1566478989037-eec170784d0b','photo-1511381939415-e44015466834']],['Fresh today','Groceries',['photo-1592924357228-91a4daadcfea','photo-1576045057995-568f588f82fb','photo-1571771894821-ce9b6c11b08e','photo-1582722872445-44dc5f7e3c8f']]];
-/* Reels: short vertical videos a shopper can buy from. Swap the yt ids for your own store Shorts - the caption and the linked product are what the shopper buys or asks about. */
+/* Reels: one product per reel, tied to the shop that sells it. The feed is curated around the shopper: closest shop first. */
 const REELS=[
-{yt:'AW4gc954eG4',pid:'p1',cap:'On sale today - 10kg maize meal down to $8.50 at Avondale Fresh Market.'},
-{yt:'Q7b7St3owO0',pid:'p2',cap:'Cooking oil 2L, $5.20. Stock up before the weekend rush.'},
-{yt:'fhqnelGtb2k',pid:'p3',cap:'Straight from Mbare Musika: ripe tomatoes, $1.80 a kilo.'},
-{yt:'meAYmjpC4qw',pid:'p5',cap:'Sadza and beef stew, ready in about 20 minutes.'},
-{yt:'4F5q3f3HIhI',pid:'p6',cap:'Chicken and chips deal - $4.20, save $0.80.'},
-{yt:'yJvlokYxFXQ',pid:'p13',cap:'Power bank to beat load-shedding, $18.'},
-{yt:'-MpTSrN6F-0',pid:'p16',cap:'Bath towels on sale, $6.50 each.'},
-{yt:'0m7gj1H4-v4',pid:'p18',cap:'Fresh spinach bunches, 60c. Order early, they go fast.'},
-{yt:'Spy0a0A7D4U',pid:'p12',cap:'Earphones marked down to $5.50 this week only.'}];
+{yt:'AW4gc954eG4',pid:'p1',cap:'Maize meal 10kg down to $8.50 at Avondale Fresh Market, Avondale.'},
+{yt:'Q7b7St3owO0',pid:'p2',cap:'Cooking oil 2L, $5.20 at Avondale Fresh Market, Avondale.'},
+{yt:'fhqnelGtb2k',pid:'p3',cap:'Ripe tomatoes, $1.80 a kilo, straight from Mbare Fruit & Veg, Mbare.'},
+{yt:'meAYmjpC4qw',pid:'p5',cap:'Sadza and beef stew, $4.50 at Borrowdale Kitchen, Borrowdale.'},
+{yt:'4F5q3f3HIhI',pid:'p6',cap:'Chicken and chips, $4.20 (save $0.80) at Borrowdale Kitchen, Borrowdale.'},
+{yt:'yJvlokYxFXQ',pid:'p13',cap:'Power bank to beat load-shedding, $18 at Eastlea Tech Hub, Eastlea.'},
+{yt:'-MpTSrN6F-0',pid:'p16',cap:'Bath towels, $6.50 each at Mt Pleasant Home Store, Mt Pleasant.'},
+{yt:'0m7gj1H4-v4',pid:'p18',cap:'Fresh spinach bunches, 60c at Mbare Fruit & Veg, Mbare. Order early, they go fast.'},
+{yt:'Spy0a0A7D4U',pid:'p12',cap:'Earphones marked down to $5.50 at Eastlea Tech Hub, Eastlea.'}];
+const reelList=()=>[...REELS].sort((a,b)=>km(st(pd(a.pid).sid))-km(st(pd(b.pid).sid)));
 const ask=ph=>`<div class="pill ask">${ic('search',18)}<input id="q" type="search" placeholder="${ph}" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search"><span class="go">${ic('arr',16)}</span></div>`;
 const cats=()=>`<div class="cats">${CATS.map(([c,i])=>`<button class="cat ${S.cat===c?'on':''}" data-a="cat" data-v="${c}"><i>${ic(i,24)}</i>${c}</button>`).join('')}</div>`;
 const sc=(s)=>`<button class="sc big ph" data-a="store" data-v="${s.id}" style="${sImg(s)}"><span class="b">${ic(s.v?'check':'clock',14)}${s.v?'Verified':'Pending'}</span><h3>${s.n}</h3><span class="sm" style="max-width:68%">${s.a} · ${km(s)} km · delivery from ${M(fee(s))}</span><span class="cap"><span><b>${eta(s)}</b>min</span></span></button>`;
@@ -325,12 +363,12 @@ ${ask('Search this store')}<div class="grid">${ps.map(p=>`<div class="pr"><div c
 function cart(){
 const g=groups(),ids=Object.keys(g);
 if(!ids.length)return `<h1>Cart</h1><div class="empty">Your cart is empty.<br><br><button class="btn" data-a="tab" data-v="home">Browse stores</button></div>`;
-return `<h1>Cart</h1><p class="mute">Each store fulfils its own order. At checkout choose delivery or collect in person (no delivery fee).</p>${ids.map(id=>{const s=st(id),t=tot(id,g[id]);return `<div class="box"><h3>${s.n}</h3>${g[id].map(([p,q])=>`<div class="ln" style="align-items:center"><span>${p.n}</span><span class="q"><button data-a="dec" data-v="${p.id}" aria-label="Remove one">${ic('minus',16)}</button>${q}<button data-a="inc" data-v="${p.id}" aria-label="Add one">${ic('plus',16)}</button></span><b>${M(pr(p)*q)}</b></div>`).join('')}<div class="ln mute sm"><span>Items</span><span>${M(t.s)}</span></div><div class="ln mute sm"><span>Delivery · ${km(s)} km</span><span>${M(t.d)}</span></div><div class="ln mute sm"><span>Service fee</span><span>${M(t.f)}</span></div><div class="ln tot"><span>Total</span><span>${M(t.t)}</span></div><button class="btn w" data-a="co" data-v="${id}">Checkout</button></div>`}).join('')}`}
+return `<h1>Cart</h1><p class="mute">Each store fulfils its own order. Delivery is optional, per store.</p>${ids.map(id=>{const s=st(id),c=fulOf(id)==='collect',t=tot(id,g[id],c);return `<div class="box"><h3>${s.n}</h3>${g[id].map(([p,q])=>`<div class="ln" style="align-items:center"><span>${p.n}</span><span class="q"><button data-a="dec" data-v="${p.id}" aria-label="Remove one">${ic('minus',16)}</button>${q}<button data-a="inc" data-v="${p.id}" aria-label="Add one">${ic('plus',16)}</button></span><b>${M(pr(p)*q)}</b></div>`).join('')}<div class="seg" style="margin:12px 0 8px"><button class="${!c?'on':''}" data-a="ful" data-v="${id}:delivery">Request delivery</button><button class="${c?'on':''}" data-a="ful" data-v="${id}:collect">Collect in person</button></div><div class="ln mute sm"><span>Items</span><span>${M(t.s)}</span></div>${c?'<div class="ln mute sm"><span>Collect in person</span><span>No fee</span></div>':`<div class="ln mute sm"><span>Delivery · ${km(s)} km</span><span>${M(t.d)}</span></div>`}<div class="ln mute sm"><span>Service fee</span><span>${M(t.f)}</span></div><div class="ln tot"><span>Total</span><span>${M(t.t)}</span></div><button class="btn w" data-a="co" data-v="${id}">Checkout</button></div>`}).join('')}`}
 
 function checkout(){
-const g=groups()[S.co];if(!g){S.tab='cart';return cart()}const c=S.ful==='collect',t=tot(S.co,g,c),s=st(S.co);
+const g=groups()[S.co];if(!g){S.tab='cart';return cart()}const c=fulOf(S.co)==='collect',t=tot(S.co,g,c),s=st(S.co);
 return `<button class="circ" data-a="tab" data-v="cart" aria-label="Back">${ic('back')}</button><h1 style="margin-top:12px">Checkout</h1><p class="mute">${s.n}</p>
-<div class="seg" style="margin-top:12px"><button class="${!c?'on':''}" data-a="ful" data-v="delivery">Request delivery</button><button class="${c?'on':''}" data-a="ful" data-v="collect">Collect in person</button></div>
+<div class="seg" style="margin-top:12px"><button class="${!c?'on':''}" data-a="ful" data-v="${S.co}:delivery">Request delivery</button><button class="${c?'on':''}" data-a="ful" data-v="${S.co}:collect">Collect in person</button></div>
 ${c?`<div class="box row">${ic('store',22)}<div><b>Collect from ${s.n}</b><div class="sm mute">${s.a}, Harare · ${s.h}. Show your handover code at the counter.</div></div></div>`:`<label for="ad">Delivery address</label><textarea id="ad" rows="2" placeholder="Street, suburb, landmark"></textarea>`}
 <label for="ph">Your phone number</label><input id="ph" class="f" type="tel" placeholder="0771 234 567">
 <label>Payment</label><div class="box row"><input type="radio" checked> ${c?'Pay in store on collection':'Cash on delivery'}</div><div class="box" style="opacity:.55"><input type="radio" disabled> EcoCash and cards via Paynow<div class="sm mute">Needs a backend and Paynow merchant credentials.</div></div>
@@ -445,9 +483,9 @@ let body;
 if(S.mode==='st'){
 const selHas=sel&&P.some(p=>p.sid===sel.id);
 body=sel?`<div class="ph" style="height:132px;border-radius:20px;${sImg(sel,640,300)}"></div><div class="row sp" style="margin-top:12px"><h2 style="font-size:24px">${esc(sel.n)}</h2><button class="circ" style="box-shadow:none;background:#fff" data-a="x" aria-label="Close">${ic('x',18)}</button></div><p class="mute sm" style="margin:2px 0 0">${esc(sel.a)} · ${km(sel)} km · ${eta(sel)} min · ${sel.r} rating</p><div class="row" style="gap:8px;margin-top:4px"><button class="btn g" style="flex:1" data-a="dir" data-v="${sel.id}">${ic('nav',18)}Directions</button>${selHas?`<button class="btn lime" style="flex:1" data-a="store" data-v="${sel.id}">Order</button>`:`<button class="btn lime" style="flex:1" data-a="pick" data-v="${sel.id}">Centre on map</button>`}</div>`
-:`${actRows()}<div class="fld">${ic('search',18)}<input id="q" type="search" placeholder="Directions to any store in Zimbabwe" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search stores"></div>
+:`${actRows()}<div class="frow"><div class="fld">${ic('search',18)}<input id="q" type="search" placeholder="Directions to any store in Zimbabwe" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search stores"></div><button class="fbtn ${filtOn()?'on':''}" data-a="filt" aria-label="Filters" aria-expanded="${S.filtOpen}">${ic('filter',20)}${filtOn()?'<i></i>':''}</button></div>${S.filtOpen?filtPanel():''}
 <div class="rail" style="padding-bottom:6px;margin:0 -20px;padding-left:20px;padding-right:20px">${CATS.map(([c,i])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}">${ic(i,16)}${c}</button>`).join('')}<button class="chip ${S.bounded?'on':''}" data-a="bound">${ic('map',16)}This area</button></div>
-<div class="row sp" style="margin:2px 0 0"><b>${f.length} store${f.length===1?'':'s'} to route to</b><span class="sm mute">Tap a card to start</span></div>
+<div class="row sp" style="margin:2px 0 0"><b>${f.length} store${f.length===1?'':'s'} near you</b><span class="sm mute">Tap a card to start</span></div>
 <div class="prail">${f.map(pc).join('')||'<div class="empty">No stores here. Widen your search or clear filters.</div>'}</div>
 <div class="row sp" style="margin:8px 0 2px"><b>All stores</b><span class="sm mute">${f.length} in view</span></div>
 ${f.map(s=>`<div class="srow" style="align-items:center"><button class="row" style="flex:1;text-align:left;gap:12px;min-width:0;background:none" data-a="pick" data-v="${s.id}"><span class="t ph" style="${sImg(s,160,160)}"></span><span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.n)}</b><span class="sm mute">${esc(s.a)} · ${km(s)} km · ${s.c}</span></span></button><button class="btn g" style="padding:9px 13px" data-a="dir" data-v="${s.id}" aria-label="Directions to ${esc(s.n)}">${ic('nav',16)}</button></div>`).join('')||''}
@@ -502,8 +540,8 @@ return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.
 <button class="ract" data-a="rshare" data-v="${r.yt}" aria-label="Share">${ic('share',29)}<b>Share</b></button>
 <button class="ract" data-a="rsave" data-v="${r.yt}" aria-label="Save">${ic('bookmark',29)}<b>Save</b></button>
 </div>
-<div class="rsh"><div class="rmeta"><b>@${handle(s.n)}</b><span class="rfollow">Follow</span></div><span class="rcap">${esc(r.cap)}</span><div class="ritem"><span class="ri-img ph" style="${img(p.kw,200,200,p.id,COL[s.c])}"></span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="sm">${M(pr(p))}${off?` <s>${M(p.p)}</s>`:''} · ${esc(s.n)}</span></div><button class="btn lime" data-a="buy" data-v="${p.id}">${off?'Buy now':'Add'}</button><button class="btn g" data-a="info" data-v="${p.id}" aria-label="Request more information">${ic('chat',16)}</button></div></div></section>`}
-function reelsMount(){const host=$('#reels');if(host.dataset.built!=='1'){host.innerHTML=`<div id="reelrail">${REELS.map(reelHTML).join('')}</div>`;host.dataset.built='1'}
+<div class="rsh"><div class="rmeta"><b>@${handle(s.n)}</b><span class="rfollow">Follow</span></div><span class="rwhere">${ic('pin',12)}${esc(s.a)} · ${km(s)} km away · ${esc(s.c)}</span><span class="rcap">${esc(r.cap)}</span><div class="ritem"><span class="ri-img ph" style="${img(p.kw,200,200,p.id,COL[s.c])}"></span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="sm">${M(pr(p))}${off?` <s>${M(p.p)}</s>`:''} · ${esc(s.n)}</span></div><button class="btn lime" data-a="buy" data-v="${p.id}">${off?'Buy now':'Add'}</button><button class="btn g" data-a="info" data-v="${p.id}" aria-label="Request more information">${ic('chat',16)}</button></div></div></section>`}
+function reelsMount(){const host=$('#reels');if(host.dataset.built!=='1'){host.innerHTML=`<div id="reelrail">${reelList().map(reelHTML).join('')}</div>`;host.dataset.built='1'}
 reelsUnmount();const rail=$('#reelrail');
 reelObs=new IntersectionObserver(es=>es.forEach(e=>{const yt=e.target.querySelector('.ryt');if(!yt)return;
 if(e.isIntersecting&&e.intersectionRatio>=.6){if(!yt.dataset.on){yt.innerHTML=`<iframe src="${ytSrc(e.target.dataset.yt)}" title="${esc(e.target.dataset.yt)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;yt.dataset.on='1'}}
@@ -529,11 +567,14 @@ else if(a==='fav'){S.favs=S.favs.includes(v)?S.favs.filter(x=>x!==v):[...S.favs,
 else if(a==='inc'){S.cart[v]=(S.cart[v]||0)+1;save()}
 else if(a==='dec'){if(--S.cart[v]<=0)delete S.cart[v];save()}
 else if(a==='co'){S.co=v;S.tab='checkout'}
-else if(a==='place'){const c=S.ful==='collect',ad=c?'':$('#ad').value.trim(),ph=$('#ph').value.trim();if((!c&&!ad)||ph.replace(/\D/g,'').length<9){toast(c?'Add a valid phone number':'Add an address and a valid phone number');return}
-const g=groups()[S.co],t=tot(S.co,g,c),n=Date.now();S.orders.unshift({id:'o'+n,ref:'MK-'+String(n).slice(-6),t:n,hist:[n],sid:S.co,store:st(S.co).n,ful:S.ful,addr:ad,phone:ph,items:g.map(([p,q])=>[p.n,q,pr(p)]),sub:t.s,del:t.d,fee:t.f,total:t.t,s:0,code:String(1000+Math.floor(Math.random()*9000))});g.forEach(([p])=>delete S.cart[p.id]);S.tab='orders';save();toast(c?'Collection order sent to the store':'Delivery request sent to the store')}
+else if(a==='place'){const c=fulOf(S.co)==='collect',ad=c?'':$('#ad').value.trim(),ph=$('#ph').value.trim();if((!c&&!ad)||ph.replace(/\D/g,'').length<9){toast(c?'Add a valid phone number':'Add an address and a valid phone number');return}
+const g=groups()[S.co],t=tot(S.co,g,c),n=Date.now();S.orders.unshift({id:'o'+n,ref:'MK-'+String(n).slice(-6),t:n,hist:[n],sid:S.co,store:st(S.co).n,ful:c?'collect':'delivery',addr:ad,phone:ph,items:g.map(([p,q])=>[p.n,q,pr(p)]),sub:t.s,del:t.d,fee:t.f,total:t.t,s:0,code:String(1000+Math.floor(Math.random()*9000))});g.forEach(([p])=>delete S.cart[p.id]);S.tab='orders';save();toast(c?'Collection order sent to the store':'Delivery request sent to the store')}
 else if(a==='adv'){const ie=v[0]==='e',o=ie?S.errands.find(x=>x.id===v):S.orders.find(x=>x.id===v),n=(ie?ERRSTAT:SL(o)).length-1;if(o.s<n){o.s++;(o.hist=o.hist||[])[o.s]=Date.now()}save()}
 else if(a==='code'){const o=S.orders.find(x=>x.id===v);o.show=!o.show}
-else if(a==='mode'){S.mode=v;S.show=null;S.err.sugg=null}else if(a==='ful'){S.ful=v}else if(a==='rc'){const o=S.orders.find(x=>x.id===v);o.rc=!o.rc}else if(a==='pdf'){pdf(v);return}
+else if(a==='mode'){S.mode=v;S.show=null;S.err.sugg=null}else if(a==='ful'){const[sid,mode]=v.split(':');S.fulBy[sid]=mode;save()}else if(a==='rc'){const o=S.orders.find(x=>x.id===v);o.rc=!o.rc}else if(a==='pdf'){pdf(v);return}
+else if(a==='filt'){S.filtOpen=!S.filtOpen;mapUI();return}
+else if(a==='fset'){const[k,val]=v.split(':');S.filt[k]=k==='area'?val:(k==='sort'?val:+val);mapUI();return}
+else if(a==='fclear'){S.filt={area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'};mapUI();return}
 else if(a==='track'||a==='dir'){S.nav=a==='dir'?{kind:'d',id:v}:{kind:v[0],id:v.slice(2)};S.tab='map';S.mode='nav';S.low=false;S.show=null;render();loadNav();return}else if(a==='navx'){S.mode='st';S.nav=null}
 else if(a==='off'){S.err.touched=true;S.err.offer=Math.max(1,+(S.err.offer+ +v).toFixed(2));mapUI();return}
 else if(a==='req'){const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(!p||!e.dest)return;const n=Date.now(),id='e'+n;S.errands.unshift({id,ref:'ME-'+String(n).slice(-6),t:n,hist:[n],c:e.type,d:e.desc,km:r?r.km:0,min:r?r.min:0,offer:e.offer,dest:e.dest,name:e.name,pickup:p.ll,pickName:p.label,coords:r?r.coords:null,offers:genOffers(e.offer),s:0});const auto=e.auto;S.err={type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null};S.mode='err';if(auto)autoAccept(S.errands[0]);else{S.req=id;save()}mapUI();return}
