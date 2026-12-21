@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Mukoto</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Helvetica Neue',Arial,sans-serif;--ink:#000;--mute:#6b6b6b;--surf:#fff;--acc:#000;--go:#000;--deep:#000;--line:#e5e5e5}
 *{box-sizing:border-box}body{margin:0;background:#f2f2f2;color:var(--ink);font:15px/1.4 var(--font);-webkit-tap-highlight-color:transparent}
@@ -60,7 +60,7 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .empty{text-align:center;padding:30px;color:var(--mute)}.note{background:#e9e9e9;border-radius:14px;padding:10px 12px;font-size:13px;margin:10px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .btn,.chip,.tg,.seg button,.cat,.story,.srow b,.circ i,nav i,.sl span{font-family:var(--font);font-weight:800}.num{font-family:var(--font);font-weight:600;font-variant-numeric:tabular-nums}
-.leaflet-tooltip{font:800 13px var(--font);border-radius:10px;border:0;box-shadow:0 2px 10px #0003;padding:5px 9px}
+.maplbl{font:800 13px var(--font);background:#fff;border-radius:10px;box-shadow:0 2px 10px #0003;padding:5px 9px;white-space:nowrap}
 .btn.lime{background:#a4e01f;color:#000}
 .dvc{background:#fff;border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 4px 18px #0002}
 .dvc .av{width:46px;height:46px;border-radius:50%;background:#efefef;color:#555;font-weight:800;display:grid;place-items:center;flex:none;border:2px solid #a4e01f}
@@ -91,7 +91,7 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 </style></head><body>
 <div id="app"></div><div id="mapwrap"><div id="map"></div></div><div id="mapui"></div>
 <nav id="nav" aria-label="Main"></nav><div id="toast" role="status"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 // DEMO DATA: store names and products are fictional. Pins sit at real Harare suburb centres, not real shop addresses.
@@ -199,7 +199,7 @@ const o=S.orders.find(x=>x.id===n.id);if(!o)return null;const s=st(o.sid);
 return o.ful==='collect'?{title:'Collect from '+s.n,sub:o.ref+' · directions from your location',from:S.me,to:s.ll,o,L:STATC}:{title:'Delivery from '+s.n,sub:o.ref+' · to your location',from:s.ll,to:S.me,o,L:STAT,pg:[0,0,0,0,0,.05,.55,1],rid:1}}
 async function loadNav(){const i=navInfo();if(!i)return;let c=null,k=+(hv(i.from,i.to)*1.3).toFixed(1),m=Math.round(k*3+5);
 try{const x=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${i.from[1]},${i.from[0]};${i.to[1]},${i.to[0]}?overview=full&geometries=geojson`)).json()).routes[0];c=x.geometry.coordinates.map(p=>[p[1],p[0]]);k=+(x.distance/1000).toFixed(1);m=Math.max(1,Math.round(x.duration/60))}catch(_){toast('Route line unavailable. Showing an estimate.')}
-if(!S.nav)return;S.nav.r={c,k,m};if(S.mode==='nav'&&map){map.fitBounds(L.latLngBounds(c||[i.from,i.to]),{padding:[80,80]});mapUI()}}
+if(!S.nav)return;S.nav.r={c,k,m};if(S.mode==='nav'&&map){fitCoords(c||[i.from,i.to],[80,80]);mapUI()}}
 function navUI(){const i=navInfo(),r=S.nav&&S.nav.r;if(!i){S.mode='st';return mapUI()}const o=i.o;
 $('#mapui').innerHTML=`<div class="mtop"><button class="circ" data-a="navx" aria-label="Close">${ic('back')}</button><button class="circ" data-a="tab" data-v="cart" aria-label="Cart">${ic('bag')}${cnt()?`<i>${cnt()}</i>`:''}</button></div>
 <div class="sh ${S.low?'low':''}"><button class="loc" data-a="loc" aria-label="My location">${ic('nav',20)}</button><button class="grab" data-a="sheet" aria-label="Expand or collapse"></button>
@@ -208,21 +208,32 @@ ${o?`<div style="margin:12px 0 4px">${i.L.map((x,k)=>`<div class="row" style="pa
 <div class="box row" style="margin:10px 0 0;background:#efefef">${ic('pin',20)}<div class="sm"><b>Shown on the map above</b><div class="mute">Route follows OpenStreetMap roads. Pin is placed at the suburb centre in this demo.</div></div></div>
 ${o&&!(o.ful?fin(o):o.s>=4)?`<button class="btn g w" data-a="adv" data-v="${o.id}">Demo: next status</button>`:''}${o?`<button class="btn w" data-a="pdf" data-v="${o.id}">${ic('dl',18)}Download receipt (PDF)</button>`:''}</div>`}
 
-/* MAP: OpenStreetMap data, standard OpenStreetMap tiles, Leaflet, OSRM routing, Nominatim search */
-let map,layer,rl;
-function initMap(){if(map||!window.L)return;map=L.map('map',{zoomControl:false}).setView(S.me,13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
-layer=L.layerGroup().addTo(map);rl=L.layerGroup().addTo(map);
-map.on('click',e=>{if(S.tab==='map'&&S.mode==='err')setErrDest([e.latlng.lat,e.latlng.lng],'Pinned location')})}
-const mk=(h,c='')=>L.divIcon({className:'',html:h,iconSize:[40,40],iconAnchor:[20,20]});
-function pins(){layer.clearLayers();rl.clearLayers();L.marker(S.me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]})}).addTo(layer);
-if(S.mode==='nav'){const i=navInfo();if(!i)return;const c=(S.nav.r&&S.nav.r.c)||[i.from,i.to];L.polyline(c,{color:'#000',weight:5,opacity:.9}).addTo(rl);
-const nm=i.title.replace(/^(Collect|Delivery) from /,''),kd=S.nav.kind,tt=(m,t)=>m.bindTooltip(t,{permanent:true,direction:'top',offset:[0,-22]}).addTo(layer);tt(L.marker(i.to,{icon:mk(`<div class="mk sq">${ic('pin',18)}</div>`)}),i.to===S.me?'Delivery point':kd==='e'?'Destination':nm);if(i.from!==S.me)tt(L.marker(i.from,{icon:mk(`<div class="mk">${ic('store',18)}</div>`)}),nm);
-if(i.rid&&i.o.s>=(i.L===STAT?4:1)){const p=i.pg[i.o.s];L.marker(c[Math.min(c.length-1,Math.round(p*(c.length-1)))],{icon:mk(`<div class="mk on">${ic('truck',18)}</div>`)}).addTo(layer)}return}
-if(S.mode==='err'){const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb){if(jb.pickup)L.marker(jb.pickup,{icon:mk(`<div class="mk">${ic('store',18)}</div>`)}).addTo(layer);if(jb.dest)L.marker(jb.dest,{icon:mk(`<div class="mk sq">${ic('pin',18)}</div>`)}).addTo(layer);if(jb.coords)L.polyline(jb.coords,{color:'#000',weight:5,opacity:.9}).addTo(rl);return}
-const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(p)L.marker(p.ll,{icon:mk(`<div class="mk">${ic('store',18)}</div>`)}).addTo(layer);if(e.dest)L.marker(e.dest,{icon:mk(`<div class="mk sq">${ic('pin',18)}</div>`)}).addTo(layer);if(r)L.polyline(r.coords,{color:'#000',weight:5,opacity:.9}).addTo(rl);return}
+/* MAP: OpenFreeMap vector tiles (Liberty style) rendered by MapLibre GL - the same map as the RNB app. OSRM routing, Nominatim search. */
+const STYLE='https://tiles.openfreemap.org/styles/liberty';
+let map,mkrs=[],pendingRoute=null;
+const ll2=a=>[a[1],a[0]];
+const elc=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
+const mark=(ll,html,opt)=>{const m=new maplibregl.Marker(Object.assign({element:elc(html),anchor:'center'},opt||{})).setLngLat(ll2(ll)).addTo(map);mkrs.push(m);return m};
+const label=(ll,t)=>{const m=new maplibregl.Marker({element:elc(`<div class="maplbl">${esc(t)}</div>`),anchor:'bottom',offset:[0,-24]}).setLngLat(ll2(ll)).addTo(map);mkrs.push(m);return m};
+function drop(){mkrs.forEach(m=>m.remove());mkrs=[];if(map){if(map.getLayer('rt'))map.removeLayer('rt');if(map.getSource('rt'))map.removeSource('rt')}}
+function drawRoute(c){if(!c||!c.length)return;if(!map||!map.isStyleLoaded()){pendingRoute=c;return}
+const gj={type:'Feature',geometry:{type:'LineString',coordinates:c.map(ll2)}};
+if(map.getSource('rt'))map.getSource('rt').setData(gj);
+else{map.addSource('rt',{type:'geojson',data:gj});map.addLayer({id:'rt',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':5,'line-opacity':.9}})}}
+function fitCoords(c,pad){if(!map||!c||!c.length)return;const g=c.map(ll2),lng=g.map(p=>p[0]),lat=g.map(p=>p[1]);
+try{map.fitBounds([[Math.min(...lng),Math.min(...lat)],[Math.max(...lng),Math.max(...lat)]],{padding:pad||[60,60],duration:600})}catch(_){}}
+function initMap(){if(map||!window.maplibregl)return;
+map=new maplibregl.Map({container:'map',style:STYLE,center:ll2(S.me),zoom:13});
+map.on('load',()=>{if(pendingRoute){drawRoute(pendingRoute);pendingRoute=null}});
+map.on('click',e=>{if(S.tab==='map'&&S.mode==='err')setErrDest([e.lngLat.lat,e.lngLat.lng],'Pinned location')})}
+function pins(){drop();mark(S.me,'<div class="me"></div>');
+if(S.mode==='nav'){const i=navInfo();if(!i)return;const c=(S.nav.r&&S.nav.r.c)||[i.from,i.to];drawRoute(c);
+const nm=i.title.replace(/^(Collect|Delivery) from /,''),kd=S.nav.kind;mark(i.to,`<div class="mk sq">${ic('pin',18)}</div>`);label(i.to,i.to===S.me?'Delivery point':kd==='e'?'Destination':nm);if(i.from!==S.me){mark(i.from,`<div class="mk">${ic('store',18)}</div>`);label(i.from,nm)};
+if(i.rid&&i.o.s>=(i.L===STAT?4:1)){const p=i.pg[i.o.s];mark(c[Math.min(c.length-1,Math.round(p*(c.length-1)))],`<div class="mk on">${ic('truck',18)}</div>`)}return}
+if(S.mode==='err'){const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb){if(jb.pickup)mark(jb.pickup,`<div class="mk">${ic('store',18)}</div>`);if(jb.dest)mark(jb.dest,`<div class="mk sq">${ic('pin',18)}</div>`);if(jb.coords)drawRoute(jb.coords);return}
+const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(p)mark(p.ll,`<div class="mk">${ic('store',18)}</div>`);if(e.dest)mark(e.dest,`<div class="mk sq">${ic('pin',18)}</div>`);if(r)drawRoute(r.coords);return}
 if(S.mode==='trk')return;
-list().forEach(s=>{const m=L.marker(s.ll,{icon:mk(`<div class="mk ${S.show===s.id?'on':''}">${ic(CI[s.c],18)}</div>`)}).on('click',()=>{S.show=s.id;S.low=false;mapUI();map.panTo(s.ll)}).addTo(layer);if(S.show===s.id)m.bindTooltip(s.n,{permanent:true,direction:'top',offset:[0,-24]}).openTooltip()})}
+list().forEach(s=>{mark(s.ll,`<div class="mk ${S.show===s.id?'on':''}">${ic(CI[s.c],18)}</div>`).getElement().addEventListener('click',()=>{S.show=s.id;S.low=false;mapUI();map.panTo(ll2(s.ll))});if(S.show===s.id)label(s.ll,s.n)})}
 const errPickup=()=>S.err.pickup||(S.me?{ll:S.me,label:'My location'}:null);
 const errJob=()=>{const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb&&jb.s<4)return jb;if(!S.req&&!S.job){const o=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];if(o){(o.carrier?S.job=o.id:S.req=o.id);return o}}return null};
 const sugOf=()=>{const r=S.err.routes&&S.err.routes[S.err.ri];return r?Math.max(1.5,+(1.2+.55*r.km).toFixed(2)):1.5};
@@ -246,14 +257,14 @@ const key=[p.ll[0].toFixed(4),p.ll[1].toFixed(4),e.dest[0].toFixed(5),e.dest[1].
 const n=++errSeq;e.state='loading';mapUI();
 try{const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${p.ll[1]},${p.ll[0]};${e.dest[1]},${e.dest[0]}?overview=full&geometries=geojson&alternatives=2`)).json();if(n!==errSeq)return;
 e.routes=(j.routes||[]).map(x=>({coords:x.geometry.coordinates.map(q=>[q[1],q[0]]),km:+(x.distance/1000).toFixed(1),min:Math.max(1,Math.round(x.duration/60))}));e.ri=0;e.state='ok';if(!e.touched)e.offer=sugOf();
-if(map&&e.routes[0])map.fitBounds(L.latLngBounds(e.routes[0].coords),{padding:[60,60]})}catch(_){if(n!==errSeq)return;e.routes=null;e.state='err';e.routeKey=null}
+if(map&&e.routes[0])fitCoords(e.routes[0].coords,[60,60])}catch(_){if(n!==errSeq)return;e.routes=null;e.state='err';e.routeKey=null}
 mapUI()}
 async function setErrDest(ll,label){const e=S.err;e.dest=ll;e.name=label;e.routes=null;e.routeKey=null;e.sugg=null;mapUI();errRoute()}
 async function geocodeField(field,q){if(q.trim().length<3)return toast('Type at least 3 characters');toast('Searching…');
 try{const r=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=zw&q='+encodeURIComponent(q))).json();if(!r.length)return toast('Place not found. Tap the map instead.');S.err.sugg={field,list:r.map(x=>({label:x.display_name,ll:[+x.lat,+x.lon]}))};mapUI()}catch(_){toast('Search is unavailable. Tap the map instead.')}}
 
 function mapUI(){if(S.mode==='nav'){navUI();if(map)pins();return}
-const e=S.err,sel=S.show&&st(S.show),b=map&&S.bounded?map.getBounds():null,f=list().filter(s=>!b||b.contains(s.ll));
+const e=S.err,sel=S.show&&st(S.show),b=map&&S.bounded?map.getBounds():null,f=list().filter(s=>!b||b.contains([s.ll[1],s.ll[0]]));
 let body;
 if(S.mode==='st'){
 body=sel?`<div class="ph" style="height:130px;border-radius:16px;${sImg(sel,640,300)}"></div><div class="row sp" style="margin-top:10px"><h2 style="font-size:24px">${sel.n}</h2><button class="circ" style="box-shadow:none;background:#efefef" data-a="x" aria-label="Close">${ic('x',18)}</button></div><p class="mute sm" style="margin:2px 0 0">${sel.a} · ${km(sel)} km · ${eta(sel)} min · ${sel.r} rating · delivery ${M(fee(sel))}</p><div class="row"><button class="btn g w" style="flex:1" data-a="dir" data-v="${sel.id}">${ic('nav',18)}Directions</button><button class="btn w" style="flex:1" data-a="store" data-v="${sel.id}">Order</button></div>`
@@ -283,7 +294,7 @@ if(map)pins()}
 
 function render(){
 const t=S.tab,isMap=t==='map';$('#mapwrap').style.display=$('#mapui').style.display=isMap?'block':'none';$('#app').style.display=isMap?'none':'block';$('#nav').style.display='flex';
-if(isMap){initMap();if(!map){$('#app').style.display='block';$('#app').innerHTML='<div class="note">The map needs an internet connection to load Leaflet and OpenStreetMap data.</div>'}else{map.invalidateSize();mapUI()}}
+if(isMap){initMap();if(!map){$('#app').style.display='block';$('#app').innerHTML='<div class="note">The map needs an internet connection to load the map.</div>'}else{map.resize();mapUI()}}
 else $('#app').innerHTML=({home,store:storePage,cart,checkout,orders})[t]();
 const nv=[['home','home','Home'],['map','map','Map'],['orders','ticket','Orders'],['cart','bag','Cart']];const a=['store','checkout'].includes(t)?'home':t,act=S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
 $('#nav').innerHTML=nv.map(([k,i,l])=>`<button class="${a===k?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}">${ic(i,22)}${k==='cart'&&cnt()?`<i>${cnt()}</i>`:k==='orders'&&act?'<i>•</i>':''}</button>`).join('');
@@ -315,9 +326,9 @@ else if(a==='ealt'){S.err.ri=+v;if(!S.err.touched)S.err.offer=sugOf();mapUI();re
 else if(a==='retryErr'){S.err.routeKey=null;errRoute();return}
 else if(a==='trackjob'){S.nav={kind:'e',id:v};S.mode='nav';S.low=false;render();loadNav();return}
 else if(a==='loc'){if(!navigator.geolocation){toast('Location is not available on this device');return}
-navigator.geolocation.getCurrentPosition(p=>{S.me=[p.coords.latitude,p.coords.longitude];S.located=true;if(map)map.setView(S.me,14);toast('Using your location');render()},()=>toast('Allow location access to sort by distance'));return}
-else if(a==='mapTo'){S.tab='map';S.mode='st';S.show=v;S.low=false;render();map&&map.setView(st(v).ll,15);return}
-else if(a==='pick'){S.show=v;S.low=false;mapUI();map.setView(st(v).ll,15);return}
+navigator.geolocation.getCurrentPosition(p=>{S.me=[p.coords.latitude,p.coords.longitude];S.located=true;if(map)map.jumpTo({center:ll2(S.me),zoom:14});toast('Using your location');render()},()=>toast('Allow location access to sort by distance'));return}
+else if(a==='mapTo'){S.tab='map';S.mode='st';S.show=v;S.low=false;render();map&&map.jumpTo({center:ll2(st(v).ll),zoom:15});return}
+else if(a==='pick'){S.show=v;S.low=false;mapUI();map&&map.jumpTo({center:ll2(st(v).ll),zoom:15});return}
 else if(a==='x'){S.show=null}
 else if(a==='sheet'){S.low=!S.low;mapUI();return}
 render()});
