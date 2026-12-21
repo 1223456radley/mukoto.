@@ -235,6 +235,12 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .reel .rav{position:relative;width:50px;height:50px;border-radius:50%;border:2px solid #fff;background:#222;display:block}
 .reel .rav-img{position:absolute;inset:0;border-radius:50%;background-size:cover;background-position:center}
 .reel .rav .fal{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--heart);color:#fff;display:grid;place-items:center;border:2px solid #0A0A0F}
+.va{font:700 14px var(--font);text-decoration:underline}.ex{height:100px;border-radius:20px;display:flex;align-items:flex-end;padding:12px;color:#fff;box-shadow:inset 0 -50px 40px #0008}
+.th{width:64px;height:64px;border-radius:14px;flex:none}.ci{display:flex;gap:12px;align-items:center;padding:12px 0}.stp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;margin-top:6px}.stp button{padding:8px 10px}.cr{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.also{border:1px solid var(--line);border-radius:16px;padding:10px 12px 0;margin:6px 0 10px}.gr{color:#168a3a}.bar.gb i{background:#168a3a}.btn.cta{background:#e8452f;padding:16px;font-size:17px}.btn.cta.dk{background:#2a1f1b}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;margin-top:8px}.opt span{flex:1}.opt small{display:block;color:var(--mute)}.opt i{width:18px;height:18px;border-radius:50%;border:2px solid #999}.opt.on{border-color:#000;background:#f4f1ee}.opt.on i{border:6px solid #000}
+.pay{display:flex;gap:8px}.pay button{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700}.pay .on{border:2px solid #000}.pay :disabled{opacity:.45}
+.upin{width:54px;height:54px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0A0A0F;display:grid;place-items:center;margin-bottom:12px;box-shadow:0 4px 12px #0005}.upin span{width:44px;height:44px;border-radius:50%;transform:rotate(45deg);background:#eee center/cover;display:grid;place-items:center}
 </style></head><body>
 <div id="app"></div><div id="mapwrap"><div id="map"></div></div><div id="mapui"></div><div id="reels"></div>
 <nav id="nav" aria-label="Main"></nav><div id="toast" role="status"></div>
@@ -320,33 +326,34 @@ const ERRSHOP={'Grocery shopping':'s1','Parcel collection':'s6','Document collec
 const FEE=.3,BASE=1,KM=.45;
 let S={tab:'home',cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mukoto4')||'{}'),{tab:'home',sid:null,show:null,nav:null,mode:'st'})}catch(e){}
-const save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({cart:S.cart,orders:S.orders,errands:S.errands,favs:S.favs,fulBy:S.fulBy}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({cart:S.cart,orders:S.orders,errands:S.errands,favs:S.favs,addr:S.addr,liked:S.liked,fulBy:S.fulBy}))}catch(e){}};
 const $=s=>document.querySelector(s),M=n=>'$'+n.toFixed(2),Mp=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0)),pr=p=>p.o||p.p,st=i=>ST.find(s=>s.id===i),pd=i=>P.find(p=>p.id===i);
 const hv=(a,b)=>{const t=x=>x*Math.PI/180,h=Math.sin(t(b[0]-a[0])/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(t(b[1]-a[1])/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const km=s=>+(hv(S.me,s.ll)*1.3).toFixed(1),eta=s=>Math.round(20+km(s)*4+10),fee=s=>+(BASE+KM*km(s)).toFixed(2);
 const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)};
 const groups=()=>{const g={};for(const i in S.cart){const p=pd(i);(g[p.sid]=g[p.sid]||[]).push([p,S.cart[i]])}return g};
-const tot=(sid,it,c)=>{const s=it.reduce((a,[p,q])=>a+pr(p)*q,0),d=c?0:fee(st(sid));return{s,d,f:FEE,t:s+d+FEE}};
+const FREE_AT=30,XP=1.5,tot=(sid,it,c)=>{const s=it.reduce((a,[p,q])=>a+pr(p)*q,0),d=c?0:(s>=FREE_AT?0:fee(st(sid)))+(S.speed==='x'?XP:0);return{s,d,f:FEE,t:s+d+FEE}};
 /* Store list, curated around the shopper: only the city they are in, nearest first, then whatever the filter panel asks for. */
 const CITYK=['Victoria Falls','Bulawayo','Mutare','Gweru','Masvingo','Kwekwe','Chinhoyi'];
 const cityOf=s=>{const a=s.a.toLowerCase();return CITYK.find(c=>a.includes(c.toLowerCase()))||'Harare'};
 const CITIES=[...new Set(ST.map(cityOf))];
 const nearestCity=()=>{let c='Harare',d=Infinity;ST.forEach(s=>{const x=km(s);if(x<d){d=x;c=cityOf(s)}});return c};
-const curCity=()=>S.filt.area||nearestCity();
+const curCity=()=>nearestCity();
 const SORTS=[['near','Nearest'],['cheap','Cheapest delivery'],['rating','Top rated']];
 const fulOf=id=>S.fulBy[id]||S.ful;
 const filtOn=()=>{const f=S.filt;return !!(f.area||f.maxKm||f.maxFee||f.minRat||f.sort!=='near')};
-const list=()=>{const f=S.filt,city=curCity();
-const arr=ST.filter(s=>cityOf(s)===city&&(S.cat==='All'||s.c===S.cat)&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))&&(!f.maxKm||km(s)<=f.maxKm)&&(!f.maxFee||fee(s)<=f.maxFee)&&(!f.minRat||s.r>=f.minRat));
+const NEAR=40,near=s=>km(s)<=NEAR;
+const list=()=>{const f=S.filt;
+const arr=ST.filter(s=>near(s)&&(S.cat==='All'||s.c===S.cat)&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))&&(!f.maxKm||km(s)<=f.maxKm)&&(!f.maxFee||fee(s)<=f.maxFee)&&(!f.minRat||s.r>=f.minRat));
 const cmp={near:(a,b)=>km(a)-km(b),cheap:(a,b)=>fee(a)-fee(b)||km(a)-km(b),rating:(a,b)=>b.r-a.r||km(a)-km(b)}[f.sort]||((a,b)=>km(a)-km(b));
 return arr.sort(cmp)};
 /* Filter panel beside the search field: area, distance, delivery fee, rating and sort. */
 const fchip=(label,act,v)=>`<button class="fch ${act?'on':''}" data-a="fset" data-v="${v}">${label}</button>`;
 const filtPanel=()=>{const f=S.filt;return `<div class="fpanel">
 <div class="row sp"><b style="font:800 15px 'DM Sans'">Filters</b><button class="fclr" data-a="fclear">Clear all</button></div>
-<span class="flab">Location</span>
-<div class="fwrap">${fchip('Near me',!f.area,'area:')}${CITIES.map(c=>fchip(esc(c),f.area===c,'area:'+c)).join('')}</div>
+
+
 <span class="flab">Max distance</span>
 <div class="fwrap">${[[0,'Any'],[2,'2 km'],[5,'5 km'],[10,'10 km'],[20,'20 km']].map(([k,l])=>fchip(l,f.maxKm===k,'maxKm:'+k)).join('')}</div>
 <span class="flab">Max delivery fee</span>
@@ -376,44 +383,57 @@ const REELS=[
 {yt:'0m7gj1H4-v4',pid:'p18',cap:'Fresh spinach bunches, 60c at Mbare Fruit & Veg, Mbare. Order early, they go fast.'},
 {yt:'Spy0a0A7D4U',pid:'p12',cap:'Earphones marked down to $5.50 at Eastlea Tech Hub, Eastlea.'}];
 /* Only reels from shops in the shopper's city, closest shop first, so the feed matches where they are. */
-const reelList=()=>{const city=curCity(),byDist=(a,b)=>km(st(pd(a.pid).sid))-km(st(pd(b.pid).sid));
-const near=REELS.filter(r=>cityOf(st(pd(r.pid).sid))===city).sort(byDist);
-return (near.length?near:[...REELS].sort(byDist)).map(r=>{const s=st(pd(r.pid).sid);return Object.assign({},r,{shopId:s.id,shop:s.n,area:s.a,ci:cityOf(s)})})};
+const reelList=()=>{const want=[...Object.keys(S.cart).map(i=>pd(i).sid),...S.orders.map(o=>o.sid),...S.favs].map(i=>st(i).c).concat(S.liked||[]),sh=r=>st(pd(r.pid).sid),sc=r=>want.filter(c=>c===sh(r).c).length;
+return REELS.filter(r=>near(sh(r))).sort((a,b)=>sc(b)-sc(a)||km(sh(a))-km(sh(b))).map(r=>{const s=sh(r);return Object.assign({},r,{shopId:s.id,shop:s.n,area:s.a,ci:cityOf(s)})})};
 const ask=ph=>`<div class="pill ask">${ic('search',18)}<input id="q" type="search" placeholder="${ph}" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search"><span class="go">${ic('arr',16)}</span></div>`;
 const cats=()=>`<div class="cats">${CATS.map(([c,i])=>`<button class="cat ${S.cat===c?'on':''}" data-a="cat" data-v="${c}"><i>${ic(i,24)}</i>${c}</button>`).join('')}</div>`;
 const sc=(s)=>`<button class="sc big ph" data-a="store" data-v="${s.id}" style="${sImg(s)}"><span class="b">${ic(s.v?'check':'clock',14)}${s.v?'Verified':'Pending'}</span><h3>${s.n}</h3><span class="sm" style="max-width:68%">${s.a} · ${km(s)} km · delivery from ${M(fee(s))}</span><span class="cap"><span><b>${eta(s)}</b>min</span></span></button>`;
 
 function home(){
-const o=S.orders.find(x=>!fin(x)),deals=P.filter(p=>p.o);
-return `<div class="row sp"><button class="pill row" style="padding:9px 14px" data-a="loc">${ic('pin',16)}<b>${S.located?'Near you':'Harare CBD'}</b>${ic('down',16)}</button><div class="row"><span class="circ">${ic('bell')}</span><span class="circ">${ic('user')}</span></div></div>
-<h1 style="font-size:34px;margin-top:18px">Harare? Say less.</h1>${ask('Tell me what you need, I will find it nearby')}
-<div class="rail"><div class="story you"><div class="ring">${ic('plus',22)}</div>You</div>${ST.slice(0,8).map(s=>`<button class="story" data-a="store" data-v="${s.id}"><div class="ring"><b class="ph" style="${sImg(s,120,120)}"></b></div>${s.n.split(' ')[0]}</button>`).join('')}</div>
+const o=S.orders.find(x=>!fin(x)),deals=P.filter(p=>p.o&&near(st(p.sid)));
+return `<div class="row sp"><button class="pill row" style="padding:9px 14px" data-a="loc">${ic('pin',16)}<b>${S.located?'Near you':'Harare CBD'}</b>${ic('down',16)}</button><div class="row"><span class="circ">${ic('bell')}</span><label class="circ ph" style="margin:0;cursor:pointer;${pic()?`background-image:url('${pic()}')`:''}" aria-label="Set profile photo">${pic()?'':ic('user')}<input id="av" type="file" accept="image/*" hidden></label></div></div>
+<h1 style="font-size:34px;margin-top:18px">${curCity()}? Say less.</h1>${ask('Tell me what you need, I will find it nearby')}
+<div class="rail"><div class="story you"><div class="ring">${ic('plus',22)}</div>You</div>${list().slice(0,8).map(s=>`<button class="story" data-a="store" data-v="${s.id}"><div class="ring"><b class="ph" style="${sImg(s,120,120)}"></b></div>${s.n.split(' ')[0]}</button>`).join('')}</div>
 ${cats()}
 ${o?`<button class="up" data-a="tab" data-v="orders"><div><span class="mute sm">Up next</span><h2>${o.store}</h2><span class="tg d">${SL(o)[o.s]}</span><span class="tg">Code ${o.code}</span></div><div class="mini"><svg viewBox="0 0 92 92"><path d="M18 70 40 52 58 58 74 22" stroke="#111" stroke-width="3" fill="none"/><circle cx="18" cy="70" r="5" fill="#000"/><circle cx="74" cy="22" r="6" fill="#fff" stroke="#111" stroke-width="3"/></svg></div></button>`:''}
 <div class="h">Deals near you</div><div class="rail">${deals.map(p=>{const s=st(p.sid);return `<button class="sc ph" data-a="store" data-v="${s.id}" style="${img(p.kw,520,380,p.id,COL[s.c])}"><span class="b">Save ${M(p.p-p.o)}</span><h3>${p.n}</h3><span class="sm">${M(p.o)} at ${s.n}</span></button>`}).join('')}</div>
 <div class="h">Saved</div><div class="rail">${COLS.map(([t,cat,ks])=>`<button class="col" data-a="cat" data-v="${cat}"><div class="g">${ks.map(k=>`<span class="ph" style="${UIMG(k,300)}"></span>`).join('')}</div><div style="margin-top:6px;font-weight:700">${t}</div></button>`).join('')}</div>
-<div class="h">Stores near you <button class="circ" data-a="tab" data-v="map" aria-label="Open map">${ic('arr')}</button></div>${list().slice(0,10).map(sc).join('')||'<div class="empty">No stores match. Clear the search or pick All.</div>'}<button class="btn g w" data-a="tab" data-v="map">${ic('map',18)}See all ${ST.length} stores on the map</button><div class="sm mute" style="text-align:center;margin-top:14px">Photos from Unsplash</div>`}
+<div class="h">Explore <button class="va" data-a="tab" data-v="explore">View all</button></div><div class="grid">${CATS.slice(1,5).map(([c])=>`<button class="ex ph" data-a="xcat" data-v="${c}" style="${UIMG(CAT[c],400)}"><b>${c}</b></button>`).join('')}</div>
+<div class="h">Stores near you <button class="va" data-a="tab" data-v="stores">View all</button></div><div class="pgrid">${list().slice(0,8).map(pc).join('')||'<div class="empty">No stores near you yet.</div>'}</div><div class="sm mute" style="text-align:center;margin-top:14px">Photos from Unsplash</div>`}
 
+const back=t=>`<div class="row"><button class="circ" data-a="tab" data-v="home" aria-label="Back">${ic('back')}</button><h1>${t}</h1></div>`;
+function stores(){return back('Stores near you')+cats()+`<div class="pgrid">${list().map(pc).join('')||'<div class="empty">No stores match.</div>'}</div>`}
+function explore(){return back('Explore')+cats()+`<div class="grid" style="margin-top:12px">${P.filter(p=>near(st(p.sid))&&(S.cat==='All'||st(p.sid).c===S.cat)).map(p=>`<div class="pr"><button class="e ph" data-a="store" data-v="${p.sid}" style="${img(p.kw,360,260,p.id,COL[st(p.sid).c])}" aria-label="${p.n}"></button><b>${p.n}</b><span class="sm mute">${M(pr(p))} · ${st(p.sid).n}</span><button class="btn y" data-a="inc" data-v="${p.id}">Add</button></div>`).join('')||'<div class="empty">Nothing here yet.</div>'}</div>`}
 function storePage(){
 const s=st(S.sid),ps=P.filter(p=>p.sid===s.id&&(!S.q||p.n.toLowerCase().includes(S.q.toLowerCase())));
 return `<div class="row sp"><button class="circ" data-a="back" aria-label="Back">${ic('back')}</button><button class="circ" data-a="fav" data-v="${s.id}" aria-label="Favourite" style="${S.favs.includes(s.id)?'background:#000;color:#fff':''}">${ic('heart')}</button></div>
-<div class="sc big ph" style="${sImg(s,800,520)};margin-top:12px;cursor:default"><span class="b">${ic(s.v?'check':'clock',14)}${s.v?'Verified store':'Verification pending'}</span><h3>${s.n}</h3><span class="sm">${s.a}, Harare · ${s.h} · ${s.r} rating</span><span class="cap"><span><b>${eta(s)}</b>min</span></span></div>
-<div class="box row">${ic('pin',22)}<div style="flex:1"><b>${s.a}, Harare</b><div class="sm mute">${km(s)} km from you · delivery ${M(fee(s))}</div></div><button class="btn g sm" style="padding:9px 14px" data-a="mapTo" data-v="${s.id}">${ic('nav',16)}Map</button></div>
+<div class="sc big ph" style="${sImg(s,800,520)};margin-top:12px;cursor:default"><span class="b">${ic(s.v?'check':'clock',14)}${s.v?'Verified store':'Verification pending'}</span><h3>${s.n}</h3><span class="sm">${s.a}, ${cityOf(s)} · ${s.h} · ${s.r} rating</span><span class="cap"><span><b>${eta(s)}</b>min</span></span></div>
+<div class="box row">${ic('pin',22)}<div style="flex:1"><b>${s.a}, ${cityOf(s)}</b><div class="sm mute">${km(s)} km from you · delivery ${M(fee(s))}</div></div><button class="btn g sm" style="padding:9px 14px" data-a="mapTo" data-v="${s.id}">${ic('nav',16)}Map</button></div>
 ${ask('Search this store')}<div class="grid">${ps.map(p=>`<div class="pr"><div class="e ph" style="${img(p.kw,360,260,p.id,COL[s.c])}"></div><b>${p.n}</b><div class="num" style="font-size:13px">${M(pr(p))} ${p.o?`<span class="old">${M(p.p)}</span>`:''}</div>${S.cart[p.id]?`<div class="q"><button data-a="dec" data-v="${p.id}" aria-label="Remove one">${ic('minus',16)}</button><b>${S.cart[p.id]}</b><button data-a="inc" data-v="${p.id}" aria-label="Add one">${ic('plus',16)}</button></div>`:`<button class="btn y" data-a="inc" data-v="${p.id}">Add</button>`}</div>`).join('')||'<div class="empty">No products match.</div>'}</div>`}
 
-function cart(){
-const g=groups(),ids=Object.keys(g);
-if(!ids.length)return `<h1>Cart</h1><div class="empty">Your cart is empty.<br><br><button class="btn" data-a="tab" data-v="home">Browse stores</button></div>`;
-return `<h1>Cart</h1><p class="mute">Each store fulfils its own order. Delivery is optional, per store.</p>${ids.map(id=>{const s=st(id),c=fulOf(id)==='collect',t=tot(id,g[id],c);return `<div class="box"><h3>${s.n}</h3>${g[id].map(([p,q])=>`<div class="ln" style="align-items:center"><span>${p.n}</span><span class="q"><button data-a="dec" data-v="${p.id}" aria-label="Remove one">${ic('minus',16)}</button>${q}<button data-a="inc" data-v="${p.id}" aria-label="Add one">${ic('plus',16)}</button></span><b>${M(pr(p)*q)}</b></div>`).join('')}<div class="fulrow"><button class="ftag ${!c?'on':''}" data-a="ful" data-v="${id}:delivery">${ic('truck',15)}Request delivery</button><button class="ftag ${c?'on':''}" data-a="ful" data-v="${id}:collect">${ic('store',15)}Collect in person</button></div><div class="ln mute sm"><span>Items</span><span>${M(t.s)}</span></div>${c?'<div class="ln mute sm"><span>Collect in person</span><span>No fee</span></div>':`<div class="ln mute sm"><span>Delivery · ${km(s)} km</span><span>${M(t.d)}</span></div>`}<div class="ln mute sm"><span>Service fee</span><span>${M(t.f)}</span></div><div class="ln tot"><span>Total</span><span>${M(t.t)}</span></div><button class="btn w" data-a="co" data-v="${id}">Checkout</button></div>`}).join('')}`}
+const thumb=p=>`<span class="th ph" style="${img(p.kw,160,160,p.id,COL[st(p.sid).c])}"></span>`;
+const tags=(id,c)=>`<div class="fulrow"><button class="ftag ${!c?'on':''}" data-a="ful" data-v="${id}:delivery">${ic('truck',15)}Delivery</button><button class="ftag ${c?'on':''}" data-a="ful" data-v="${id}:collect">${ic('store',15)}Collect</button></div>`;
+const ln=(a,b,k='')=>`<div class="ln ${k}"><span>${a}</span><span>${b}</span></div>`;
+function cart(){const g=groups(),ids=Object.keys(g);
+if(!ids.length)return `<h1>Your cart</h1><div class="empty">Your cart is empty.<br><br><button class="btn" data-a="tab" data-v="home">Browse stores</button></div>`;
+return `<h1>Your cart (${cnt()})</h1>`+ids.map(id=>{const s=st(id),c=fulOf(id)==='collect',t=tot(id,g[id],c),more=P.find(p=>p.sid===id&&!S.cart[p.id]);
+return `<div class="box cbox"><h3>${s.n}</h3>${tags(id,c)}${c?'':`<div class="sm mute">${t.s>=FREE_AT?'You have free delivery':`You’re <b class="gr">${M(FREE_AT-t.s)}</b> away from free delivery`}</div><div class="bar gb"><i style="width:${Math.min(100,t.s/FREE_AT*100)}%"></i></div>`}
+${g[id].map(([p,q])=>`<div class="ci">${thumb(p)}<div style="flex:1"><b>${p.n}</b><div class="stp"><button data-a="dec" data-v="${p.id}" aria-label="Remove one">${ic('minus',16)}</button><b>${q}</b><button data-a="inc" data-v="${p.id}" aria-label="Add one">${ic('plus',16)}</button></div></div><div class="cr"><b>${M(pr(p)*q)}</b><button data-a="del" data-v="${p.id}" aria-label="Delete ${p.n}">${ic('x',18)}</button></div></div>`).join('')}
+${more?`<div class="also"><b class="sm">People also add</b><div class="ci">${thumb(more)}<div style="flex:1"><b>${more.n}</b><div>${M(pr(more))}</div></div><button class="btn" data-a="inc" data-v="${more.id}">+ Add</button></div></div>`:''}
+${ln('Subtotal',M(t.s))}${c?'':ln('Delivery',t.d?M(t.d):'FREE',t.d?'':'gr')}${ln('Service fee',M(t.f))}<button class="btn w cta" data-a="co" data-v="${id}">Checkout · ${M(t.t)}</button></div>`}).join('')}
 
-function checkout(){
-const g=groups()[S.co];if(!g){S.tab='cart';return cart()}const c=fulOf(S.co)==='collect',t=tot(S.co,g,c),s=st(S.co);
-return `<button class="circ" data-a="tab" data-v="cart" aria-label="Back">${ic('back')}</button><h1 style="margin-top:12px">Checkout</h1><p class="mute">${s.n}</p>
-<div class="fulrow" style="margin-top:12px"><button class="ftag ${!c?'on':''}" data-a="ful" data-v="${S.co}:delivery">${ic('truck',15)}Request delivery</button><button class="ftag ${c?'on':''}" data-a="ful" data-v="${S.co}:collect">${ic('store',15)}Collect in person</button></div>
-${c?`<div class="box row">${ic('store',22)}<div><b>Collect from ${s.n}</b><div class="sm mute">${s.a}, Harare · ${s.h}. Show your handover code at the counter.</div></div></div>`:`<label for="ad">Delivery address</label><textarea id="ad" rows="2" placeholder="Street, suburb, landmark"></textarea>`}
-<label for="ph">Your phone number</label><input id="ph" class="f" type="tel" placeholder="0771 234 567">
-<label>Payment</label><div class="box row"><input type="radio" checked> ${c?'Pay in store on collection':'Cash on delivery'}</div><div class="box" style="opacity:.55"><input type="radio" disabled> EcoCash and cards via Paynow<div class="sm mute">Needs a backend and Paynow merchant credentials.</div></div>
-<div class="box"><div class="ln"><span>Items</span><span>${M(t.s)}</span></div>${c?'':`<div class="ln"><span>Delivery</span><span>${M(t.d)}</span></div>`}<div class="ln"><span>Service fee</span><span>${M(t.f)}</span></div><div class="ln tot"><span>Total (USD)</span><span>${M(t.t)}</span></div></div><button class="btn w" data-a="place">${c?'Place collection order':'Request delivery'}</button>`}
+function checkout(){const g=groups()[S.co];if(!g){S.tab='cart';return cart()}
+const c=fulOf(S.co)==='collect',t=tot(S.co,g,c),s=st(S.co),D=S.draft=S.draft||Object.assign({},S.addr);
+const f=(id,l,ph,type='text')=>`<div><label for="${id}">${l}</label><input id="${id}" class="f" type="${type}" placeholder="${ph}" value="${esc(D[id]||'')}"></div>`;
+const opt=(k,n,sub,price)=>`<button class="opt ${(S.speed||'s')===k?'on':''}" data-a="speed" data-v="${k}"><i></i><span><b>${n}</b><small>${sub}</small></span><b>${price}</b></button>`;
+const base=t.s>=FREE_AT?0:fee(s);
+return `<button class="circ" data-a="tab" data-v="cart" aria-label="Back">${ic('back')}</button><h1 style="margin-top:12px">Checkout</h1>${tags(S.co,c)}
+<h3>${c?'Your details':'Delivery information'}</h3><div class="grid">${f('fn','First name','Tariro')}${f('ln','Last name','Moyo')}</div>${f('ph','Phone number','0771 234 567','tel')}
+${c?`<div class="box row" style="margin-top:12px">${ic('store',22)}<div><b>Collect from ${s.n}</b><div class="sm mute">${s.a} · ${s.h}</div></div></div>`:`${f('ad','Address','Street and number')}${f('cy','Suburb or city',curCity())}<label class="row"><input type="checkbox" id="sv" checked> Save this address for next time</label>
+<h3 style="margin-top:16px">Delivery method</h3>${opt('s','Standard delivery','About '+eta(s)+' min',base?M(base):'FREE')}${opt('x','Express delivery','About '+Math.round(eta(s)*.7)+' min',M(base+XP))}`}
+<h3 style="margin-top:16px">Payment method</h3><div class="pay"><button class="on">${ic('card')}Cash</button><button disabled>${ic('card')}EcoCash<small>Coming soon</small></button><button disabled>${ic('card')}Card<small>Coming soon</small></button></div>
+<div class="ci" style="margin-top:14px">${thumb(g[0][0])}<div style="flex:1"><b>Total</b><div class="sm mute">${g.reduce((a,x)=>a+x[1],0)} items · includes ${M(t.f)} service fee</div></div><b style="font-size:22px">${M(t.t)}</b></div>
+<button class="btn w cta dk" data-a="place">${ic('bag')}Place order · ${M(t.t)}</button>`}
 
 const bars=c=>{let x=0;return [...c+'MUKOTO'+c].map((ch,i)=>{const w=1+ch.charCodeAt(0)%3,r=`<rect x="${x}" y="0" width="${w}" height="40"/>`;x+=w+1+(i%2);return r}).join('')};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -441,7 +461,7 @@ d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(120);T('Demo rec
 
 const actRows=()=>{const a=[...S.orders.filter(o=>!fin(o)).map(o=>`<button class="srow" data-a="track" data-v="o:${o.id}"><span class="t row" style="background:#000;color:#fff;justify-content:center">${ic(o.ful==='collect'?'store':'truck',22)}</span><div><b>${o.store}</b><div class="sm mute">${SL(o)[o.s]}</div></div>${ic('right',18)}</button>`),...S.errands.filter(e=>e.s<4).map(e=>`<button class="srow" data-a="track" data-v="e:${e.id}"><span class="t row" style="background:#000;color:#fff;justify-content:center">${ic('box',22)}</span><div><b>${e.c}</b><div class="sm mute">${ERRSTAT[e.s]}</div></div>${ic('right',18)}</button>`)];return a.length?`<div class="sm mute" style="margin:2px 0 4px">Your active orders</div>${a.join('')}<div style="height:10px"></div>`:''};
 function navInfo(){const n=S.nav;if(!n)return null;
-if(n.kind==='d'){const s=st(n.id);return{title:s.n,sub:s.a+', Harare',from:S.me,to:s.ll}}
+if(n.kind==='d'){const s=st(n.id);return{title:s.n,sub:s.a+', '+cityOf(s),from:S.me,to:s.ll}}
 if(n.kind==='e'){const e=S.errands.find(x=>x.id===n.id);return e&&{title:e.c,sub:'Errand '+e.ref,from:S.me,to:e.dest,o:e,L:ERRSTAT,pg:[0,0,.25,.6,1],rid:1}}
 const o=S.orders.find(x=>x.id===n.id);if(!o)return null;const s=st(o.sid);
 return o.ful==='collect'?{title:'Collect from '+s.n,sub:o.ref+' · directions from your location',from:S.me,to:s.ll,o,L:STATC}:{title:'Delivery from '+s.n,sub:o.ref+' · to your location',from:s.ll,to:S.me,o,L:STAT,pg:[0,0,0,0,0,.05,.55,1],rid:1}}
@@ -480,16 +500,15 @@ try{map.fitBounds([[Math.min(...lng),Math.min(...lat)],[Math.max(...lng),Math.ma
 function initMap(){if(map||!window.maplibregl)return;
 map=new maplibregl.Map({container:'map',style:STYLE,center:ll2(S.me),zoom:13});
 map.on('load',()=>{if(pendingRoute){drawRoute(pendingRoute);pendingRoute=null}});
-map.on('click',e=>{if(S.tab!=='map'||S.mode!=='err')return;const ll=[e.lngLat.lat,e.lngLat.lng];
-if(S.err.tf==='from'){S.err.pickup=ll;S.err.pickName='Pinned location';S.err.routes=null;S.err.routeKey=null;mapUI();errRoute()}else setErrDest(ll,'Pinned location')})}
+}
 /* Ask the browser for the real position so stores and errands sort by what is actually near the shopper. */
 let locAsked=0;
 function tryLocate(manual){if(!navigator.geolocation){if(manual)toast('Location is not available on this device');return}
 if(!manual&&(S.located||locAsked))return;if(!manual)locAsked=1;
 navigator.geolocation.getCurrentPosition(p=>{S.located=true;S.me=[p.coords.latitude,p.coords.longitude];
-if(manual)toast('Using your location');if(map){map.jumpTo({center:ll2(S.me),zoom:13});mapUI()}else render()},
+if(manual)toast('Using your location');if(S.err.name==='My location'){S.err.dest=S.me;S.err.routeKey=null}if(map){map.jumpTo({center:ll2(S.me),zoom:13});mapUI()}else render()},
 ()=>{if(manual)toast('Allow location access to show places near you')},{enableHighAccuracy:false,timeout:9000,maximumAge:600000})}
-function pins(){drop();mark(S.me,'<div class="me"></div>');
+function pins(){drop();mark(S.me,`<div class="upin"><span ${pic()?`style="background-image:url('${pic()}')"`:''}>${pic()?'':ic('user',22)}</span></div>`,{anchor:'bottom'});
 if(S.mode==='nav'){const i=navInfo();if(!i)return;const c=(S.nav.r&&S.nav.r.c)||[i.from,i.to];drawRoute(c);
 const nm=i.title.replace(/^(Collect|Delivery) from /,''),kd=S.nav.kind;mark(i.to,`<div class="mk sq">${ic('pin',18)}</div>`);label(i.to,i.to===S.me?'Delivery point':kd==='e'?'Destination':nm);if(i.from!==S.me){const rs=i.o&&st(i.o.sid);mark(i.from,rs?mkS(rs):`<div class="mk">${ic('store',18)}</div>`);label(i.from,nm)};
 if(i.rid&&i.o.s>=(i.L===STAT?4:1)){const p=i.pg[i.o.s];mark(c[Math.min(c.length-1,Math.round(p*(c.length-1)))],`<div class="mk on">${ic('truck',18)}</div>`)}return}
@@ -498,7 +517,10 @@ const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(p)mark(p.ll,mkU(upic(E
 if(S.mode==='trk')return;
 list().forEach(s=>{mark(s.ll,`<div class="mk ${S.show===s.id?'on':''}">${ic(CI[s.c],18)}</div>`).getElement().addEventListener('click',()=>{S.show=s.id;S.low=false;mapUI();map.panTo(ll2(s.ll))});if(S.show===s.id)label(s.ll,s.n)})}
 /* From is where the product is right now (the store that holds it); To is the shopper. Typing an address overrides either. */
-const errandShop=()=>st(ERRSHOP[S.err.type]||'s1');
+const errandShop=()=>{const c={'Grocery shopping':'Groceries','Pharmacy collection':'Pharmacy'}[S.err.type];return ST.filter(s=>!c||s.c===c).sort((a,b)=>km(a)-km(b))[0]};
+async function typed(which,q){q=q.trim();const e=S.err;if(!q){if(which==='to'){e.dest=S.me;e.name='My location'}else{e.pickup=null}e.routeKey=null;mapUI();errRoute();return}
+try{const r=await(await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=zw&viewbox=${S.me[1]-.3},${S.me[0]+.3},${S.me[1]+.3},${S.me[0]-.3}&q=${encodeURIComponent(q)}`)).json();if(!r[0]){toast('Address not found. Add the suburb or city.');return}
+const ll=[+r[0].lat,+r[0].lon];if(which==='to'){e.dest=ll;e.name=q}else{e.pickup=ll;e.pickName=q}e.routes=null;e.routeKey=null;mapUI();errRoute()}catch(_){toast('Address search is unreachable. Try again.')}}
 const errPickup=()=>S.err.pickup?{ll:S.err.pickup,label:S.err.pickName||'Pickup point'}:{ll:errandShop().ll,label:errandShop().n};
 const dropOff=()=>S.err.dest?{ll:S.err.dest,label:S.err.name||'Drop-off'}:{ll:S.me,label:'My location'};
 const errJob=()=>{const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb&&jb.s<4)return jb;if(!S.req&&!S.job){const o=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];if(o){(o.carrier?S.job=o.id:S.req=o.id);return o}}return null};
@@ -510,7 +532,7 @@ const activeJobs=()=>S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
 const autoTrack=()=>{const o=S.orders.find(x=>!fin(x));if(o)return{kind:'o',id:o.id};const e=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];return e?{kind:'e',id:e.id}:null};
 const svcs=()=>[['st','Directions','stores'],['err','Errand','from $1.50']];
 const svcRow=()=>`<div class="svc">${svcs().map(([m,t,p])=>`<button class="sv ${S.mode===m?'on':''}" data-a="mode" data-v="${m}" aria-label="${t}">${ic(m==='st'?'nav':m==='err'?'box':'truck',16)}${t}</button>`).join('')}</div>`;
-const pc=s=>{const sel=S.show===s.id,has=P.some(p=>p.sid===s.id),vh=104+(seed(s.id)%4)*24;return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="pick" data-v="${s.id}" style="${sImg(s,540,vh)};height:${vh}px" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn g" style="flex:1;padding:10px 6px;font-size:12px" data-a="dir" data-v="${s.id}">${ic('nav',15)}Directions</button>${has?`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="store" data-v="${s.id}">Order</button>`:`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="pick" data-v="${s.id}">View</button>`}</div></div>`};
+const pc=s=>{const sel=S.show===s.id,has=P.some(p=>p.sid===s.id),vh=104+(seed(s.id)%4)*24;return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="${S.tab==='map'?'pick':'store'}" data-v="${s.id}" style="${sImg(s,540,vh)};height:${vh}px" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn g" style="flex:1;padding:10px 6px;font-size:12px" data-a="dir" data-v="${s.id}">${ic('nav',15)}Directions</button>${has?`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="store" data-v="${s.id}">Order</button>`:`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="pick" data-v="${s.id}">View</button>`}</div></div>`};
 function topCard(){const sel=S.show&&st(S.show);
 if(S.mode==='st'&&sel)return `<div class="rtc"><div class="rr"><i class="dot sq"></i><div><b>${esc(sel.n)}</b><span class="sm mute">${esc(sel.a)} · ${km(sel)} km</span></div></div></div>`;
 return ''}
@@ -533,13 +555,11 @@ let body;
 if(S.mode==='st'){
 const selHas=sel&&P.some(p=>p.sid===sel.id);
 body=sel?`<div class="ph" style="height:132px;border-radius:20px;${sImg(sel,640,300)}"></div><div class="row sp" style="margin-top:12px"><h2 style="font-size:24px">${esc(sel.n)}</h2><button class="circ" style="box-shadow:none;background:#fff" data-a="x" aria-label="Close">${ic('x',18)}</button></div><p class="mute sm" style="margin:2px 0 0">${esc(sel.a)} · ${km(sel)} km · ${eta(sel)} min · ${sel.r} rating</p><div class="row" style="gap:8px;margin-top:4px"><button class="btn g" style="flex:1" data-a="dir" data-v="${sel.id}">${ic('nav',18)}Directions</button>${selHas?`<button class="btn lime" style="flex:1" data-a="store" data-v="${sel.id}">Order</button>`:`<button class="btn lime" style="flex:1" data-a="pick" data-v="${sel.id}">Centre on map</button>`}</div>`
-:`${actRows()}<div class="frow"><div class="fld">${ic('search',18)}<input id="q" type="search" placeholder="Directions to any store in Zimbabwe" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search stores"></div><button class="fbtn ${filtOn()?'on':''}" data-a="filt" aria-label="Filters" aria-expanded="${S.filtOpen}">${ic('filter',20)}${filtOn()?'<i></i>':''}</button></div>${S.filtOpen?filtPanel():''}
+:`${actRows()}<div class="frow"><div class="fld">${ic('search',18)}<input id="q" type="search" placeholder="Search stores near you" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search stores"></div><button class="fbtn ${filtOn()?'on':''}" data-a="filt" aria-label="Filters" aria-expanded="${S.filtOpen}">${ic('filter',20)}${filtOn()?'<i></i>':''}</button></div>${S.filtOpen?filtPanel():''}
 <div class="rail" style="padding-bottom:6px;margin:0 -20px;padding-left:20px;padding-right:20px">${CATS.map(([c,i])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}">${ic(i,16)}${c}</button>`).join('')}<button class="chip ${S.bounded?'on':''}" data-a="bound">${ic('map',16)}This area</button></div>
-<div class="row sp" style="margin:2px 0 0"><b>${f.length} store${f.length===1?'':'s'} near you</b><span class="sm mute">Tap a card to start</span></div>
-<div class="pgrid">${f.map(pc).join('')||'<div class="empty">No stores here. Widen your search or clear filters.</div>'}</div>
 <div class="row sp" style="margin:8px 0 2px"><b>All stores in ${esc(curCity())}</b><span class="sm mute">${f.length} in view</span></div>
 ${f.map(s=>`<div class="srow" style="align-items:center"><button class="row" style="flex:1;text-align:left;gap:12px;min-width:0;background:none" data-a="pick" data-v="${s.id}"><span class="t ph" style="${sImg(s,160,160)}"></span><span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.n)}</b><span class="sm mute">${esc(s.a)} · ${km(s)} km · ${s.c}</span></span></button><button class="btn g" style="padding:9px 13px" data-a="dir" data-v="${s.id}" aria-label="Directions to ${esc(s.n)}">${ic('nav',16)}</button></div>`).join('')||''}
-<div class="sm mute" style="text-align:center;margin-top:12px">Store pins are at the suburb or city centre. ${ST.length} stores listed.</div>`;
+<div class="sm mute" style="text-align:center;margin-top:12px">Store pins are at the suburb or city centre. </div>`;
 }
 else{const jb=errJob();
 if(jb){const offs=jb.offers||[];
@@ -561,7 +581,7 @@ ${e.state==='err'?`<div class="note warn">Could not get a route. You can still s
 <div class="tfb ${e.tf==='from'?'on':''}" data-a="tf" data-v="from" data-tf="from"><span class="tfi">${ic('box',16)}</span><span style="flex:1;min-width:0"><em>From · ${esc(errandShop().n)}</em><input id="ef" placeholder="Type the pickup address" value="${esc(e.pickup?e.pickName:'')}" aria-label="Pickup address"></span></div>
 <div class="tfb ${e.tf==='to'?'on':''}" data-a="tf" data-v="to" data-tf="to"><span class="tfi">${ic('nav',16)}</span><span style="flex:1;min-width:0"><em>To · my location</em><input id="et" placeholder="My location — type to change it" value="${esc(e.dest?e.name:'')}" aria-label="Drop-off address"></span></div>
 </div>
-<p class="sm mute" style="margin:8px 0 0">Type an address, or tap the map to move the ${e.tf==='from'?'pickup':'drop-off'} pin. From is where the item is now, To is you.</p>
+<p class="sm mute" style="margin:8px 0 0">Type an address and press Enter. From is where the item is now, To is you.</p>
 ${e.routes&&e.routes.length>1?`<div class="alts">${e.routes.map((x,i)=>`<button class="${i===e.ri?'on':''}" data-a="ealt" data-v="${i}">Route ${i+1}<br><span style="font-weight:700">${x.min} min · ${x.km} km</span></button>`).join('')}</div>`:''}
 <span class="flab2">Parcel type</span>
 <select id="ec" aria-label="Errand type">${ERR.map(x=>`<option ${x===e.type?'selected':''}>${x}</option>`).join('')}</select>
@@ -577,7 +597,7 @@ $('#mapui').innerHTML=`<div class="mtop"><button class="circ" data-a="tab" data-
 if(map)pins()}
 
 /* Reels: full-screen shoppable feed. Only the reel on screen loads its embed, like the RNB feed. */
-let reelObs=null,snd=false;
+let reelObs=null,snd=true;
 const ytSrc=id=>`https://www.youtube.com/embed/${id}?autoplay=1&mute=${snd?0:1}&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&disablekb=1`;
 const ytFrame=id=>`<iframe src="${ytSrc(id)}" title="${esc(id)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 const navBadge=()=>{const b=$('#nav button[data-v="cart"]');if(!b)return;let i=b.querySelector('i');if(cnt()){if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=cnt()}else if(i)i.remove()};
@@ -603,16 +623,27 @@ else if(yt.dataset.on&&(e.intersectionRatio<.2||!e.isIntersecting)){yt.innerHTML
 rail.querySelectorAll('.reel').forEach(r=>reelObs.observe(r))}
 function reelsUnmount(){if(reelObs){reelObs.disconnect();reelObs=null}$('#reels').querySelectorAll('.ryt').forEach(y=>{y.innerHTML='';delete y.dataset.on})}
 
+const pic=()=>{try{return localStorage.getItem('mukotoPic')||''}catch(e){return''}};
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id!=='av'||!t.files[0])return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=128;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);try{localStorage.setItem('mukotoPic',c.toDataURL('image/jpeg',.8))}catch(e){toast('Could not save that photo')}render()};im.src=URL.createObjectURL(t.files[0])});
+const brand=n=>n.replace(/^TM /,''),branch=id=>ST.filter(x=>brand(x.n)===brand(st(id).n)).sort((a,b)=>km(a)-km(b))[0].id;
 function render(){
 const t=S.tab,isMap=t==='map',isReels=t==='reels';$('#mapwrap').style.display=$('#mapui').style.display=isMap?'block':'none';$('#app').style.display=(isMap||isReels)?'none':'block';$('#reels').style.display=isReels?'block':'none';$('#nav').style.display='flex';
 if(isMap){initMap();if(!map){$('#app').style.display='block';$('#app').innerHTML='<div class="note">The map needs an internet connection to load the map.</div>'}else{map.resize();mapUI();tryLocate()}}
 else if(isReels)reelsMount();else reelsUnmount();
-if(!isMap&&!isReels)$('#app').innerHTML=({home,store:storePage,cart,checkout,orders})[t]();
+if(!isMap&&!isReels)$('#app').innerHTML=({home,stores,explore,store:storePage,cart,checkout,orders})[t]();
 const nv=[['home','home','Home'],['map','map','Map'],['reels','play','Reels'],['orders','ticket','Orders'],['cart','bag','Cart']];const a=['store','checkout'].includes(t)?'home':t,act=S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
 $('#nav').innerHTML=nv.map(([k,i,l])=>`<button class="${a===k?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}">${ic(i,22)}${k==='cart'&&cnt()?`<i>${cnt()}</i>`:k==='orders'&&act?'<i>•</i>':''}</button>`).join('');
 if(S._f){const q=$('#q');if(q){q.focus();q.setSelectionRange(99,99)}S._f=0}}
 
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;let v=b.dataset.v;
+if(['dir','pick','store','mapTo'].includes(a)){const n=branch(v);if(n!==v){v=n;toast('Nearest branch: '+st(n).n+', '+st(n).a)}}
+if(a==='tab'&&v==='reels')$('#reels').dataset.built='';
+if(a==='rsnd'){snd=!snd;$('#reels').dataset.built='';reelsMount();return}
+if(a==='xcat'){S.cat=v;S.tab='explore';scrollTo(0,0);render();return}
+if(a==='speed'){S.speed=v;render();return}
+if(a==='del'){delete S.cart[v];save();render();return}
+if(a==='co')S.draft=null;
+if(a==='rlike'){const s=pd(REELS.find(r=>r.yt===v).pid).sid;(S.liked=S.liked||[]).push(st(s).c);save()}
 if(a==='tab'){S.tab=v;if(v==='map'&&!S.nav&&S.mode!=='err'&&activeJobs()){const at=autoTrack();if(at){S.mode='nav';S.nav=at;S.low=false}}else if(v!=='map'&&S.mode==='nav'){S.mode='st';S.nav=null}S.q='';S.show=null;S.err.sugg=null;scrollTo(0,0);if(S.mode==='nav'&&S.nav&&!S.nav.r)loadNav()}
 else if(a==='cat')S.cat=v;else if(a==='bound'){S.bounded=!S.bounded}
 else if(a==='store'){S.sid=v;S.tab='store';S.q='';scrollTo(0,0)}
@@ -621,8 +652,8 @@ else if(a==='fav'){S.favs=S.favs.includes(v)?S.favs.filter(x=>x!==v):[...S.favs,
 else if(a==='inc'){S.cart[v]=(S.cart[v]||0)+1;save()}
 else if(a==='dec'){if(--S.cart[v]<=0)delete S.cart[v];save()}
 else if(a==='co'){S.co=v;S.tab='checkout'}
-else if(a==='place'){const c=fulOf(S.co)==='collect',ad=c?'':$('#ad').value.trim(),ph=$('#ph').value.trim();if((!c&&!ad)||ph.replace(/\D/g,'').length<9){toast(c?'Add a valid phone number':'Add an address and a valid phone number');return}
-const g=groups()[S.co],t=tot(S.co,g,c),n=Date.now(),oid='o'+n;S.orders.unshift({id:oid,ref:'MK-'+String(n).slice(-6),t:n,hist:[n],sid:S.co,store:st(S.co).n,ful:c?'collect':'delivery',addr:ad,phone:ph,items:g.map(([p,q])=>[p.n,q,pr(p)]),sub:t.s,del:t.d,fee:t.f,total:t.t,s:0,code:String(1000+Math.floor(Math.random()*9000))});g.forEach(([p])=>delete S.cart[p.id]);save();S.show=null;S.low=false;S.tab='map';S.mode='nav';S.nav={kind:'o',id:oid};toast(c?'Collection order placed. Tracking from the store.':'Delivery request sent. Tracking from the store.');render();loadNav();return}
+else if(a==='place'){const c=fulOf(S.co)==='collect',ad=c?'':$('#ad').value.trim(),ph=$('#ph').value.trim();if(!c){S.addr=$('#sv').checked?Object.assign({},S.draft):null}if((!c&&!ad)||ph.replace(/\D/g,'').length<9){toast(c?'Add a valid phone number':'Add an address and a valid phone number');return}
+const g=groups()[S.co],t=tot(S.co,g,c),n=Date.now(),oid='o'+n;S.orders.unshift({id:oid,ref:'MK-'+String(n).slice(-6),t:n,hist:[n],sid:S.co,store:st(S.co).n,ful:c?'collect':'delivery',addr:[ad,$('#cy')&&$('#cy').value.trim()].filter(Boolean).join(', '),name:[$('#fn').value,$('#ln').value].join(' ').trim(),phone:ph,items:g.map(([p,q])=>[p.n,q,pr(p)]),sub:t.s,del:t.d,fee:t.f,total:t.t,s:0,code:String(1000+Math.floor(Math.random()*9000))});g.forEach(([p])=>delete S.cart[p.id]);save();S.show=null;S.low=false;S.tab='map';S.mode='nav';S.nav={kind:'o',id:oid};toast(c?'Collection order placed. Tracking from the store.':'Delivery request sent. Tracking from the store.');render();loadNav();return}
 else if(a==='adv'){const ie=v[0]==='e',o=ie?S.errands.find(x=>x.id===v):S.orders.find(x=>x.id===v),n=(ie?ERRSTAT:SL(o)).length-1;if(o.s<n){o.s++;(o.hist=o.hist||[])[o.s]=Date.now()}save()}
 else if(a==='code'){const o=S.orders.find(x=>x.id===v);o.show=!o.show}
 else if(a==='mode'){S.mode=v;S.show=null;S.err.sugg=null;if(v==='err'){const e=S.err;if(!e.pickup){const sh=errandShop();e.pickup=sh.ll;e.pickName=sh.n}if(!e.dest){e.dest=S.me;e.name='My location'}mapUI();errRoute();return}}else if(a==='ful'){const[sid,mode]=v.split(':');S.fulBy[sid]=mode;save()}else if(a==='rc'){const o=S.orders.find(x=>x.id===v);o.rc=!o.rc}else if(a==='pdf'){pdf(v);return}
@@ -653,7 +684,7 @@ else if(a==='rcomment'){toast('Comments open with the seller app. Coming soon in
 else if(a==='rshare'){const txt='Watch and buy on Mukoto';if(navigator.share)navigator.share({title:'Mukoto',text:txt}).catch(()=>{});else toast('Share link copied');return}
 else if(a==='sheet'){S.low=!S.low;mapUI();return}
 render()});
-document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='q'){S.q=t.value;if(S.tab==='map'){mapUI();const q=$('#q');q.focus();q.setSelectionRange(99,99)}else{S._f=1;render()}}else if(t.id==='ed')S.err.desc=t.value});
-document.addEventListener('change',ev=>{if(ev.target.id==='ec')S.err.type=ev.target.value});
-render();
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='q'){S.q=t.value;if(S.tab==='map'){mapUI();const q=$('#q');q.focus();q.setSelectionRange(99,99)}else{S._f=1;render()}}else if(t.id==='ed')S.err.desc=t.value;else if(S.tab==='checkout'&&t.id)S.draft[t.id]=t.value});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='ec'){S.err.type=t.value;const s=errandShop();S.err.pickup=s.ll;S.err.pickName=s.n;S.err.routeKey=null;mapUI();errRoute()}else if(t.id==='ef')typed('from',t.value);else if(t.id==='et')typed('to',t.value)});
+render();tryLocate();
 </script></body></html>
