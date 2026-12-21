@@ -142,9 +142,10 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 #mapui .empty{color:var(--mute2)}
 .mk{background:var(--ink2)}.mk.on{background:var(--lime);color:var(--ink2);border-color:var(--ink2)}
 .maplbl{font-weight:800;border-radius:14px}.me{border-color:#1a73e8}
-.prail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:6px 20px 14px}
-.prail::-webkit-scrollbar{display:none}
-.prc{flex:none;width:264px;background:#fff;border-radius:26px;padding:12px;box-shadow:0 10px 28px #0a0a0f14;text-align:left}
+/* Stores near you: a Pinterest-style two-column masonry grid. */
+.pgrid{columns:2;column-gap:12px;margin-top:8px}
+.pgrid .prc{display:inline-block;width:100%;margin:0 0 12px;break-inside:avoid}
+.prc{background:#fff;border-radius:26px;padding:12px;box-shadow:0 10px 28px #0a0a0f14;text-align:left}
 .prc.on{outline:2.5px solid var(--ink2)}
 .prc .pc-img{display:block;width:100%;height:118px;border-radius:18px;background-size:cover;background-position:center;background-color:#e3e3e8;position:relative}
 .prc .pc-tag{position:absolute;top:10px;left:10px;background:#0a0a0fd9;color:#fff;font:700 12px 'DM Sans';padding:5px 11px;border-radius:999px}
@@ -175,6 +176,15 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .tfb .tfi{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--ink2)}
 .tfb em{display:block;font:700 11px 'DM Sans';font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--mute2)}
 .tfb b{display:block;font:700 14px 'DM Sans';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* From/To are typed addresses: each box holds a real text input. */
+.tfb input{display:block;width:100%;border:0;background:none;outline:0;font:700 14px 'DM Sans';color:var(--ink2);padding:1px 0 0;min-width:0}
+.tfb input::placeholder{font-weight:600;color:#a4a4ad}
+/* Cart fulfilment switch, styled as tags. */
+.fulrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.ftag{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:#fff;border:1.5px solid #0a0a0f26;font:700 13px 'DM Sans';color:var(--ink2)}
+.ftag .ic{color:var(--mute2)}
+.ftag.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+.ftag.on .ic{color:var(--lime)}
 .flab2{display:block;font:700 11px 'DM Sans';text-transform:uppercase;letter-spacing:.06em;color:var(--mute2);margin:14px 0 6px}
 .mki{width:52px;height:52px;border-radius:50%;background-size:cover;background-position:center;border:3px solid #fff;box-shadow:0 4px 14px #0004}
 #mapui .fdrv{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;padding:17px}
@@ -211,6 +221,9 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .reel .ritem .btn.g{background:#ffffff26;color:#fff;border:0}
 .reel .rtop{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:18px;justify-content:center;font:800 16px 'DM Sans';color:#ffffffa8;text-shadow:0 1px 6px #0007;z-index:4}
 .reel .rtop b{color:#fff}
+.reel .rtop .rnear{display:inline-flex;align-items:center;gap:4px;background:var(--lime);color:var(--ink2);font:800 12px 'DM Sans';padding:3px 10px;border-radius:999px;text-shadow:none}
+/* Sound toggle for the reel feed; embeds start muted, tap to hear them. */
+.rsnd{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;z-index:5;width:44px;height:44px;border-radius:50%;background:#000000b3;color:#fff;display:grid;place-items:center;border:1px solid #ffffff26;backdrop-filter:blur(10px)}
 .reel .rmeta{display:flex;align-items:center;gap:9px;margin-bottom:6px}
 .reel .rmeta b{font:800 16px 'DM Sans';color:#fff;text-shadow:0 1px 6px #0008}
 .reel .rwhere{display:flex;align-items:center;gap:5px;font:600 12px 'DM Sans';color:#ffffffc9;margin-bottom:8px;text-shadow:0 1px 6px #0008}
@@ -231,7 +244,7 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 // DEMO DATA: the six s1-s6 stores and all products are fictional. Pins sit at real Harare suburb centres, not real shop addresses.
 // The z-list below is a curated set of real Zimbabwe retailers, big and small. Pins are approximate: they sit at the suburb or city centre, not the exact shop front.
 // Photos come from Unsplash (keyword stock photos). Replace with licensed images or store uploads before launch.
-const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',bag:'<path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/>',ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',back:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',nav:'<path d="m3 11 18-8-8 18-2-8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',star:'<path d="m12 3 2.8 6 6.2.7-4.6 4.3 1.4 6.5-5.8-3.3-5.8 3.3 1.4-6.5L3 9.7 9.2 9z"/>',check:'<path d="m5 12 5 5 9-10"/>',store:'<path d="m4 9 1-5h14l1 5M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M5 11v9h14v-9"/>',leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8"/>',fork:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-3 2-4 5-4 9h4"/>',pill:'<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7zM8.5 8.5l7 7"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',arr:'<path d="M5 12h14M13 6l6 6-6 6"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',car:'<path d="M5 16h14M6 16v2M18 16v2M4 12l1.7-4.3A2 2 0 0 1 7.6 6.4h8.8a2 2 0 0 1 1.9 1.3L20 12v4H4z"/><circle cx="7.5" cy="13.5" r="1.1"/><circle cx="16.5" cy="13.5" r="1.1"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>',filter:'<path d="M4 7h16M7 12h10M10 17h4"/>',card:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><circle cx="7" cy="14.5" r="1.2"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',thumb:'<path d="M7 10v10H4V10zM7 20h9.4a2 2 0 0 0 2-1.6l1.3-6A2 2 0 0 0 17.7 10H14l.7-3.4A1.6 1.6 0 0 0 13.1 5L7 10z"/>',play:'<path d="M8 5v14l11-7z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',share:'<path d="M12 16V4M8 8l4-4 4 4M5 14v6h14v-6"/>'};
+const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',bag:'<path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/>',ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',back:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',nav:'<path d="m3 11 18-8-8 18-2-8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',star:'<path d="m12 3 2.8 6 6.2.7-4.6 4.3 1.4 6.5-5.8-3.3-5.8 3.3 1.4-6.5L3 9.7 9.2 9z"/>',check:'<path d="m5 12 5 5 9-10"/>',store:'<path d="m4 9 1-5h14l1 5M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M5 11v9h14v-9"/>',leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8"/>',fork:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-3 2-4 5-4 9h4"/>',pill:'<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7zM8.5 8.5l7 7"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',arr:'<path d="M5 12h14M13 6l6 6-6 6"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',car:'<path d="M5 16h14M6 16v2M18 16v2M4 12l1.7-4.3A2 2 0 0 1 7.6 6.4h8.8a2 2 0 0 1 1.9 1.3L20 12v4H4z"/><circle cx="7.5" cy="13.5" r="1.1"/><circle cx="16.5" cy="13.5" r="1.1"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>',filter:'<path d="M4 7h16M7 12h10M10 17h4"/>',card:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><circle cx="7" cy="14.5" r="1.2"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',thumb:'<path d="M7 10v10H4V10zM7 20h9.4a2 2 0 0 0 2-1.6l1.3-6A2 2 0 0 0 17.7 10H14l.7-3.4A1.6 1.6 0 0 0 13.1 5L7 10z"/>',play:'<path d="M8 5v14l11-7z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',share:'<path d="M12 16V4M8 8l4-4 4 4M5 14v6h14v-6"/>',vol:'<path d="M4 9v6h3l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>',mute:'<path d="M4 9v6h3l5 4V5L7 9z"/><path d="m16 10 5 5M21 10l-5 5"/>'};
 const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const CATS=[['All','grid'],['Groceries','leaf'],['Restaurants','fork'],['Pharmacy','pill'],['Electronics','zap'],['Fashion','bag'],['Wholesale','box'],['Home','home']];const CI=Object.fromEntries(CATS);
 const COL={Groceries:'#1a1a1a',Restaurants:'#2e2e2e',Pharmacy:'#3d3d3d',Electronics:'#4d4d4d',Fashion:'#4a4a4a',Wholesale:'#5e5e5e',Home:'#6e6e6e'};
@@ -302,6 +315,8 @@ const ERR=['Grocery shopping','Parcel collection','Document collection','Pharmac
 const TIERS=[['Standard','car'],['Fast','zap'],['Premium','star'],['Exclusive','thumb']];
 /* A photo for the pickup marker, keyed off the errand type. */
 const ERRPH={'Grocery shopping':'photo-1542838132-92c53300491e','Parcel collection':'photo-1553413077-190dd305871c','Document collection':'photo-1568667256549-094345857637','Pharmacy collection':'photo-1587854692152-cbe660dbde88','Other local errand':'photo-1498049794561-7780e7231661'};
+/* Where the item actually is right now, per errand type: the store that holds it. "From" defaults to this, "To" to the shopper. */
+const ERRSHOP={'Grocery shopping':'s1','Parcel collection':'s6','Document collection':'s4','Pharmacy collection':'s3','Other local errand':'s5'};
 const FEE=.3,BASE=1,KM=.45;
 let S={tab:'home',cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mukoto4')||'{}'),{tab:'home',sid:null,show:null,nav:null,mode:'st'})}catch(e){}
@@ -313,21 +328,25 @@ const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2400)};
 const groups=()=>{const g={};for(const i in S.cart){const p=pd(i);(g[p.sid]=g[p.sid]||[]).push([p,S.cart[i]])}return g};
 const tot=(sid,it,c)=>{const s=it.reduce((a,[p,q])=>a+pr(p)*q,0),d=c?0:fee(st(sid));return{s,d,f:FEE,t:s+d+FEE}};
-/* Store list, curated around the shopper: proximity first, then whatever the filter panel asks for. */
-const AREAS=[...new Set(ST.map(s=>s.a.split(',').pop().trim()))].sort();
+/* Store list, curated around the shopper: only the city they are in, nearest first, then whatever the filter panel asks for. */
+const CITYK=['Victoria Falls','Bulawayo','Mutare','Gweru','Masvingo','Kwekwe','Chinhoyi'];
+const cityOf=s=>{const a=s.a.toLowerCase();return CITYK.find(c=>a.includes(c.toLowerCase()))||'Harare'};
+const CITIES=[...new Set(ST.map(cityOf))];
+const nearestCity=()=>{let c='Harare',d=Infinity;ST.forEach(s=>{const x=km(s);if(x<d){d=x;c=cityOf(s)}});return c};
+const curCity=()=>S.filt.area||nearestCity();
 const SORTS=[['near','Nearest'],['cheap','Cheapest delivery'],['rating','Top rated']];
 const fulOf=id=>S.fulBy[id]||S.ful;
 const filtOn=()=>{const f=S.filt;return !!(f.area||f.maxKm||f.maxFee||f.minRat||f.sort!=='near')};
-const list=()=>{const f=S.filt;
-const arr=ST.filter(s=>(S.cat==='All'||s.c===S.cat)&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))&&(!f.area||s.a.includes(f.area))&&(!f.maxKm||km(s)<=f.maxKm)&&(!f.maxFee||fee(s)<=f.maxFee)&&(!f.minRat||s.r>=f.minRat));
+const list=()=>{const f=S.filt,city=curCity();
+const arr=ST.filter(s=>cityOf(s)===city&&(S.cat==='All'||s.c===S.cat)&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))&&(!f.maxKm||km(s)<=f.maxKm)&&(!f.maxFee||fee(s)<=f.maxFee)&&(!f.minRat||s.r>=f.minRat));
 const cmp={near:(a,b)=>km(a)-km(b),cheap:(a,b)=>fee(a)-fee(b)||km(a)-km(b),rating:(a,b)=>b.r-a.r||km(a)-km(b)}[f.sort]||((a,b)=>km(a)-km(b));
 return arr.sort(cmp)};
 /* Filter panel beside the search field: area, distance, delivery fee, rating and sort. */
 const fchip=(label,act,v)=>`<button class="fch ${act?'on':''}" data-a="fset" data-v="${v}">${label}</button>`;
 const filtPanel=()=>{const f=S.filt;return `<div class="fpanel">
 <div class="row sp"><b style="font:800 15px 'DM Sans'">Filters</b><button class="fclr" data-a="fclear">Clear all</button></div>
-<span class="flab">Area</span>
-<div class="fwrap">${fchip('Any area',!f.area,'area:')}${AREAS.map(a=>fchip(esc(a),f.area===a,'area:'+a)).join('')}</div>
+<span class="flab">Location</span>
+<div class="fwrap">${fchip('Near me',!f.area,'area:')}${CITIES.map(c=>fchip(esc(c),f.area===c,'area:'+c)).join('')}</div>
 <span class="flab">Max distance</span>
 <div class="fwrap">${[[0,'Any'],[2,'2 km'],[5,'5 km'],[10,'10 km'],[20,'20 km']].map(([k,l])=>fchip(l,f.maxKm===k,'maxKm:'+k)).join('')}</div>
 <span class="flab">Max delivery fee</span>
@@ -356,7 +375,10 @@ const REELS=[
 {yt:'-MpTSrN6F-0',pid:'p16',cap:'Bath towels, $6.50 each at Mt Pleasant Home Store, Mt Pleasant.'},
 {yt:'0m7gj1H4-v4',pid:'p18',cap:'Fresh spinach bunches, 60c at Mbare Fruit & Veg, Mbare. Order early, they go fast.'},
 {yt:'Spy0a0A7D4U',pid:'p12',cap:'Earphones marked down to $5.50 at Eastlea Tech Hub, Eastlea.'}];
-const reelList=()=>[...REELS].sort((a,b)=>km(st(pd(a.pid).sid))-km(st(pd(b.pid).sid)));
+/* Only reels from shops in the shopper's city, closest shop first, so the feed matches where they are. */
+const reelList=()=>{const city=curCity(),byDist=(a,b)=>km(st(pd(a.pid).sid))-km(st(pd(b.pid).sid));
+const near=REELS.filter(r=>cityOf(st(pd(r.pid).sid))===city).sort(byDist);
+return (near.length?near:[...REELS].sort(byDist)).map(r=>{const s=st(pd(r.pid).sid);return Object.assign({},r,{shopId:s.id,shop:s.n,area:s.a,ci:cityOf(s)})})};
 const ask=ph=>`<div class="pill ask">${ic('search',18)}<input id="q" type="search" placeholder="${ph}" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search"><span class="go">${ic('arr',16)}</span></div>`;
 const cats=()=>`<div class="cats">${CATS.map(([c,i])=>`<button class="cat ${S.cat===c?'on':''}" data-a="cat" data-v="${c}"><i>${ic(i,24)}</i>${c}</button>`).join('')}</div>`;
 const sc=(s)=>`<button class="sc big ph" data-a="store" data-v="${s.id}" style="${sImg(s)}"><span class="b">${ic(s.v?'check':'clock',14)}${s.v?'Verified':'Pending'}</span><h3>${s.n}</h3><span class="sm" style="max-width:68%">${s.a} · ${km(s)} km · delivery from ${M(fee(s))}</span><span class="cap"><span><b>${eta(s)}</b>min</span></span></button>`;
@@ -382,12 +404,12 @@ ${ask('Search this store')}<div class="grid">${ps.map(p=>`<div class="pr"><div c
 function cart(){
 const g=groups(),ids=Object.keys(g);
 if(!ids.length)return `<h1>Cart</h1><div class="empty">Your cart is empty.<br><br><button class="btn" data-a="tab" data-v="home">Browse stores</button></div>`;
-return `<h1>Cart</h1><p class="mute">Each store fulfils its own order. Delivery is optional, per store.</p>${ids.map(id=>{const s=st(id),c=fulOf(id)==='collect',t=tot(id,g[id],c);return `<div class="box"><h3>${s.n}</h3>${g[id].map(([p,q])=>`<div class="ln" style="align-items:center"><span>${p.n}</span><span class="q"><button data-a="dec" data-v="${p.id}" aria-label="Remove one">${ic('minus',16)}</button>${q}<button data-a="inc" data-v="${p.id}" aria-label="Add one">${ic('plus',16)}</button></span><b>${M(pr(p)*q)}</b></div>`).join('')}<div class="seg" style="margin:12px 0 8px"><button class="${!c?'on':''}" data-a="ful" data-v="${id}:delivery">Request delivery</button><button class="${c?'on':''}" data-a="ful" data-v="${id}:collect">Collect in person</button></div><div class="ln mute sm"><span>Items</span><span>${M(t.s)}</span></div>${c?'<div class="ln mute sm"><span>Collect in person</span><span>No fee</span></div>':`<div class="ln mute sm"><span>Delivery · ${km(s)} km</span><span>${M(t.d)}</span></div>`}<div class="ln mute sm"><span>Service fee</span><span>${M(t.f)}</span></div><div class="ln tot"><span>Total</span><span>${M(t.t)}</span></div><button class="btn w" data-a="co" data-v="${id}">Checkout</button></div>`}).join('')}`}
+return `<h1>Cart</h1><p class="mute">Each store fulfils its own order. Delivery is optional, per store.</p>${ids.map(id=>{const s=st(id),c=fulOf(id)==='collect',t=tot(id,g[id],c);return `<div class="box"><h3>${s.n}</h3>${g[id].map(([p,q])=>`<div class="ln" style="align-items:center"><span>${p.n}</span><span class="q"><button data-a="dec" data-v="${p.id}" aria-label="Remove one">${ic('minus',16)}</button>${q}<button data-a="inc" data-v="${p.id}" aria-label="Add one">${ic('plus',16)}</button></span><b>${M(pr(p)*q)}</b></div>`).join('')}<div class="fulrow"><button class="ftag ${!c?'on':''}" data-a="ful" data-v="${id}:delivery">${ic('truck',15)}Request delivery</button><button class="ftag ${c?'on':''}" data-a="ful" data-v="${id}:collect">${ic('store',15)}Collect in person</button></div><div class="ln mute sm"><span>Items</span><span>${M(t.s)}</span></div>${c?'<div class="ln mute sm"><span>Collect in person</span><span>No fee</span></div>':`<div class="ln mute sm"><span>Delivery · ${km(s)} km</span><span>${M(t.d)}</span></div>`}<div class="ln mute sm"><span>Service fee</span><span>${M(t.f)}</span></div><div class="ln tot"><span>Total</span><span>${M(t.t)}</span></div><button class="btn w" data-a="co" data-v="${id}">Checkout</button></div>`}).join('')}`}
 
 function checkout(){
 const g=groups()[S.co];if(!g){S.tab='cart';return cart()}const c=fulOf(S.co)==='collect',t=tot(S.co,g,c),s=st(S.co);
 return `<button class="circ" data-a="tab" data-v="cart" aria-label="Back">${ic('back')}</button><h1 style="margin-top:12px">Checkout</h1><p class="mute">${s.n}</p>
-<div class="seg" style="margin-top:12px"><button class="${!c?'on':''}" data-a="ful" data-v="${S.co}:delivery">Request delivery</button><button class="${c?'on':''}" data-a="ful" data-v="${S.co}:collect">Collect in person</button></div>
+<div class="fulrow" style="margin-top:12px"><button class="ftag ${!c?'on':''}" data-a="ful" data-v="${S.co}:delivery">${ic('truck',15)}Request delivery</button><button class="ftag ${c?'on':''}" data-a="ful" data-v="${S.co}:collect">${ic('store',15)}Collect in person</button></div>
 ${c?`<div class="box row">${ic('store',22)}<div><b>Collect from ${s.n}</b><div class="sm mute">${s.a}, Harare · ${s.h}. Show your handover code at the counter.</div></div></div>`:`<label for="ad">Delivery address</label><textarea id="ad" rows="2" placeholder="Street, suburb, landmark"></textarea>`}
 <label for="ph">Your phone number</label><input id="ph" class="f" type="tel" placeholder="0771 234 567">
 <label>Payment</label><div class="box row"><input type="radio" checked> ${c?'Pay in store on collection':'Cash on delivery'}</div><div class="box" style="opacity:.55"><input type="radio" disabled> EcoCash and cards via Paynow<div class="sm mute">Needs a backend and Paynow merchant credentials.</div></div>
@@ -475,15 +497,20 @@ if(S.mode==='err'){const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb){if(j
 const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(p)mark(p.ll,mkU(upic(ERRPH[e.type]||ERRPH['Other local errand'])));if(e.dest)mark(e.dest,`<div class="mk sq">${ic('pin',18)}</div>`);if(r)drawRoute(r.coords);return}
 if(S.mode==='trk')return;
 list().forEach(s=>{mark(s.ll,`<div class="mk ${S.show===s.id?'on':''}">${ic(CI[s.c],18)}</div>`).getElement().addEventListener('click',()=>{S.show=s.id;S.low=false;mapUI();map.panTo(ll2(s.ll))});if(S.show===s.id)label(s.ll,s.n)})}
-const errPickup=()=>S.err.pickup?{ll:S.err.pickup,label:S.err.pickName||'Pickup point'}:(S.me?{ll:S.me,label:'My location'}:null);
+/* From is where the product is right now (the store that holds it); To is the shopper. Typing an address overrides either. */
+const errandShop=()=>st(ERRSHOP[S.err.type]||'s1');
+const errPickup=()=>S.err.pickup?{ll:S.err.pickup,label:S.err.pickName||'Pickup point'}:{ll:errandShop().ll,label:errandShop().n};
+const dropOff=()=>S.err.dest?{ll:S.err.dest,label:S.err.name||'Drop-off'}:{ll:S.me,label:'My location'};
 const errJob=()=>{const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb&&jb.s<4)return jb;if(!S.req&&!S.job){const o=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];if(o){(o.carrier?S.job=o.id:S.req=o.id);return o}}return null};
 const sugOf=()=>{const r=S.err.routes&&S.err.routes[S.err.ri];return r?Math.max(1.5,+(1.2+.55*r.km).toFixed(2)):1.5};
 const fareCls=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return 'hot';if(f>s+.5)return 'more';return 'rec'};
 const fareNote=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return '<div class="minf hot">Minimum fare reached</div>';if(f>s+.5)return '<div class="minf more">More offers from drivers</div>';return '<div class="minf rec">Recommended fare</div>'};
 const activeJobs=()=>S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
-const svcs=()=>{const a=[['st','Directions','stores'],['err','Errand','from $1.50']];if(activeJobs())a.push(['trk','Track','live']);return a};
+/* The job that should be tracked right now, if any. Tracking opens on its own; it is not a tab of its own. */
+const autoTrack=()=>{const o=S.orders.find(x=>!fin(x));if(o)return{kind:'o',id:o.id};const e=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];return e?{kind:'e',id:e.id}:null};
+const svcs=()=>[['st','Directions','stores'],['err','Errand','from $1.50']];
 const svcRow=()=>`<div class="svc">${svcs().map(([m,t,p])=>`<button class="sv ${S.mode===m?'on':''}" data-a="mode" data-v="${m}" aria-label="${t}">${ic(m==='st'?'nav':m==='err'?'box':'truck',16)}${t}</button>`).join('')}</div>`;
-const pc=s=>{const sel=S.show===s.id,has=P.some(p=>p.sid===s.id);return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="pick" data-v="${s.id}" style="${sImg(s,540,360)}" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn g" style="flex:1;padding:10px 6px;font-size:13px" data-a="dir" data-v="${s.id}">${ic('nav',15)}Directions</button>${has?`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:13px" data-a="store" data-v="${s.id}">Order</button>`:`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:13px" data-a="pick" data-v="${s.id}">View</button>`}</div></div>`};
+const pc=s=>{const sel=S.show===s.id,has=P.some(p=>p.sid===s.id),vh=104+(seed(s.id)%4)*24;return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="pick" data-v="${s.id}" style="${sImg(s,540,vh)};height:${vh}px" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn g" style="flex:1;padding:10px 6px;font-size:12px" data-a="dir" data-v="${s.id}">${ic('nav',15)}Directions</button>${has?`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="store" data-v="${s.id}">Order</button>`:`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="pick" data-v="${s.id}">View</button>`}</div></div>`};
 function topCard(){const sel=S.show&&st(S.show);
 if(S.mode==='st'&&sel)return `<div class="rtc"><div class="rr"><i class="dot sq"></i><div><b>${esc(sel.n)}</b><span class="sm mute">${esc(sel.a)} · ${km(sel)} km</span></div></div></div>`;
 return ''}
@@ -501,7 +528,6 @@ mapUI()}
 async function setErrDest(ll,label){const e=S.err;e.dest=ll;e.name=label;e.routes=null;e.routeKey=null;e.sugg=null;if(!e.touched&&!e.offer)e.offer=1.5;mapUI();errRoute()}
 
 function mapUI(){if(S.mode==='nav'){navUI();if(map)pins();return}
-if(S.mode==='trk'&&!activeJobs())S.mode='st';
 const e=S.err,sel=S.show&&st(S.show),b=map&&S.bounded?map.getBounds():null,f=list().filter(s=>!b||b.contains([s.ll[1],s.ll[0]]));
 let body;
 if(S.mode==='st'){
@@ -510,13 +536,10 @@ body=sel?`<div class="ph" style="height:132px;border-radius:20px;${sImg(sel,640,
 :`${actRows()}<div class="frow"><div class="fld">${ic('search',18)}<input id="q" type="search" placeholder="Directions to any store in Zimbabwe" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search stores"></div><button class="fbtn ${filtOn()?'on':''}" data-a="filt" aria-label="Filters" aria-expanded="${S.filtOpen}">${ic('filter',20)}${filtOn()?'<i></i>':''}</button></div>${S.filtOpen?filtPanel():''}
 <div class="rail" style="padding-bottom:6px;margin:0 -20px;padding-left:20px;padding-right:20px">${CATS.map(([c,i])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}">${ic(i,16)}${c}</button>`).join('')}<button class="chip ${S.bounded?'on':''}" data-a="bound">${ic('map',16)}This area</button></div>
 <div class="row sp" style="margin:2px 0 0"><b>${f.length} store${f.length===1?'':'s'} near you</b><span class="sm mute">Tap a card to start</span></div>
-<div class="prail">${f.map(pc).join('')||'<div class="empty">No stores here. Widen your search or clear filters.</div>'}</div>
-<div class="row sp" style="margin:8px 0 2px"><b>All stores</b><span class="sm mute">${f.length} in view</span></div>
+<div class="pgrid">${f.map(pc).join('')||'<div class="empty">No stores here. Widen your search or clear filters.</div>'}</div>
+<div class="row sp" style="margin:8px 0 2px"><b>All stores in ${esc(curCity())}</b><span class="sm mute">${f.length} in view</span></div>
 ${f.map(s=>`<div class="srow" style="align-items:center"><button class="row" style="flex:1;text-align:left;gap:12px;min-width:0;background:none" data-a="pick" data-v="${s.id}"><span class="t ph" style="${sImg(s,160,160)}"></span><span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.n)}</b><span class="sm mute">${esc(s.a)} · ${km(s)} km · ${s.c}</span></span></button><button class="btn g" style="padding:9px 13px" data-a="dir" data-v="${s.id}" aria-label="Directions to ${esc(s.n)}">${ic('nav',16)}</button></div>`).join('')||''}
 <div class="sm mute" style="text-align:center;margin-top:12px">Store pins are at the suburb or city centre. ${ST.length} stores listed.</div>`;
-}
-else if(S.mode==='trk'){
-body=`${actRows()||'<div class="empty">Nothing is on the way right now.<br><br>Order from a store, or send a runner on an errand.</div>'}`;
 }
 else{const jb=errJob();
 if(jb){const offs=jb.offers||[];
@@ -529,17 +552,16 @@ ${o.yours?`<span class="yrb">${ic('thumb',13)} Your fare</span>`:''}
 <div class="splita"><button class="btn g" data-a="doff" data-v="${jb.id}:${o.id}">Decline</button><button class="btn lime" data-a="aoff" data-v="${jb.id}:${o.id}">Accept</button></div></div>`).join('')||'<div class="empty">Waiting for nearby drivers to answer…</div>'}`;
 else body=`<div class="note">${esc(jb.carrier||'Your runner')} is on the way to collect.</div><button class="btn w" data-a="trackjob" data-v="${jb.id}">${ic('nav',18)}Track live</button>`;
 }
-else{const r=e.routes&&e.routes[e.ri],mins=r?r.min:3,pu=errPickup();
+else{const r=e.routes&&e.routes[e.ri],mins=r?r.min:3;
 body=`${e.state==='loading'?'<p class="sm mute" style="margin:8px 0 0">Finding the road route…</p>':''}
 ${e.state==='err'?`<div class="note warn">Could not get a route. You can still set your price and try again.<br><button class="btn y" data-a="retryErr">Try again</button></div>`:''}
 <div class="tiers">${TIERS.map(([t,i])=>`<button class="tier ${e.tier===t?'on':''}" data-a="tier" data-v="${t}" aria-label="${t}">${ic(i,22)}<b>${t}</b></button>`).join('')}</div>
 <div class="offer ${fareCls()}"><button data-a="off" data-v="-.5" aria-label="Lower offer">${ic('minus')}</button><div class="of-mid"><b>${Mp(e.offer||1.5)}</b>${fareNote()}</div><button data-a="off" data-v=".5" aria-label="Raise offer">${ic('plus')}</button></div>
 <div class="tf">
-<button class="tfb ${e.tf==='from'?'on':''}" data-a="tf" data-v="from" aria-label="Set pickup"><span class="tfi">${ic('pin',16)}</span><span style="flex:1;min-width:0"><em>From</em><b>${esc(pu?pu.label:'Set pickup')}</b></span></button>
-<button class="tfb ${e.tf==='to'?'on':''}" data-a="tf" data-v="to" aria-label="Set destination"><span class="tfi">${ic('pin',16)}</span><span style="flex:1;min-width:0"><em>To</em><b>${esc(e.name||'Tap the map')}</b></span></button>
+<div class="tfb ${e.tf==='from'?'on':''}" data-a="tf" data-v="from" data-tf="from"><span class="tfi">${ic('box',16)}</span><span style="flex:1;min-width:0"><em>From · ${esc(errandShop().n)}</em><input id="ef" placeholder="Type the pickup address" value="${esc(e.pickup?e.pickName:'')}" aria-label="Pickup address"></span></div>
+<div class="tfb ${e.tf==='to'?'on':''}" data-a="tf" data-v="to" data-tf="to"><span class="tfi">${ic('nav',16)}</span><span style="flex:1;min-width:0"><em>To · my location</em><input id="et" placeholder="My location — type to change it" value="${esc(e.dest?e.name:'')}" aria-label="Drop-off address"></span></div>
 </div>
-${e.tf==='to'&&!e.dest?'<p class="sm mute" style="margin:8px 0 0">Tap the map to set where the runner should go.</p>':''}
-${e.tf==='from'&&!e.pickup?'<p class="sm mute" style="margin:8px 0 0">Tap the map to set the pickup point.</p>':''}
+<p class="sm mute" style="margin:8px 0 0">Type an address, or tap the map to move the ${e.tf==='from'?'pickup':'drop-off'} pin. From is where the item is now, To is you.</p>
 ${e.routes&&e.routes.length>1?`<div class="alts">${e.routes.map((x,i)=>`<button class="${i===e.ri?'on':''}" data-a="ealt" data-v="${i}">Route ${i+1}<br><span style="font-weight:700">${x.min} min · ${x.km} km</span></button>`).join('')}</div>`:''}
 <span class="flab2">Parcel type</span>
 <select id="ec" aria-label="Errand type">${ERR.map(x=>`<option ${x===e.type?'selected':''}>${x}</option>`).join('')}</select>
@@ -555,15 +577,16 @@ $('#mapui').innerHTML=`<div class="mtop"><button class="circ" data-a="tab" data-
 if(map)pins()}
 
 /* Reels: full-screen shoppable feed. Only the reel on screen loads its embed, like the RNB feed. */
-let reelObs=null;
-const ytSrc=id=>`https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&disablekb=1`;
+let reelObs=null,snd=false;
+const ytSrc=id=>`https://www.youtube.com/embed/${id}?autoplay=1&mute=${snd?0:1}&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&disablekb=1`;
+const ytFrame=id=>`<iframe src="${ytSrc(id)}" title="${esc(id)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 const navBadge=()=>{const b=$('#nav button[data-v="cart"]');if(!b)return;let i=b.querySelector('i');if(cnt()){if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=cnt()}else if(i)i.remove()};
 const fmtN=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':String(n);
 const reelN=(id,salt,mult)=>1+((seed(id+salt)%97)*mult);
 const handle=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function reelHTML(r){const p=pd(r.pid),s=st(p.sid),off=p.o&&p.o<p.p,lk=reelN(r.yt,'L',37);
 return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.kw,720,1280,p.id,COL[s.c])}"></div><div class="ryt"></div><div class="rshade"></div><div class="rtshade"></div>
-<div class="rtop"><span>Following</span><b>For you</b></div>
+<div class="rtop"><span>Following</span><b>For you</b><span class="rnear">${ic('pin',12)}Near you · ${esc(r.ci)}</span></div>
 <div class="rrail">
 <span class="rav"><span class="rav-img ph" style="${img(p.kw,120,120,p.id,COL[s.c])}"></span><b class="fal">${ic('plus',13)}</b></span>
 <button class="ract" data-a="rlike" data-v="${r.yt}" data-n="${lk}" aria-label="Like">${ic('heart',30)}<b>${fmtN(lk)}</b></button>
@@ -572,10 +595,10 @@ return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.
 <button class="ract" data-a="rsave" data-v="${r.yt}" aria-label="Save">${ic('bookmark',29)}<b>Save</b></button>
 </div>
 <div class="rsh"><div class="rmeta"><b>@${handle(s.n)}</b><span class="rfollow">Follow</span></div><span class="rwhere">${ic('pin',12)}${esc(s.a)} · ${km(s)} km away · ${esc(s.c)}</span><span class="rcap">${esc(r.cap)}</span><div class="ritem"><span class="ri-img ph" style="${img(p.kw,200,200,p.id,COL[s.c])}"></span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="sm">${M(pr(p))}${off?` <s>${M(p.p)}</s>`:''} · ${esc(s.n)}</span></div><button class="btn lime" data-a="buy" data-v="${p.id}">${off?'Buy now':'Add'}</button><button class="btn g" data-a="info" data-v="${p.id}" aria-label="Request more information">${ic('chat',16)}</button></div></div></section>`}
-function reelsMount(){const host=$('#reels');if(host.dataset.built!=='1'){host.innerHTML=`<div id="reelrail">${reelList().map(reelHTML).join('')}</div>`;host.dataset.built='1'}
+function reelsMount(){const host=$('#reels');if(host.dataset.built!=='1'){host.innerHTML=`<div id="reelrail">${reelList().map(reelHTML).join('')}</div><button class="rsnd" data-a="rsnd" aria-label="Sound" aria-pressed="${snd}">${ic(snd?'vol':'mute',22)}</button>`;host.dataset.built='1'}
 reelsUnmount();const rail=$('#reelrail');
 reelObs=new IntersectionObserver(es=>es.forEach(e=>{const yt=e.target.querySelector('.ryt');if(!yt)return;
-if(e.isIntersecting&&e.intersectionRatio>=.6){if(!yt.dataset.on){yt.innerHTML=`<iframe src="${ytSrc(e.target.dataset.yt)}" title="${esc(e.target.dataset.yt)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;yt.dataset.on='1'}}
+if(e.isIntersecting&&e.intersectionRatio>=.6){if(!yt.dataset.on){yt.dataset.yt=e.target.dataset.yt;yt.innerHTML=ytFrame(e.target.dataset.yt);yt.dataset.on='1'}}
 else if(yt.dataset.on&&(e.intersectionRatio<.2||!e.isIntersecting)){yt.innerHTML='';delete yt.dataset.on}}),{root:rail,threshold:[0,.2,.6]});
 rail.querySelectorAll('.reel').forEach(r=>reelObs.observe(r))}
 function reelsUnmount(){if(reelObs){reelObs.disconnect();reelObs=null}$('#reels').querySelectorAll('.ryt').forEach(y=>{y.innerHTML='';delete y.dataset.on})}
@@ -590,7 +613,7 @@ $('#nav').innerHTML=nv.map(([k,i,l])=>`<button class="${a===k?'on':''}" data-a="
 if(S._f){const q=$('#q');if(q){q.focus();q.setSelectionRange(99,99)}S._f=0}}
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
-if(a==='tab'){S.tab=v;if(S.mode==='nav'){S.mode='st';S.nav=null}S.q='';S.show=null;S.err.sugg=null;scrollTo(0,0)}
+if(a==='tab'){S.tab=v;if(v==='map'&&!S.nav&&S.mode!=='err'&&activeJobs()){const at=autoTrack();if(at){S.mode='nav';S.nav=at;S.low=false}}else if(v!=='map'&&S.mode==='nav'){S.mode='st';S.nav=null}S.q='';S.show=null;S.err.sugg=null;scrollTo(0,0);if(S.mode==='nav'&&S.nav&&!S.nav.r)loadNav()}
 else if(a==='cat')S.cat=v;else if(a==='bound'){S.bounded=!S.bounded}
 else if(a==='store'){S.sid=v;S.tab='store';S.q='';scrollTo(0,0)}
 else if(a==='back')S.tab='home';
@@ -599,20 +622,20 @@ else if(a==='inc'){S.cart[v]=(S.cart[v]||0)+1;save()}
 else if(a==='dec'){if(--S.cart[v]<=0)delete S.cart[v];save()}
 else if(a==='co'){S.co=v;S.tab='checkout'}
 else if(a==='place'){const c=fulOf(S.co)==='collect',ad=c?'':$('#ad').value.trim(),ph=$('#ph').value.trim();if((!c&&!ad)||ph.replace(/\D/g,'').length<9){toast(c?'Add a valid phone number':'Add an address and a valid phone number');return}
-const g=groups()[S.co],t=tot(S.co,g,c),n=Date.now();S.orders.unshift({id:'o'+n,ref:'MK-'+String(n).slice(-6),t:n,hist:[n],sid:S.co,store:st(S.co).n,ful:c?'collect':'delivery',addr:ad,phone:ph,items:g.map(([p,q])=>[p.n,q,pr(p)]),sub:t.s,del:t.d,fee:t.f,total:t.t,s:0,code:String(1000+Math.floor(Math.random()*9000))});g.forEach(([p])=>delete S.cart[p.id]);S.tab='orders';save();toast(c?'Collection order sent to the store':'Delivery request sent to the store')}
+const g=groups()[S.co],t=tot(S.co,g,c),n=Date.now(),oid='o'+n;S.orders.unshift({id:oid,ref:'MK-'+String(n).slice(-6),t:n,hist:[n],sid:S.co,store:st(S.co).n,ful:c?'collect':'delivery',addr:ad,phone:ph,items:g.map(([p,q])=>[p.n,q,pr(p)]),sub:t.s,del:t.d,fee:t.f,total:t.t,s:0,code:String(1000+Math.floor(Math.random()*9000))});g.forEach(([p])=>delete S.cart[p.id]);save();S.show=null;S.low=false;S.tab='map';S.mode='nav';S.nav={kind:'o',id:oid};toast(c?'Collection order placed. Tracking from the store.':'Delivery request sent. Tracking from the store.');render();loadNav();return}
 else if(a==='adv'){const ie=v[0]==='e',o=ie?S.errands.find(x=>x.id===v):S.orders.find(x=>x.id===v),n=(ie?ERRSTAT:SL(o)).length-1;if(o.s<n){o.s++;(o.hist=o.hist||[])[o.s]=Date.now()}save()}
 else if(a==='code'){const o=S.orders.find(x=>x.id===v);o.show=!o.show}
-else if(a==='mode'){S.mode=v;S.show=null;S.err.sugg=null}else if(a==='ful'){const[sid,mode]=v.split(':');S.fulBy[sid]=mode;save()}else if(a==='rc'){const o=S.orders.find(x=>x.id===v);o.rc=!o.rc}else if(a==='pdf'){pdf(v);return}
+else if(a==='mode'){S.mode=v;S.show=null;S.err.sugg=null;if(v==='err'){const e=S.err;if(!e.pickup){const sh=errandShop();e.pickup=sh.ll;e.pickName=sh.n}if(!e.dest){e.dest=S.me;e.name='My location'}mapUI();errRoute();return}}else if(a==='ful'){const[sid,mode]=v.split(':');S.fulBy[sid]=mode;save()}else if(a==='rc'){const o=S.orders.find(x=>x.id===v);o.rc=!o.rc}else if(a==='pdf'){pdf(v);return}
 else if(a==='filt'){S.filtOpen=!S.filtOpen;mapUI();return}
 else if(a==='fset'){const[k,val]=v.split(':');S.filt[k]=k==='area'?val:(k==='sort'?val:+val);mapUI();return}
 else if(a==='fclear'){S.filt={area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'};mapUI();return}
 else if(a==='track'||a==='dir'){S.nav=a==='dir'?{kind:'d',id:v}:{kind:v[0],id:v.slice(2)};S.tab='map';S.mode='nav';S.low=false;S.show=null;render();loadNav();return}else if(a==='navx'){S.mode='st';S.nav=null}
 else if(a==='off'){S.err.touched=true;S.err.offer=Math.max(1,+(S.err.offer+ +v).toFixed(2));mapUI();return}
-else if(a==='req'){const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(!p||!e.dest)return;const n=Date.now(),id='e'+n;S.errands.unshift({id,ref:'ME-'+String(n).slice(-6),t:n,hist:[n],c:e.type,d:e.desc,km:r?r.km:0,min:r?r.min:0,offer:e.offer,dest:e.dest,name:e.name,pickup:p.ll,pickName:p.label,coords:r?r.coords:null,offers:genOffers(e.offer),s:0});const auto=e.auto;S.err={type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'};S.mode='err';if(auto)autoAccept(S.errands[0]);else{S.req=id;save()}mapUI();return}
+else if(a==='req'){const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(!p||!e.dest)return;const n=Date.now(),id='e'+n;S.errands.unshift({id,ref:'ME-'+String(n).slice(-6),t:n,hist:[n],c:e.type,d:e.desc,km:r?r.km:0,min:r?r.min:0,offer:e.offer,dest:e.dest,name:e.name,pickup:p.ll,pickName:p.label,coords:r?r.coords:null,offers:genOffers(e.offer),s:0});const auto=e.auto;S.err={type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'};S.mode='err';if(auto){autoAccept(S.errands[0]);mapUI();loadNav()}else{S.req=id;save();mapUI()}return}
 else if(a==='auto'){S.err.auto=!S.err.auto;mapUI();return}
 else if(a==='tier'){S.err.tier=v;mapUI();return}
-else if(a==='tf'){S.err.tf=v;mapUI();return}
-else if(a==='aoff'){const [id,oid]=v.split(':'),j=S.errands.find(x=>x.id===id);if(!j)return;const o=j.offers.find(x=>x.id===oid)||j.offers[0];j.carrier=o.name;j.offer=o.fare;j.s=1;S.req=null;S.job=id;save();toast(o.name+' took your offer. They are on the way to collect.');mapUI();return}
+else if(a==='tf'){S.err.tf=v;document.querySelectorAll('#mapui .tfb').forEach(x=>x.classList.toggle('on',x.dataset.tf===v));return}
+else if(a==='aoff'){const [id,oid]=v.split(':'),j=S.errands.find(x=>x.id===id);if(!j)return;const o=j.offers.find(x=>x.id===oid)||j.offers[0];j.carrier=o.name;j.offer=o.fare;j.s=1;S.req=null;S.job=id;save();toast(o.name+' took your offer. They are on the way to collect.');S.low=false;S.mode='nav';S.nav={kind:'e',id};mapUI();loadNav();return}
 else if(a==='doff'){const [id,oid]=v.split(':'),j=S.errands.find(x=>x.id===id);if(!j)return;j.offers=j.offers.filter(x=>x.id!==oid);save();mapUI();return}
 else if(a==='cancelreq'){S.errands=S.errands.filter(x=>x.id!==v);S.req=null;save();mapUI();return}
 else if(a==='ealt'){S.err.ri=+v;if(!S.err.touched)S.err.offer=sugOf();mapUI();return}
