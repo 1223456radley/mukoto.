@@ -170,23 +170,26 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 #reelrail{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 #reelrail::-webkit-scrollbar{display:none}
 .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
-.reel .rph{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55}
-.reel .ryt{position:absolute;inset:0}
+.reel .rph{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55;z-index:0}
+.reel .ryt{position:absolute;inset:0;z-index:1}
 .reel .ryt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.reel .rshade{position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(to top,#0A0A0Fee 10%,#0A0A0F00);pointer-events:none}
-.reel .rsh{position:absolute;left:20px;right:80px;bottom:calc(104px + env(safe-area-inset-bottom));color:#fff}
-.reel .rcap{display:block;font-size:15px;line-height:1.35;margin-bottom:12px;text-shadow:0 1px 6px #0008}
-.reel .ritem{display:flex;gap:12px;align-items:center;background:#ffffffe8;color:var(--ink2);border-radius:22px;padding:10px;backdrop-filter:blur(10px)}
-.reel .ri-img{width:52px;height:52px;border-radius:16px;background-size:cover;background-position:center;background-color:#e3e3e8;flex:none}
-.reel .ritem b{display:block;font:700 15px 'DM Sans'}
-.reel .ritem .sm{font-size:12px;color:var(--mute2)}
-.reel .ritem .btn{padding:10px 16px;font-size:13px}
-.reel .rtop{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:18px;justify-content:center;font:800 16px 'DM Sans';color:#ffffffa8;text-shadow:0 1px 6px #0007}
+.reel .rshade{position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(to top,#0A0A0Fee 10%,#0A0A0F00);pointer-events:none;z-index:1}
+/* Top scrim: covers the video player's own channel-name overlay so the feed tabs stay readable. */
+.reel .rtshade{position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(to bottom,#0A0A0Ff2 0%,#0A0A0Fd9 46%,#0A0A0F00 100%);pointer-events:none;z-index:2}
+.reel .rsh{position:absolute;left:20px;right:80px;bottom:calc(104px + env(safe-area-inset-bottom));color:#fff;z-index:3}
+.reel .rcap{display:block;font-size:15px;line-height:1.35;margin-bottom:10px;text-shadow:0 1px 6px #0008}
+.reel .ritem{display:flex;gap:10px;align-items:center;background:#000000d9;color:#fff;border:1px solid #ffffff1f;border-radius:999px;padding:6px 6px 6px 8px;backdrop-filter:blur(16px);box-shadow:0 10px 30px #0004}
+.reel .ri-img{width:40px;height:40px;border-radius:50%;background-size:cover;background-position:center;background-color:#e3e3e8;flex:none}
+.reel .ritem b{display:block;font:700 13px 'DM Sans';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel .ritem .sm{display:block;font-size:11px;color:#ffffffb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel .ritem .btn{padding:9px 14px;font-size:12px;border-radius:999px;flex:none}
+.reel .ritem .btn.g{background:#ffffff26;color:#fff;border:0}
+.reel .rtop{position:absolute;top:calc(16px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:18px;justify-content:center;font:800 16px 'DM Sans';color:#ffffffa8;text-shadow:0 1px 6px #0007;z-index:4}
 .reel .rtop b{color:#fff}
 .reel .rmeta{display:flex;align-items:center;gap:9px;margin-bottom:9px}
 .reel .rmeta b{font:800 16px 'DM Sans';color:#fff;text-shadow:0 1px 6px #0008}
 .reel .rfollow{border:1.5px solid #ffffff9e;color:#fff;font:700 12px 'DM Sans';padding:4px 12px;border-radius:999px}
-.reel .rrail{position:absolute;right:8px;bottom:calc(118px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff}
+.reel .rrail{position:absolute;right:8px;bottom:calc(118px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff;z-index:3}
 .reel .ract{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font:700 11px 'DM Sans';text-shadow:0 1px 4px #0007}
 .reel .ract.liked{color:var(--heart)}
 .reel .ract.saved{color:var(--lime)}
@@ -494,7 +497,7 @@ const fmtN=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':String(n);
 const reelN=(id,salt,mult)=>1+((seed(id+salt)%97)*mult);
 const handle=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function reelHTML(r){const p=pd(r.pid),s=st(p.sid),off=p.o&&p.o<p.p,lk=reelN(r.yt,'L',37);
-return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.kw,720,1280,p.id,COL[s.c])}"></div><div class="ryt"></div><div class="rshade"></div>
+return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.kw,720,1280,p.id,COL[s.c])}"></div><div class="ryt"></div><div class="rshade"></div><div class="rtshade"></div>
 <div class="rtop"><span>Following</span><b>For you</b></div>
 <div class="rrail">
 <span class="rav"><span class="rav-img ph" style="${img(p.kw,120,120,p.id,COL[s.c])}"></span><b class="fal">${ic('plus',13)}</b></span>
