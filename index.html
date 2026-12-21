@@ -241,6 +241,14 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;margin-top:8px}.opt span{flex:1}.opt small{display:block;color:var(--mute)}.opt i{width:18px;height:18px;border-radius:50%;border:2px solid #999}.opt.on{border-color:#000;background:#f4f1ee}.opt.on i{border:6px solid #000}
 .pay{display:flex;gap:8px}.pay button{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700}.pay .on{border:2px solid #000}.pay :disabled{opacity:.45}
 .upin{width:54px;height:54px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0A0A0F;display:grid;place-items:center;margin-bottom:12px;box-shadow:0 4px 12px #0005}.upin span{width:44px;height:44px;border-radius:50%;transform:rotate(45deg);background:#eee center/cover;display:grid;place-items:center}
+.reel .ryt{pointer-events:none}.reel .ryt iframe{opacity:0}.reel .ryt iframe.on{opacity:1}.reel .rph{opacity:.85}.reel .rtop button{color:#ffffffa8;font:inherit}.reel .rtop button.on{color:#fff}
+.none{color:#fff;text-align:center;padding:40% 30px;display:grid;gap:16px}.cm{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:24px 24px 0 0;padding:16px 16px 90px;max-height:65%;overflow:auto}
+.dim{position:absolute;inset:0;background:#0009}.choose,#mapui .route{position:absolute;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 100px;background:#000b;color:#fff}.choose .dvc{color:#000}#mapui .route{display:block;background:#fff;color:#000}
+.bar.tm i{background:#8fd11f;transition:width 1s linear}.faces i{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:-6px;border-radius:50%;background:#ddd;border:2px solid #fff;font-style:normal}
+.dvc .ftag{flex:1;justify-content:center}.dvc .ftag.on{background:var(--lime);border-color:var(--lime);color:#000}.where{width:100%;margin-top:10px}
+.sk{height:18px;border-radius:10px;background:#e6e6ea;margin:12px 0;animation:sk 1s infinite alternate}@keyframes sk{to{opacity:.4}}
+.dvc .ftag.acc{position:relative;overflow:hidden;background:#d5f59a;border-color:#d5f59a;color:#000}.acc u{position:absolute;left:0;top:0;bottom:0;background:#a9e53a;transition:width 1s linear}.acc span{position:relative}
+.bm{padding:8px;color:#999}.bm.on{color:#000}.car{color:#333;filter:drop-shadow(0 1px 2px #0006)}.faces i:nth-child(1){background:#f6c5a8}.faces i:nth-child(2){background:#b9d8f5}.faces i:nth-child(3){background:#d9c2f0}
 </style></head><body>
 <div id="app"></div><div id="mapwrap"><div id="map"></div></div><div id="mapui"></div><div id="reels"></div>
 <nav id="nav" aria-label="Main"></nav><div id="toast" role="status"></div>
@@ -326,7 +334,7 @@ const ERRSHOP={'Grocery shopping':'s1','Parcel collection':'s6','Document collec
 const FEE=.3,BASE=1,KM=.45;
 let S={tab:'home',cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mukoto4')||'{}'),{tab:'home',sid:null,show:null,nav:null,mode:'st'})}catch(e){}
-const save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({cart:S.cart,orders:S.orders,errands:S.errands,favs:S.favs,addr:S.addr,liked:S.liked,fulBy:S.fulBy}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({cart:S.cart,orders:S.orders,errands:S.errands,favs:S.favs,addr:S.addr,liked:S.liked,recent:S.recent,saved:S.saved,follow:S.follow,notes:S.notes,fulBy:S.fulBy}))}catch(e){}};
 const $=s=>document.querySelector(s),M=n=>'$'+n.toFixed(2),Mp=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0)),pr=p=>p.o||p.p,st=i=>ST.find(s=>s.id===i),pd=i=>P.find(p=>p.id===i);
 const hv=(a,b)=>{const t=x=>x*Math.PI/180,h=Math.sin(t(b[0]-a[0])/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(t(b[1]-a[1])/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
 const km=s=>+(hv(S.me,s.ll)*1.3).toFixed(1),eta=s=>Math.round(20+km(s)*4+10),fee=s=>+(BASE+KM*km(s)).toFixed(2);
@@ -384,7 +392,7 @@ const REELS=[
 {yt:'Spy0a0A7D4U',pid:'p12',cap:'Earphones marked down to $5.50 at Eastlea Tech Hub, Eastlea.'}];
 /* Only reels from shops in the shopper's city, closest shop first, so the feed matches where they are. */
 const reelList=()=>{const want=[...Object.keys(S.cart).map(i=>pd(i).sid),...S.orders.map(o=>o.sid),...S.favs].map(i=>st(i).c).concat(S.liked||[]),sh=r=>st(pd(r.pid).sid),sc=r=>want.filter(c=>c===sh(r).c).length;
-return REELS.filter(r=>near(sh(r))).sort((a,b)=>sc(b)-sc(a)||km(sh(a))-km(sh(b))).map(r=>{const s=sh(r);return Object.assign({},r,{shopId:s.id,shop:s.n,area:s.a,ci:cityOf(s)})})};
+let L=REELS.filter(r=>near(sh(r)));if(!L.length)L=[...REELS];if(S.feed==='f')L=L.filter(r=>(S.follow||[]).includes(sh(r).id));return L.sort((a,b)=>sc(b)-sc(a)||km(sh(a))-km(sh(b))).map(r=>{const s=sh(r);return Object.assign({},r,{shopId:s.id,shop:s.n,area:s.a,ci:cityOf(s)})})};
 const ask=ph=>`<div class="pill ask">${ic('search',18)}<input id="q" type="search" placeholder="${ph}" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search"><span class="go">${ic('arr',16)}</span></div>`;
 const cats=()=>`<div class="cats">${CATS.map(([c,i])=>`<button class="cat ${S.cat===c?'on':''}" data-a="cat" data-v="${c}"><i>${ic(i,24)}</i>${c}</button>`).join('')}</div>`;
 const sc=(s)=>`<button class="sc big ph" data-a="store" data-v="${s.id}" style="${sImg(s)}"><span class="b">${ic(s.v?'check':'clock',14)}${s.v?'Verified':'Pending'}</span><h3>${s.n}</h3><span class="sm" style="max-width:68%">${s.a} · ${km(s)} km · delivery from ${M(fee(s))}</span><span class="cap"><span><b>${eta(s)}</b>min</span></span></button>`;
@@ -512,8 +520,8 @@ function pins(){drop();mark(S.me,`<div class="upin"><span ${pic()?`style="backgr
 if(S.mode==='nav'){const i=navInfo();if(!i)return;const c=(S.nav.r&&S.nav.r.c)||[i.from,i.to];drawRoute(c);
 const nm=i.title.replace(/^(Collect|Delivery) from /,''),kd=S.nav.kind;mark(i.to,`<div class="mk sq">${ic('pin',18)}</div>`);label(i.to,i.to===S.me?'Delivery point':kd==='e'?'Destination':nm);if(i.from!==S.me){const rs=i.o&&st(i.o.sid);mark(i.from,rs?mkS(rs):`<div class="mk">${ic('store',18)}</div>`);label(i.from,nm)};
 if(i.rid&&i.o.s>=(i.L===STAT?4:1)){const p=i.pg[i.o.s];mark(c[Math.min(c.length-1,Math.round(p*(c.length-1)))],`<div class="mk on">${ic('truck',18)}</div>`)}return}
-if(S.mode==='err'){const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb){if(jb.pickup)mark(jb.pickup,mkU(upic(ERRPH[jb.c]||ERRPH['Other local errand'])));if(jb.dest)mark(jb.dest,`<div class="mk sq">${ic('pin',18)}</div>`);if(jb.coords)drawRoute(jb.coords);return}
-const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(p)mark(p.ll,mkU(upic(ERRPH[e.type]||ERRPH['Other local errand'])));if(e.dest)mark(e.dest,`<div class="mk sq">${ic('pin',18)}</div>`);if(r)drawRoute(r.coords);return}
+if(S.mode==='err'){const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb){if(jb.pickup)mark(jb.pickup,mkU(upic(ERRPH[jb.c]||ERRPH['Other local errand'])));if(jb.dest)mark(jb.dest,`<div class="mk sq">${ic('pin',18)}</div>`);if(jb.coords){drawRoute(jb.coords);if(map.getLayer('rt'))map.setPaintProperty('rt','line-color','#000')}if(!jb.carrier&&jb.pickup)[[.004,.003],[-.003,.005],[.002,-.005],[-.005,-.002]].forEach(([y,x])=>mark([jb.pickup[0]+y,jb.pickup[1]+x],`<div class="car">${ic('car',20)}</div>`));return}
+const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(p)mark(p.ll,mkU(upic(ERRPH[e.type]||ERRPH['Other local errand'])));if(e.dest)mark(e.dest,`<div class="mk sq">${ic('pin',18)}</div>`);if(r){drawRoute(r.coords);if(map.getLayer('rt'))map.setPaintProperty('rt','line-color','#000')}return}
 if(S.mode==='trk')return;
 list().forEach(s=>{mark(s.ll,`<div class="mk ${S.show===s.id?'on':''}">${ic(CI[s.c],18)}</div>`).getElement().addEventListener('click',()=>{S.show=s.id;S.low=false;mapUI();map.panTo(ll2(s.ll))});if(S.show===s.id)label(s.ll,s.n)})}
 /* From is where the product is right now (the store that holds it); To is the shopper. Typing an address overrides either. */
@@ -526,7 +534,7 @@ const dropOff=()=>S.err.dest?{ll:S.err.dest,label:S.err.name||'Drop-off'}:{ll:S.
 const errJob=()=>{const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb&&jb.s<4)return jb;if(!S.req&&!S.job){const o=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];if(o){(o.carrier?S.job=o.id:S.req=o.id);return o}}return null};
 const sugOf=()=>{const r=S.err.routes&&S.err.routes[S.err.ri];return r?Math.max(1.5,+(1.2+.55*r.km).toFixed(2)):1.5};
 const fareCls=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return 'hot';if(f>s+.5)return 'more';return 'rec'};
-const fareNote=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return '<div class="minf hot">Minimum fare reached</div>';if(f>s+.5)return '<div class="minf more">More offers from drivers</div>';return '<div class="minf rec">Recommended fare</div>'};
+const fareNote=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return '<div class="minf hot">Minimum fare reached</div>';if(f>s+.5)return '<div class="minf more">More offers from runners</div>';return '<div class="minf rec">Recommended fare</div>'};
 const activeJobs=()=>S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
 /* The job that should be tracked right now, if any. Tracking opens on its own; it is not a tab of its own. */
 const autoTrack=()=>{const o=S.orders.find(x=>!fin(x));if(o)return{kind:'o',id:o.id};const e=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];return e?{kind:'e',id:e.id}:null};
@@ -534,6 +542,7 @@ const svcs=()=>[['st','Directions','stores'],['err','Errand','from $1.50']];
 const svcRow=()=>`<div class="svc">${svcs().map(([m,t,p])=>`<button class="sv ${S.mode===m?'on':''}" data-a="mode" data-v="${m}" aria-label="${t}">${ic(m==='st'?'nav':m==='err'?'box':'truck',16)}${t}</button>`).join('')}</div>`;
 const pc=s=>{const sel=S.show===s.id,has=P.some(p=>p.sid===s.id),vh=104+(seed(s.id)%4)*24;return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="${S.tab==='map'?'pick':'store'}" data-v="${s.id}" style="${sImg(s,540,vh)};height:${vh}px" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn g" style="flex:1;padding:10px 6px;font-size:12px" data-a="dir" data-v="${s.id}">${ic('nav',15)}Directions</button>${has?`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="store" data-v="${s.id}">Order</button>`:`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:12px" data-a="pick" data-v="${s.id}">View</button>`}</div></div>`};
 function topCard(){const sel=S.show&&st(S.show);
+if(S.mode==='err'&&S.err.step==='fare'&&!errJob())return `<button class="rtc" data-a="step" data-v="route"><span class="rr"><i class="dot"></i><b>${esc(errPickup().label)}</b></span><span class="rr"><i class="dot sq"></i><b>${esc(S.err.name||'My location')}</b></span></button>`;
 if(S.mode==='st'&&sel)return `<div class="rtc"><div class="rr"><i class="dot sq"></i><div><b>${esc(sel.n)}</b><span class="sm mute">${esc(sel.a)} · ${km(sel)} km</span></div></div></div>`;
 return ''}
 const DVR=[['Blessing','4.74','668 rides','Honda Fit','Platinum driver'],['Khumbulani','4.92','3421 rides','Nissan Note','Platinum driver'],['Oliver','5.0','37 rides','Honda Fit','']];
@@ -549,7 +558,38 @@ if(map&&e.routes[0])fitCoords(e.routes[0].coords,{top:90,right:50,bottom:330,lef
 mapUI()}
 async function setErrDest(ll,label){const e=S.err;e.dest=ll;e.name=label;e.routes=null;e.routeKey=null;e.sugg=null;if(!e.touched&&!e.offer)e.offer=1.5;mapUI();errRoute()}
 
+const LIMIT=90000,AT=[25,31,37];
+const left=j=>Math.max(0,Math.ceil(((j.until||0)-Date.now())/1000)),mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const shown=j=>left(j)?(j.offers||[]).filter(o=>90-left(j)>=AT[+o.id[1]-1]):[];
+const phase=j=>{const t=90-left(j);return t<8?['Offering your fare','9 runners nearby']:t<15?['Searching further','Expanding search area']:t<20?['Searching for runners','All runners verified']:['Waiting for responses','You choose your runner']};
+const sig=j=>[j.id,shown(j).length,phase(j)[0],!left(j),j.ask,j.bid,Date.now()<j.load].join();
+const tag=(a,v,t,on)=>`<button class="ftag ${on?'on':''}" data-a="${a}" data-v="${v}">${t}</button>`;
+function searchUI(j){const o=shown(j),l=left(j),bar=`<div class="bar tm"><i style="width:${l/.9}%"></i></div>`,clock=`<b class="clk num">${mmss(l)}</b>`;
+let x;
+const why=['Runners are too far away','High fares','Accidental request','Wrong pickup or destination point','No offers from runners','Better alternative found'];
+if(Date.now()<j.load)x='<div class="sh"><div class="sk"></div><div class="sk" style="width:45%"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:52px"></div></div>';
+else if(j.ask==='why')x=`<div class="dim"></div><div class="sh"><div class="row sp"><h3>Why do you want to cancel?</h3><button data-a="keep" aria-label="Close">${ic('x',18)}</button></div>${why.map(w=>`<button class="srow" data-a="why"><div>${w}</div>${ic('right',16)}</button>`).join('')}<button class="btn g w" data-a="why">Skip</button></div>`;
+else if(j.ask)x=`<div class="dim"></div><div class="sh"><h2>Cancel your request?</h2><p class="mute">Better offers may still appear. Keep searching a bit longer?</p><button class="btn lime w" data-a="keep">Keep searching</button><button class="btn g w" data-a="cancelreq" data-v="${j.id}">Cancel request</button></div>`;
+else if(!l)x=`<div class="sh"><h2>Time is up</h2><p class="mute">No runner was chosen within 1:30.</p><button class="btn lime w" data-a="again">Search again</button><button class="btn g w" data-a="cancelreq" data-v="${j.id}">Cancel request</button></div>`;
+else if(o.length)x=`<div class="choose">${tag('askx','',ic('x',15)+'Cancel request')}<div class="row sp"><h2>Choose a runner</h2>${clock}</div><div class="sm">${ic('check',13)} All runners verified</div>${bar}${o.map(q=>`<div class="dvc"><b style="font-size:26px">${Mp(q.fare)}</b> <span class="mute">${q.eta} min</span><div>${q.fare<=j.offer?'<span class="yrb">Your fare</span>':''}</div><div class="row" style="margin:8px 0"><span class="av2">${q.name[0]}</span><div><b>${q.name}</b> ★ ${q.rating} <span class="sm mute">${q.rides}</span><div class="sm">${q.car}</div></div></div><div class="row">${tag('doff',j.id+':'+q.id,'Decline')}<button class="ftag acc" data-a="aoff" data-v="${j.id}:${q.id}"><u class="dr" style="width:${l/.9}%"></u><span>Accept</span></button></div></div>`).join('')}</div>`;
+else{const p=phase(j),n=2+(90-l)%5;x=`<div class="sh"><div class="row sp sm"><span>${n} runners are viewing your request</span><span class="faces">${DVR.map(d=>`<i>${d[0][0]}</i>`).join('')}</span></div><div class="hr"></div><div class="row sp"><div><h3>${p[0]}</h3><span class="sm mute">${p[1]}</span></div>${clock}</div>${bar}<div class="offer"><button data-a="bid" data-v="-.5" aria-label="Lower fare">${ic('minus')}</button><div class="of-mid"><b>${Mp(j.bid)}</b></div><button data-a="bid" data-v=".5" aria-label="Raise fare">${ic('plus')}</button></div><button class="btn lime w" data-a="raise" ${j.bid>j.offer?'':'disabled'}>Confirm ${Mp(j.bid)}</button><div class="arow"><span>Auto-accept an offer of ${Mp(j.offer)} up to 5 min away</span><button class="tgl ${j.auto?'on':''}" data-a="jauto" role="switch" aria-checked="${!!j.auto}" aria-label="Auto-accept"></button></div><p class="sm">${Mp(j.offer)} cash · to ${esc(j.name)}</p><button class="btn g w" data-a="askx">Cancel request</button></div>`}
+$('#mapui').innerHTML=x;S.sig=sig(j)}
+function routeList(){const box=$('#rres');if(!box)return;const t=S.rtab||'sug',saved=S.saved||[];
+S.sugs=t==='res'?(S.res||[]):t==='saved'?saved:[...(S.recent||[]),...list().slice(0,6).map(s=>[s.n,s.a,s.ll])];
+const tabs=[...(S.rq?[['res','Search results']]:[]),['sug','Suggested'],['saved','Saved']];
+box.innerHTML=`<div class="fulrow">${tabs.map(([k,n])=>`<button class="ftag ${t===k?'on':''}" data-a="rtab" data-v="${k}">${n}</button>`).join('')}</div>`+(t==='res'&&S.finding?'<div class="sk"></div><div class="sk"></div><div class="sk"></div>':S.sugs.map((r,i)=>`<div class="row"><button class="srow" data-a="sug" data-v="${i}">${ic('pin',18)}<div><b>${esc(r[0])}</b><div class="sm mute">${esc(r[1])}</div></div><span class="sm mute">${(hv(S.me,r[2])*1.3).toFixed(1)} km</span></button><button data-a="mark" data-v="${i}" aria-label="Save place" class="bm ${saved.some(x=>x[0]===r[0])?'on':''}">${ic('bookmark',18)}</button></div>`).join('')||'<p class="mute">No places yet.</p>')}
+let qt,qn=0;function liveSearch(q){S.rq=q.trim();clearTimeout(qt);const n=++qn;if(S.rq.length<3){S.rtab='sug';S.finding=0;routeList();return}S.rtab='res';S.finding=1;routeList();
+qt=setTimeout(async()=>{let res=[];try{const j=await(await fetch(`https://photon.komoot.io/api/?limit=6&lat=${S.me[0]}&lon=${S.me[1]}&q=${encodeURIComponent(S.rq)}`)).json();res=j.features.filter(f=>f.properties.countrycode==='ZW').map(f=>{const p=f.properties;return[p.name||p.street||S.rq,[p.street,p.district,p.city].filter(Boolean).join(', '),[f.geometry.coordinates[1],f.geometry.coordinates[0]]]})}catch(_){toast('Search is unreachable. Try again.')}if(n!==qn)return;S.res=res;S.finding=0;routeList()},400)}
+function routeUI(){const e=S.err;S.rq='';S.rtab='sug';
+$('#mapui').innerHTML=`<div class="route"><div class="row sp"><h2>Enter your route</h2><button class="circ" data-a="step" data-v="" aria-label="Close">${ic('x',18)}</button></div>
+<label for="ef">From</label><input id="ef" class="f" placeholder="Where is the item?" value="${esc(e.pickName||'')}"><label for="et">To</label><input id="et" class="f" placeholder="Where to?" autocomplete="off"><div id="rres"></div></div>`;routeList()}
+setInterval(()=>{const j=S.tab==='map'&&S.mode==='err'&&errJob();if(!j||j.carrier)return;
+const q=j.auto&&shown(j).find(o=>o.fare<=j.offer&&o.eta<=5);
+if(q){j.offers=[q];autoAccept(j);S.mode='nav';S.nav={kind:'e',id:j.id};mapUI();loadNav();return}
+if(sig(j)!==S.sig){mapUI();return}
+document.querySelectorAll('#mapui .dr').forEach(u=>u.style.width=left(j)/.9+'%');const c=$('#mapui .clk'),b=$('#mapui .tm i');if(c)c.textContent=mmss(left(j));if(b)b.style.width=left(j)/.9+'%'},1000);
 function mapUI(){if(S.mode==='nav'){navUI();if(map)pins();return}
+if(S.mode==='err'){const j=errJob();if(j&&!j.carrier){searchUI(j);if(map)pins();return}if(!j&&S.err.step==='route'){routeUI();return}}
 const e=S.err,sel=S.show&&st(S.show),b=map&&S.bounded?map.getBounds():null,f=list().filter(s=>!b||b.contains([s.ll[1],s.ll[0]]));
 let body;
 if(S.mode==='st'){
@@ -577,7 +617,8 @@ body=`${e.state==='loading'?'<p class="sm mute" style="margin:8px 0 0">Finding t
 ${e.state==='err'?`<div class="note warn">Could not get a route. You can still set your price and try again.<br><button class="btn y" data-a="retryErr">Try again</button></div>`:''}
 <div class="tiers">${TIERS.map(([t,i])=>`<button class="tier ${e.tier===t?'on':''}" data-a="tier" data-v="${t}" aria-label="${t}">${ic(i,22)}<b>${t}</b></button>`).join('')}</div>
 <div class="offer ${fareCls()}"><button data-a="off" data-v="-.5" aria-label="Lower offer">${ic('minus')}</button><div class="of-mid"><b>${Mp(e.offer||1.5)}</b>${fareNote()}</div><button data-a="off" data-v=".5" aria-label="Raise offer">${ic('plus')}</button></div>
-<div class="tf">
+${e.step==='fare'?'':`<button class="fld where" data-a="step" data-v="route">${ic('search',20)}<b>Where to &amp; for how much?</b></button>${(S.recent||[]).slice(0,3).map((r,i)=>`<button class="srow" data-a="sug" data-v="${i}">${ic('pin',16)}<div><b>${esc(r[0])}</b><div class="sm mute">${esc(r[1])}</div></div></button>`).join('')}`}
+<div class="tf" style="${e.step==='fare'?'':'display:none'}">
 <div class="tfb ${e.tf==='from'?'on':''}" data-a="tf" data-v="from" data-tf="from"><span class="tfi">${ic('box',16)}</span><span style="flex:1;min-width:0"><em>From · ${esc(errandShop().n)}</em><input id="ef" placeholder="Type the pickup address" value="${esc(e.pickup?e.pickName:'')}" aria-label="Pickup address"></span></div>
 <div class="tfb ${e.tf==='to'?'on':''}" data-a="tf" data-v="to" data-tf="to"><span class="tfi">${ic('nav',16)}</span><span style="flex:1;min-width:0"><em>To · my location</em><input id="et" placeholder="My location — type to change it" value="${esc(e.dest?e.name:'')}" aria-label="Drop-off address"></span></div>
 </div>
@@ -589,8 +630,8 @@ ${e.routes&&e.routes.length>1?`<div class="alts">${e.routes.map((x,i)=>`<button 
 <span class="sm mute" style="display:block;margin-top:6px">${e.tier} tier · about ${mins} min</span>
 <div class="hr"></div>
 <div class="arow">${ic('nav',18)}<span>Auto-accept offer of ${Mp(e.offer||1.5)}</span><button class="tgl ${e.auto?'on':''}" data-a="auto" role="switch" aria-checked="${!!e.auto}" aria-label="Auto-accept"></button></div>
-<p class="sm mute" style="margin:-2px 0 10px">Plus ${M(FEE)} service fee. Nearby drivers can take your offer or send their own price.</p>
-<button class="btn lime w fdrv" data-a="req" ${r&&e.state==='ok'?'':'disabled'}>${ic('card',20)}<span>Find drivers</span>${ic('filter',22)}</button>`}
+<p class="sm mute" style="margin:-2px 0 10px">Plus ${M(FEE)} service fee. Nearby runners can take your offer or send their own price.</p>
+<button class="btn lime w fdrv" data-a="req" ${r&&e.state==='ok'?'':'disabled'}>${ic('card',20)}<span>Find Runner</span>${ic('filter',22)}</button>`}
 }
 $('#mapui').innerHTML=`<div class="mtop"><button class="circ" data-a="tab" data-v="home" aria-label="Back">${ic('back')}</button><button class="circ" data-a="tab" data-v="cart" aria-label="Cart">${ic('bag')}${cnt()?`<i>${cnt()}</i>`:''}</button></div>${topCard()}
 <div class="sh ${S.low?'low':''}"><button class="loc" data-a="loc" aria-label="My location">${ic('nav',20)}</button><button class="grab" data-a="sheet" aria-label="Expand or collapse"></button>${svcRow()}${body}</div>`;
@@ -598,15 +639,17 @@ if(map)pins()}
 
 /* Reels: full-screen shoppable feed. Only the reel on screen loads its embed, like the RNB feed. */
 let reelObs=null,snd=true;
-const ytSrc=id=>`https://www.youtube.com/embed/${id}?autoplay=1&mute=${snd?0:1}&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&disablekb=1`;
-const ytFrame=id=>`<iframe src="${ytSrc(id)}" title="${esc(id)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+const ytSrc=id=>`https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&fs=0`;
+const ytFrame=id=>location.protocol==='file:'?'':`<iframe src="${ytSrc(id)}" title="Product video" allow="autoplay; encrypted-media" onload="this.contentWindow.postMessage('{\"event\":\"listening\"}','*')"></iframe>`;
+const yt=(f,func)=>f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*');
+window.addEventListener&&window.addEventListener('message',ev=>{if(!/youtube/.test(ev.origin))return;let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d.info||d.info.playerState!==1)return;document.querySelectorAll('#reels iframe').forEach(f=>{if(f.contentWindow===ev.source&&!f.classList.contains('on')){f.classList.add('on');if(snd)yt(f,'unMute')}})});
 const navBadge=()=>{const b=$('#nav button[data-v="cart"]');if(!b)return;let i=b.querySelector('i');if(cnt()){if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=cnt()}else if(i)i.remove()};
 const fmtN=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':String(n);
 const reelN=(id,salt,mult)=>1+((seed(id+salt)%97)*mult);
 const handle=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function reelHTML(r){const p=pd(r.pid),s=st(p.sid),off=p.o&&p.o<p.p,lk=reelN(r.yt,'L',37);
 return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.kw,720,1280,p.id,COL[s.c])}"></div><div class="ryt"></div><div class="rshade"></div><div class="rtshade"></div>
-<div class="rtop"><span>Following</span><b>For you</b><span class="rnear">${ic('pin',12)}Near you · ${esc(r.ci)}</span></div>
+<div class="rtop"><button class="${S.feed==='f'?'on':''}" data-a="feed" data-v="f">Following</button><button class="${S.feed==='f'?'':'on'}" data-a="feed" data-v="">For you</button><span class="rnear">${ic('pin',12)}Near you · ${esc(r.ci)}</span></div>
 <div class="rrail">
 <span class="rav"><span class="rav-img ph" style="${img(p.kw,120,120,p.id,COL[s.c])}"></span><b class="fal">${ic('plus',13)}</b></span>
 <button class="ract" data-a="rlike" data-v="${r.yt}" data-n="${lk}" aria-label="Like">${ic('heart',30)}<b>${fmtN(lk)}</b></button>
@@ -614,8 +657,8 @@ return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.
 <button class="ract" data-a="rshare" data-v="${r.yt}" aria-label="Share">${ic('share',29)}<b>Share</b></button>
 <button class="ract" data-a="rsave" data-v="${r.yt}" aria-label="Save">${ic('bookmark',29)}<b>Save</b></button>
 </div>
-<div class="rsh"><div class="rmeta"><b>@${handle(s.n)}</b><span class="rfollow">Follow</span></div><span class="rwhere">${ic('pin',12)}${esc(s.a)} · ${km(s)} km away · ${esc(s.c)}</span><span class="rcap">${esc(r.cap)}</span><div class="ritem"><span class="ri-img ph" style="${img(p.kw,200,200,p.id,COL[s.c])}"></span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="sm">${M(pr(p))}${off?` <s>${M(p.p)}</s>`:''} · ${esc(s.n)}</span></div><button class="btn lime" data-a="buy" data-v="${p.id}">${off?'Buy now':'Add'}</button><button class="btn g" data-a="info" data-v="${p.id}" aria-label="Request more information">${ic('chat',16)}</button></div></div></section>`}
-function reelsMount(){const host=$('#reels');if(host.dataset.built!=='1'){host.innerHTML=`<div id="reelrail">${reelList().map(reelHTML).join('')}</div><button class="rsnd" data-a="rsnd" aria-label="Sound" aria-pressed="${snd}">${ic(snd?'vol':'mute',22)}</button>`;host.dataset.built='1'}
+<div class="rsh"><div class="rmeta"><b>@${handle(s.n)}</b><button class="rfollow" data-a="follow" data-v="${s.id}">${(S.follow||[]).includes(s.id)?'Following':'Follow'}</button></div><span class="rwhere">${ic('pin',12)}${esc(s.a)} · ${km(s)} km away · ${esc(s.c)}</span><span class="rcap">${esc(r.cap)}</span><div class="ritem"><span class="ri-img ph" style="${img(p.kw,200,200,p.id,COL[s.c])}"></span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="sm">${M(pr(p))}${off?` <s>${M(p.p)}</s>`:''} · ${esc(s.n)}</span></div><button class="btn lime" data-a="buy" data-v="${p.id}">${off?'Buy now':'Add'}</button><button class="btn g" data-a="info" data-v="${p.id}" aria-label="Request more information">${ic('chat',16)}</button></div></div></section>`}
+function reelsMount(){const host=$('#reels');if(host.dataset.built!=='1'){host.innerHTML=`<div id="reelrail">${reelList().map(reelHTML).join('')||'<div class="none">Follow a shop to see its reels here.<button class="btn lime" data-a="feed" data-v="">Back to For you</button></div>'}</div><button class="rsnd" data-a="rsnd" aria-label="Sound" aria-pressed="${snd}">${ic(snd?'vol':'mute',22)}</button>`;host.dataset.built='1'}
 reelsUnmount();const rail=$('#reelrail');
 reelObs=new IntersectionObserver(es=>es.forEach(e=>{const yt=e.target.querySelector('.ryt');if(!yt)return;
 if(e.isIntersecting&&e.intersectionRatio>=.6){if(!yt.dataset.on){yt.dataset.yt=e.target.dataset.yt;yt.innerHTML=ytFrame(e.target.dataset.yt);yt.dataset.on='1'}}
@@ -640,6 +683,18 @@ if(['dir','pick','store','mapTo'].includes(a)){const n=branch(v);if(n!==v){v=n;t
 if(a==='tab'&&v==='reels')$('#reels').dataset.built='';
 if(a==='rsnd'){snd=!snd;$('#reels').dataset.built='';reelsMount();return}
 if(a==='xcat'){S.cat=v;S.tab='explore';scrollTo(0,0);render();return}
+const J=errJob();
+if(a==='step'){S.err.step=v;mapUI();return}
+if(a==='sug'){const r=(S.err.step==='route'?S.sugs:S.recent)[v];S.err.dest=r[2];S.err.name=r[0];S.err.step='fare';S.err.routeKey=null;S.recent=[r,...(S.recent||[]).filter(x=>x[0]!==r[0])].slice(0,4);save();mapUI();errRoute();return}
+if(['askx','keep','bid','raise','jauto','again'].includes(a)&&J){if(a==='askx')J.ask='why';if(a==='keep')J.ask=0;if(a==='bid')J.bid=Math.max(J.offer,J.bid+ +v);if(a==='jauto')J.auto=!J.auto;if(a==='raise')toast('You raised the fare');if(a==='raise'||a==='again'){J.offer=J.bid;J.offers=genOffers(J.offer);J.until=Date.now()+LIMIT}save();mapUI();return}
+if(a==='why'&&J){J.ask=1;mapUI();return}
+if(a==='cancelreq'&&J){Object.assign(S.err,{dest:J.dest,name:J.name,pickup:J.pickup,pickName:J.pickName,offer:J.offer,step:'fare',routeKey:null});S.job=null;toast('Request cancelled');setTimeout(errRoute)}
+if(a==='rtab'){S.rtab=v;routeList();return}
+if(a==='mark'){const r=S.sugs[v],F=S.saved||[];S.saved=F.some(x=>x[0]===r[0])?F.filter(x=>x[0]!==r[0]):[r,...F];save();routeList();return}
+if(a==='aoff'&&J&&!left(J)){mapUI();return}
+if(a==='feed'||a==='follow'){if(a==='feed')S.feed=v;else{const F=S.follow||[];S.follow=F.includes(v)?F.filter(x=>x!==v):[...F,v];save();b.textContent=S.follow.includes(v)?'Following':'Follow';return}$('#reels').dataset.built='';reelsMount();return}
+if(a==='rcomment'){const n=(S.notes=S.notes||{})[v]||[];$('#reels').insertAdjacentHTML('beforeend',`<div class="cm"><div class="row sp"><b>Comments</b><button data-a="cmx" aria-label="Close">${ic('x',18)}</button></div>${n.map(t=>`<p>${esc(t)}</p>`).join('')||'<p class="mute">No comments yet.</p>'}<div class="row"><input id="cmt" class="f" placeholder="Add a comment"><button class="btn" data-a="cms" data-v="${v}">Post</button></div></div>`);return}
+if(a==='cmx'||a==='cms'){const t=a==='cms'&&$('#cmt').value.trim();if(t){(S.notes[v]=S.notes[v]||[]).push(t);save();toast('Comment saved on this device')}$('#reels .cm').remove();return}
 if(a==='speed'){S.speed=v;render();return}
 if(a==='del'){delete S.cart[v];save();render();return}
 if(a==='co')S.draft=null;
@@ -662,7 +717,7 @@ else if(a==='fset'){const[k,val]=v.split(':');S.filt[k]=k==='area'?val:(k==='sor
 else if(a==='fclear'){S.filt={area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'};mapUI();return}
 else if(a==='track'||a==='dir'){S.nav=a==='dir'?{kind:'d',id:v}:{kind:v[0],id:v.slice(2)};S.tab='map';S.mode='nav';S.low=false;S.show=null;render();loadNav();return}else if(a==='navx'){S.mode='st';S.nav=null}
 else if(a==='off'){S.err.touched=true;S.err.offer=Math.max(1,+(S.err.offer+ +v).toFixed(2));mapUI();return}
-else if(a==='req'){const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(!p||!e.dest)return;const n=Date.now(),id='e'+n;S.errands.unshift({id,ref:'ME-'+String(n).slice(-6),t:n,hist:[n],c:e.type,d:e.desc,km:r?r.km:0,min:r?r.min:0,offer:e.offer,dest:e.dest,name:e.name,pickup:p.ll,pickName:p.label,coords:r?r.coords:null,offers:genOffers(e.offer),s:0});const auto=e.auto;S.err={type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'};S.mode='err';if(auto){autoAccept(S.errands[0]);mapUI();loadNav()}else{S.req=id;save();mapUI()}return}
+else if(a==='req'){const e=S.err,p=errPickup(),r=e.routes&&e.routes[e.ri];if(!p||!e.dest)return;const n=Date.now(),id='e'+n;S.errands.unshift({id,ref:'ME-'+String(n).slice(-6),t:n,hist:[n],c:e.type,d:e.desc,km:r?r.km:0,min:r?r.min:0,offer:e.offer,dest:e.dest,name:e.name,pickup:p.ll,pickName:p.label,coords:r?r.coords:null,offers:genOffers(e.offer),s:0});const auto=e.auto;S.err={type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'};S.mode='err';S.req=id;S.job=null;const J=S.errands[0];J.auto=auto;J.until=Date.now()+LIMIT;J.load=Date.now()+1200;J.bid=J.offer;save();mapUI();return}
 else if(a==='auto'){S.err.auto=!S.err.auto;mapUI();return}
 else if(a==='tier'){S.err.tier=v;mapUI();return}
 else if(a==='tf'){S.err.tf=v;document.querySelectorAll('#mapui .tfb').forEach(x=>x.classList.toggle('on',x.dataset.tf===v));return}
@@ -684,7 +739,7 @@ else if(a==='rcomment'){toast('Comments open with the seller app. Coming soon in
 else if(a==='rshare'){const txt='Watch and buy on Mukoto';if(navigator.share)navigator.share({title:'Mukoto',text:txt}).catch(()=>{});else toast('Share link copied');return}
 else if(a==='sheet'){S.low=!S.low;mapUI();return}
 render()});
-document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='q'){S.q=t.value;if(S.tab==='map'){mapUI();const q=$('#q');q.focus();q.setSelectionRange(99,99)}else{S._f=1;render()}}else if(t.id==='ed')S.err.desc=t.value;else if(S.tab==='checkout'&&t.id)S.draft[t.id]=t.value});
-document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='ec'){S.err.type=t.value;const s=errandShop();S.err.pickup=s.ll;S.err.pickName=s.n;S.err.routeKey=null;mapUI();errRoute()}else if(t.id==='ef')typed('from',t.value);else if(t.id==='et')typed('to',t.value)});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='q'){S.q=t.value;if(S.tab==='map'){mapUI();const q=$('#q');q.focus();q.setSelectionRange(99,99)}else{S._f=1;render()}}else if(t.id==='ed')S.err.desc=t.value;else if(t.id==='et'&&S.err.step==='route')liveSearch(t.value);else if(S.tab==='checkout'&&t.id)S.draft[t.id]=t.value});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='ec'){S.err.type=t.value;const s=errandShop();S.err.pickup=s.ll;S.err.pickName=s.n;S.err.routeKey=null;mapUI();errRoute()}else if(t.id==='ef')typed('from',t.value);else if(t.id==='et'&&S.err.step!=='route')typed('to',t.value)});
 render();tryLocate();
 </script></body></html>
