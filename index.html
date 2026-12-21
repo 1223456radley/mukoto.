@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Mukoto</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Helvetica Neue',Arial,sans-serif;--ink:#000;--mute:#6b6b6b;--surf:#fff;--acc:#000;--go:#000;--deep:#000;--line:#e5e5e5}
@@ -88,19 +89,92 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .tgl{width:48px;height:28px;border-radius:99px;background:#d8d8d8;position:relative;flex:none;transition:background .15s}
 .tgl:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0003}
 .tgl.on{background:#000}.tgl.on:after{left:23px}
+/* ===== RNB design system, applied to the Map section and Reels ===== */
+:root{--ink2:#0A0A0F;--soft:#F4F4F8;--lime:#B6F54B;--pink:#FF5C7E;--yel:#FFE95F;--mint:#5FE3C0;--blue:#4FA8FF;--purp:#C11FD6;--mute2:#737373;--heart:#FF3040}
+#mapwrap,#mapui,.maplbl{font-family:'DM Sans',var(--font)}
+#mapui .sh{background:var(--soft);border-radius:32px 32px 0 0;box-shadow:0 -12px 44px #0a0a0f2b;padding:10px 20px max(92px,calc(env(safe-area-inset-bottom) + 78px))}
+#mapui .sh.low{max-height:180px}
+#mapui .grab{background:#0a0a0f2e;width:44px}
+#mapui h2,#mapui h3,#mapui b{letter-spacing:-.02em}
+#mapui .btn{border-radius:999px;font-weight:700}
+#mapui .btn.lime{background:var(--lime);color:var(--ink2)}
+#mapui .btn.g{background:#fff;color:var(--ink2);border:1.5px solid #0a0a0f12}
+#mapui .fld{background:#fff;border-radius:16px;box-shadow:0 2px 10px #0a0a0f0a}
+#mapui .fld input::placeholder{color:var(--mute2)}
+#mapui .chip{background:#fff;font-weight:700;box-shadow:0 2px 10px #0a0a0f0d}
+#mapui .chip.on{background:var(--ink2);color:#fff}
+#mapui .svc{gap:10px}
+#mapui .sv{background:#fff;border-radius:24px;padding:12px 8px;box-shadow:0 3px 14px #0a0a0f0d}
+#mapui .sv.on{border-color:var(--ink2)}
+#mapui .sv.on b,#mapui .sv.on .sm{color:#fff}
+#mapui .sv.on .sm{opacity:.72}
+#mapui .sv-img{background:var(--soft);border-radius:16px;height:50px;color:var(--ink2)}
+#mapui .sv.on .sv-img{background:#ffffff1a;color:var(--lime)}
+#mapui .offer{background:#fff;border-radius:24px;border:2px solid #0a0a0f10;padding:10px}
+#mapui .offer button{width:52px;height:52px;border-radius:50%;background:var(--ink2);color:#fff}
+#mapui .offer b{font-family:'DM Sans';font-weight:800;font-size:23px}
+#mapui .arow{background:#fff;border-radius:20px;box-shadow:0 2px 10px #0a0a0f0a}
+#mapui .tgl.on{background:var(--lime)}#mapui .tgl.on:after{background:var(--ink2)}
+#mapui .alts button{background:#fff;border-radius:16px;box-shadow:0 2px 8px #0a0a0f0d}
+#mapui .alts button.on{background:var(--ink2);color:#fff}
+#mapui .dvc{background:#fff;border-radius:28px;box-shadow:0 8px 26px #0a0a0f14;padding:16px}
+#mapui .dvc .av{background:var(--ink2);color:var(--lime);border-color:var(--lime)}
+#mapui .tagl{background:var(--mint);color:var(--ink2)}
+#mapui .rtc{background:#fff;border-radius:24px;box-shadow:0 8px 26px #0a0a0f1f;padding:6px 16px}
+#mapui .note{background:#fff;border-radius:18px}
+#mapui .route .rl b{background:var(--lime)}
+#mapui .empty{color:var(--mute2)}
+.mk{background:var(--ink2)}.mk.on{background:var(--lime);color:var(--ink2);border-color:var(--ink2)}
+.maplbl{font-weight:800;border-radius:14px}.me{border-color:var(--ink2)}
+.prail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:6px 20px 14px}
+.prail::-webkit-scrollbar{display:none}
+.prc{flex:none;width:264px;background:#fff;border-radius:26px;padding:12px;box-shadow:0 10px 28px #0a0a0f14;text-align:left}
+.prc.on{outline:2.5px solid var(--ink2)}
+.prc .pc-img{display:block;width:100%;height:118px;border-radius:18px;background-size:cover;background-position:center;background-color:#e3e3e8;position:relative}
+.prc .pc-tag{position:absolute;top:10px;left:10px;background:#0a0a0fd9;color:#fff;font:700 12px 'DM Sans';padding:5px 11px;border-radius:999px}
+.prc .pc-ic{position:absolute;bottom:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--lime);color:var(--ink2);display:grid;place-items:center}
+.prc .pc-b{display:block;padding:10px 2px 0}
+.prc .pc-b b{display:block;font:700 17px 'DM Sans';letter-spacing:-.02em}
+.prc .pc-b span{display:block;font-size:12.5px;color:var(--mute2);margin-top:2px}
+.nsteps{margin:12px 0 2px;background:#fff;border-radius:22px;padding:6px 15px;box-shadow:0 2px 12px #0a0a0f0d}
+.nsteps .ns{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #0a0a0f0f}
+.nsteps .ns:first-child,.nsteps .row+.ns{border-top:0}
+.nsteps .ns i{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.nsteps .ns.first i{background:var(--lime)}
+.nsteps .ns b{font-weight:700;font-size:14.5px;display:block}
+.nsteps .ns span{font-size:12.5px;color:var(--mute2)}
+#mapui .srow{border-top:1px solid #0a0a0f0f}
+/* Reels: full-screen vertical feed, RNB feed design */
+#reels{position:fixed;inset:0;z-index:1;background:#0A0A0F;display:none;font-family:'DM Sans',var(--font)}
+#reelrail{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#reelrail::-webkit-scrollbar{display:none}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.reel .rph{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55}
+.reel .ryt{position:absolute;inset:0}
+.reel .ryt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reel .rshade{position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(to top,#0A0A0Fee 10%,#0A0A0F00);pointer-events:none}
+.reel .rsh{position:absolute;left:20px;right:20px;bottom:calc(104px + env(safe-area-inset-bottom));color:#fff}
+.reel .rcap{display:block;font-size:15px;line-height:1.35;margin-bottom:12px;text-shadow:0 1px 6px #0008}
+.reel .ritem{display:flex;gap:12px;align-items:center;background:#ffffffe8;color:var(--ink2);border-radius:22px;padding:10px;backdrop-filter:blur(10px)}
+.reel .ri-img{width:52px;height:52px;border-radius:16px;background-size:cover;background-position:center;background-color:#e3e3e8;flex:none}
+.reel .ritem b{display:block;font:700 15px 'DM Sans'}
+.reel .ritem .sm{font-size:12px;color:var(--mute2)}
+.reel .ritem .btn{padding:10px 16px;font-size:13px}
+.reel .rsound{position:absolute;top:calc(18px + env(safe-area-inset-top));left:20px;display:inline-flex;align-items:center;gap:6px;background:#0a0a0fb3;color:#fff;font:700 12px 'DM Sans';padding:7px 13px;border-radius:999px;backdrop-filter:blur(6px)}
 </style></head><body>
-<div id="app"></div><div id="mapwrap"><div id="map"></div></div><div id="mapui"></div>
+<div id="app"></div><div id="mapwrap"><div id="map"></div></div><div id="mapui"></div><div id="reels"></div>
 <nav id="nav" aria-label="Main"></nav><div id="toast" role="status"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-// DEMO DATA: store names and products are fictional. Pins sit at real Harare suburb centres, not real shop addresses.
-// Photos come from loremflickr.com (keyword stock photos). Replace with licensed images or store uploads before launch.
-const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',bag:'<path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/>',ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',back:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',nav:'<path d="m3 11 18-8-8 18-2-8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',star:'<path d="m12 3 2.8 6 6.2.7-4.6 4.3 1.4 6.5-5.8-3.3-5.8 3.3 1.4-6.5L3 9.7 9.2 9z"/>',check:'<path d="m5 12 5 5 9-10"/>',store:'<path d="m4 9 1-5h14l1 5M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M5 11v9h14v-9"/>',leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8"/>',fork:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-3 2-4 5-4 9h4"/>',pill:'<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7zM8.5 8.5l7 7"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',arr:'<path d="M5 12h14M13 6l6 6-6 6"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>'};
+// DEMO DATA: the six s1-s6 stores and all products are fictional. Pins sit at real Harare suburb centres, not real shop addresses.
+// The z-list below is a curated set of real Zimbabwe retailers, big and small. Pins are approximate: they sit at the suburb or city centre, not the exact shop front.
+// Photos come from Unsplash (keyword stock photos). Replace with licensed images or store uploads before launch.
+const I={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',bag:'<path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/>',ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',back:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',nav:'<path d="m3 11 18-8-8 18-2-8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',star:'<path d="m12 3 2.8 6 6.2.7-4.6 4.3 1.4 6.5-5.8-3.3-5.8 3.3 1.4-6.5L3 9.7 9.2 9z"/>',check:'<path d="m5 12 5 5 9-10"/>',store:'<path d="m4 9 1-5h14l1 5M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0M5 11v9h14v-9"/>',leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 19l8-8"/>',fork:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-3 2-4 5-4 9h4"/>',pill:'<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7zM8.5 8.5l7 7"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',arr:'<path d="M5 12h14M13 6l6 6-6 6"/>',truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',play:'<path d="M8 5v14l11-7z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',share:'<path d="M12 16V4M8 8l4-4 4 4M5 14v6h14v-6"/>'};
 const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const CATS=[['All','grid'],['Groceries','leaf'],['Restaurants','fork'],['Pharmacy','pill'],['Electronics','zap'],['Home','home']];const CI=Object.fromEntries(CATS);
-const COL={Groceries:'#1a1a1a',Restaurants:'#2e2e2e',Pharmacy:'#3d3d3d',Electronics:'#4d4d4d',Home:'#5e5e5e'};
-const KW={Groceries:'supermarket,vegetables',Restaurants:'restaurant,food',Pharmacy:'pharmacy,medicine',Electronics:'electronics,gadgets',Home:'furniture,homeware'};
+const CATS=[['All','grid'],['Groceries','leaf'],['Restaurants','fork'],['Pharmacy','pill'],['Electronics','zap'],['Fashion','bag'],['Wholesale','box'],['Home','home']];const CI=Object.fromEntries(CATS);
+const COL={Groceries:'#1a1a1a',Restaurants:'#2e2e2e',Pharmacy:'#3d3d3d',Electronics:'#4d4d4d',Fashion:'#4a4a4a',Wholesale:'#5e5e5e',Home:'#6e6e6e'};
+const KW={Groceries:'supermarket,vegetables',Restaurants:'restaurant,food',Pharmacy:'pharmacy,medicine',Electronics:'electronics,gadgets',Fashion:'clothing,fashion',Wholesale:'warehouse,wholesale',Home:'furniture,homeware'};
 const ST=[
 {id:'s1',n:'Avondale Fresh Market',c:'Groceries',a:'Avondale',ll:[-17.8040,31.0360],h:'7am–8pm',r:4.6,v:1},
 {id:'s2',n:'Borrowdale Kitchen',c:'Restaurants',a:'Borrowdale',ll:[-17.7650,31.0900],h:'10am–9pm',r:4.4,v:1},
@@ -108,6 +182,59 @@ const ST=[
 {id:'s4',n:'Eastlea Tech Hub',c:'Electronics',a:'Eastlea',ll:[-17.8200,31.0750],h:'9am–5pm',r:4.1,v:0},
 {id:'s5',n:'Mt Pleasant Home Store',c:'Home',a:'Mt Pleasant',ll:[-17.7800,31.0450],h:'8am–5pm',r:4.3,v:1},
 {id:'s6',n:'Mbare Fruit & Veg',c:'Groceries',a:'Mbare',ll:[-17.8570,31.0380],h:'6am–6pm',r:4.2,v:1}];
+/* Curated Zimbabwe retailers, big and small. Columns: name, category, area, lat, lng, hours, rating. Pins are suburb/city-centre level. */
+[['OK Zimbabwe','Groceries','First Street, Harare CBD',-17.8305,31.0510,'8am–7pm',4.3],
+['TM Pick n Pay','Groceries','Kamfinsa, Greendale',-17.8120,31.1060,'8am–8pm',4.4],
+['TM Pick n Pay','Groceries','Sam Levy\u2019s Village, Borrowdale',-17.7554,31.0900,'8am–8pm',4.5],
+['Spar','Groceries','Avondale Shops',-17.8040,31.0360,'7am–9pm',4.3],
+['Spar','Groceries','Belvedere',-17.8380,31.0000,'7am–9pm',4.2],
+['Food Lover\u2019s Market','Groceries','Sam Levy\u2019s Village',-17.7550,31.0880,'8am–8pm',4.6],
+['Bon March\u00e9','Groceries','Borrowdale',-17.7580,31.0930,'8am–7pm',4.5],
+['OK Mart','Groceries','Eastgate Mall',-17.8313,31.0521,'8am–8pm',4.2],
+['Choppies','Groceries','Kuwadzana',-17.8260,30.9420,'7am–8pm',4.0],
+['Choppies','Groceries','Glen View',-17.9060,30.9750,'7am–8pm',4.0],
+['Pick n Pay','Groceries','Borrowdale Racecourse',-17.7560,31.0885,'8am–8pm',4.3],
+['Mbare Musika Market','Groceries','Mbare',-17.8600,31.0380,'5am–6pm',4.1],
+['Avondale Mini Market','Groceries','Avondale',-17.8060,31.0345,'7am–8pm',4.4],
+['Avenues Tuckshop','Groceries','Avenues',-17.8250,31.0450,'7am–9pm',4.3],
+['Gain Cash & Carry','Wholesale','Southerton',-17.8620,31.0030,'8am–5pm',4.1],
+['N. Richards Wholesale','Wholesale','Bulawayo Road',-17.8420,31.0250,'8am–5pm',4.2],
+['Metro Peech Wholesale','Wholesale','Graniteside',-17.8430,31.0700,'8am–5pm',4.1],
+['Chicken Inn','Restaurants','First Street, Harare CBD',-17.8290,31.0500,'9am–10pm',4.2],
+['Bakers Inn','Restaurants','Kwame Nkrumah Ave',-17.8300,31.0480,'7am–9pm',4.4],
+['Pizza Inn','Restaurants','Sam Levy\u2019s Village',-17.7556,31.0895,'10am–9pm',4.1],
+['Creamy Inn','Restaurants','Speke Avenue',-17.8305,31.0490,'9am–9pm',4.2],
+['Nando\u2019s','Restaurants','Avondale',-17.8045,31.0355,'10am–10pm',4.5],
+['KFC','Restaurants','Borrowdale',-17.7620,31.0870,'10am–10pm',4.3],
+['Dial-a-Pizza','Restaurants','Harare CBD',-17.8320,31.0450,'10am–10pm',4.1],
+['Clicks','Pharmacy','Sam Levy\u2019s Village',-17.7552,31.0905,'8am–7pm',4.4],
+['Green Light Pharmacy','Pharmacy','Avondale',-17.8035,31.0370,'8am–6pm',4.5],
+['Blue Ridge Pharmacy','Pharmacy','Belgravia',-17.8250,31.0300,'8am–6pm',4.4],
+['Mancala Pharmacy','Pharmacy','Avenues',-17.8230,31.0480,'8am–6pm',4.3],
+['TV Sales & Home','Electronics','Harare CBD',-17.8340,31.0460,'8am–5pm',4.2],
+['Electrosales','Electronics','Kelvin Corner',-17.8330,31.0420,'8am–5pm',4.1],
+['Power Sales','Electronics','Chikwanha, Ruwa',-17.8120,31.0990,'8am–5pm',4.0],
+['Halsteds','Electronics','Coventry Road, Workington',-17.8520,31.0080,'8am–5pm',4.1],
+['Nash Paint Centre','Home','Southerton',-17.8650,31.0000,'8am–5pm',4.2],
+['Pelhams','Home','Graniteside',-17.8460,31.0760,'8am–5pm',4.3],
+['Edgars','Fashion','First Street, Harare CBD',-17.8310,31.0480,'8am–6pm',4.1],
+['Truworths','Fashion','Sam Levy\u2019s Village',-17.7548,31.0908,'8am–7pm',4.4],
+['Jet','Fashion','OK First Street',-17.8308,31.0508,'8am–6pm',4.0],
+['Mr Price','Fashion','Eastgate Mall',-17.8313,31.0525,'8am–7pm',4.3],
+['OK Zimbabwe','Groceries','Jason Moyo St, Bulawayo',-20.1520,28.5780,'8am–7pm',4.3],
+['TM Pick n Pay','Groceries','Bulawayo CBD',-20.1550,28.5800,'8am–8pm',4.4],
+['Haddon & Sly','Home','Bulawayo CBD',-20.1520,28.5750,'8am–5pm',4.2],
+['Chicken Inn','Restaurants','Bulawayo CBD',-20.1530,28.5820,'9am–10pm',4.2],
+['Sakubva Market','Groceries','Sakubva, Mutare',-18.9750,32.6620,'5am–6pm',4.0],
+['OK Zimbabwe','Groceries','Mutare CBD',-18.9700,32.6700,'8am–7pm',4.2],
+['TM Pick n Pay','Groceries','Mutare CBD',-18.9720,32.6680,'8am–8pm',4.3],
+['OK Zimbabwe','Groceries','Gweru CBD',-19.4500,29.8170,'8am–7pm',4.2],
+['Bakers Inn','Restaurants','Gweru CBD',-19.4520,29.8150,'7am–9pm',4.3],
+['TM Pick n Pay','Groceries','Masvingo CBD',-20.0700,30.8300,'8am–8pm',4.2],
+['OK Zimbabwe','Groceries','Kwekwe CBD',-18.9300,29.8100,'8am–7pm',4.1],
+['TM Pick n Pay','Groceries','Chinhoyi CBD',-17.3600,30.2000,'8am–8pm',4.2],
+['OK Zimbabwe','Groceries','Victoria Falls',-17.9300,25.8300,'8am–7pm',4.3]
+].forEach((a,i)=>ST.push({id:'z'+i,n:a[0],c:a[1],a:a[2],ll:[a[3],a[4]],h:a[5],r:a[6],v:1}));
 const P=[['p1','s1','Maize meal 10kg','maize,flour',9.5,8.5],['p2','s1','Cooking oil 2L','cooking,oil',5.2],['p3','s1','Tomatoes 1kg','tomatoes',1.8],['p4','s1','Eggs tray (30)','eggs',6,5.4],['p5','s2','Sadza & beef stew','stew,meal',4.5],['p6','s2','Chicken & chips','fried,chicken',5,4.2],['p7','s2','Orange juice 2L','orange,juice',3.5],['p8','s3','Paracetamol x24','tablets,pills',2.2],['p9','s3','Sanitiser 500ml','sanitizer',3],['p10','s3','Vitamin C 30s','vitamins',4.8],['p11','s4','Phone charger 20W','charger,usb',8],['p12','s4','Earphones','earphones',6.5,5.5],['p13','s4','Power bank','powerbank',18],['p14','s5','LED bulb 9W','lightbulb',1.5],['p15','s5','Bucket 20L','bucket',3.8],['p16','s5','Bath towel','towel',7.5,6.5],['p17','s6','Bananas 1kg','bananas',1.4],['p18','s6','Spinach bunch','spinach',.6]].map(a=>({id:a[0],sid:a[1],n:a[2],kw:a[3],p:a[4],o:a[5]||null}));
 const STAT=['Pending','Accepted','Preparing','Ready','Assigned','Picked up','In transit','Delivered'];const STATC=['Pending','Accepted','Preparing','Ready for collection','Collected'];const ERRSTAT=['Waiting for runner offers','Runner accepted','Item collected','On the way','Completed'];const SL=o=>o.ful==='collect'?STATC:STAT,fin=o=>o.s>=SL(o).length-1;
 const ERR=['Grocery shopping','Parcel collection','Document collection','Pharmacy collection','Other local errand'];
@@ -125,12 +252,23 @@ const tot=(sid,it,c)=>{const s=it.reduce((a,[p,q])=>a+pr(p)*q,0),d=c?0:fee(st(si
 const list=()=>ST.filter(s=>(S.cat==='All'||s.c===S.cat)&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))).sort((a,b)=>km(a)-km(b));
 const seed=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0);
 const SP={s1:'photo-1542838132-92c53300491e',s2:'photo-1517248135467-4c7edcad34c4',s3:'photo-1587854692152-cbe660dbde88',s4:'photo-1498049794561-7780e7231661',s5:'photo-1586023492125-27b2c045efd7',s6:'photo-1488459716781-31db52582fe9'};
-const CAT={Groceries:SP.s1,Restaurants:SP.s2,Pharmacy:SP.s3,Electronics:SP.s4,Home:SP.s5},CF=Object.fromEntries(Object.entries(COL).map(([c,v])=>[v,CAT[c]]));
+const CAT={Groceries:SP.s1,Restaurants:SP.s2,Pharmacy:SP.s3,Electronics:SP.s4,Home:SP.s5,Fashion:'photo-1441986300917-64674bd600d8',Wholesale:'photo-1553413077-190dd305871c'},CF=Object.fromEntries(Object.entries(COL).map(([c,v])=>[v,CAT[c]]));
 const PH={'maize,flour':'photo-1574323347407-f5e1ad6d020b','cooking,oil':'photo-1474979266404-7eaacbcd87c5','tomatoes':'photo-1592924357228-91a4daadcfea','eggs':'photo-1582722872445-44dc5f7e3c8f','stew,meal':'photo-1547592166-23ac45744acd','fried,chicken':'photo-1626645738196-c2a7c87a8f58','orange,juice':'photo-1600271886742-f049cd451bba','juice':'photo-1600271886742-f049cd451bba','tablets,pills':'photo-1584308666744-24d5c474f2ae','vitamins':'photo-1584308666744-24d5c474f2ae','sanitizer':'photo-1584744982491-665216d95f8b','earphones':'photo-1505740420928-5e560c06d30e','bananas':'photo-1571771894821-ce9b6c11b08e','spinach':'photo-1576045057995-568f588f82fb','towel':'photo-1600369672770-985fd30004eb','lightbulb':'photo-1550985616-10810253b84d','chips':'photo-1566478989037-eec170784d0b','biscuits':'photo-1558961363-fa8fdf82db35','chocolate':'photo-1511381939415-e44015466834'};
 const img=(kw,w,h,id,fb)=>'background-image:'+[PH[kw]||SP[kw],CF[fb]].filter(Boolean).map(x=>`url(https://images.unsplash.com/${x}?auto=format&fit=crop&q=70&w=${w})`).concat(`linear-gradient(135deg,${fb},${fb}99)`).join(',');
 const sImg=(s,w=640,h=420)=>img(s.id,w,h,s.id,COL[s.c]);
 const UIMG=(k,w)=>`background-image:url(https://images.unsplash.com/${k}?auto=format&fit=crop&q=70&w=${w})`;
 const COLS=[['Forgotten items','All',['photo-1505740420928-5e560c06d30e','photo-1584744982491-665216d95f8b','photo-1584308666744-24d5c474f2ae','photo-1600369672770-985fd30004eb']],['Snacks and drinks','All',['photo-1600271886742-f049cd451bba','photo-1558961363-fa8fdf82db35','photo-1566478989037-eec170784d0b','photo-1511381939415-e44015466834']],['Fresh today','Groceries',['photo-1592924357228-91a4daadcfea','photo-1576045057995-568f588f82fb','photo-1571771894821-ce9b6c11b08e','photo-1582722872445-44dc5f7e3c8f']]];
+/* Reels: short vertical videos a shopper can buy from. Swap the yt ids for your own store Shorts - the caption and the linked product are what the shopper buys or asks about. */
+const REELS=[
+{yt:'AW4gc954eG4',pid:'p1',cap:'On sale today - 10kg maize meal down to $8.50 at Avondale Fresh Market.'},
+{yt:'Q7b7St3owO0',pid:'p2',cap:'Cooking oil 2L, $5.20. Stock up before the weekend rush.'},
+{yt:'fhqnelGtb2k',pid:'p3',cap:'Straight from Mbare Musika: ripe tomatoes, $1.80 a kilo.'},
+{yt:'meAYmjpC4qw',pid:'p5',cap:'Sadza and beef stew, ready in about 20 minutes.'},
+{yt:'4F5q3f3HIhI',pid:'p6',cap:'Chicken and chips deal - $4.20, save $0.80.'},
+{yt:'yJvlokYxFXQ',pid:'p13',cap:'Power bank to beat load-shedding, $18.'},
+{yt:'-MpTSrN6F-0',pid:'p16',cap:'Bath towels on sale, $6.50 each.'},
+{yt:'0m7gj1H4-v4',pid:'p18',cap:'Fresh spinach bunches, 60c. Order early, they go fast.'},
+{yt:'Spy0a0A7D4U',pid:'p12',cap:'Earphones marked down to $5.50 this week only.'}];
 const ask=ph=>`<div class="pill ask">${ic('search',18)}<input id="q" type="search" placeholder="${ph}" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search"><span class="go">${ic('arr',16)}</span></div>`;
 const cats=()=>`<div class="cats">${CATS.map(([c,i])=>`<button class="cat ${S.cat===c?'on':''}" data-a="cat" data-v="${c}"><i>${ic(i,24)}</i>${c}</button>`).join('')}</div>`;
 const sc=(s)=>`<button class="sc big ph" data-a="store" data-v="${s.id}" style="${sImg(s)}"><span class="b">${ic(s.v?'check':'clock',14)}${s.v?'Verified':'Pending'}</span><h3>${s.n}</h3><span class="sm" style="max-width:68%">${s.a} · ${km(s)} km · delivery from ${M(fee(s))}</span><span class="cap"><span><b>${eta(s)}</b>min</span></span></button>`;
@@ -139,12 +277,12 @@ function home(){
 const o=S.orders.find(x=>!fin(x)),deals=P.filter(p=>p.o);
 return `<div class="row sp"><button class="pill row" style="padding:9px 14px" data-a="loc">${ic('pin',16)}<b>${S.located?'Near you':'Harare CBD'}</b>${ic('down',16)}</button><div class="row"><span class="circ">${ic('bell')}</span><span class="circ">${ic('user')}</span></div></div>
 <h1 style="font-size:34px;margin-top:18px">Harare? Say less.</h1>${ask('Tell me what you need, I will find it nearby')}
-<div class="rail"><div class="story you"><div class="ring">${ic('plus',22)}</div>You</div>${ST.map(s=>`<button class="story" data-a="store" data-v="${s.id}"><div class="ring"><b class="ph" style="${sImg(s,120,120)}"></b></div>${s.n.split(' ')[0]}</button>`).join('')}</div>
+<div class="rail"><div class="story you"><div class="ring">${ic('plus',22)}</div>You</div>${ST.slice(0,8).map(s=>`<button class="story" data-a="store" data-v="${s.id}"><div class="ring"><b class="ph" style="${sImg(s,120,120)}"></b></div>${s.n.split(' ')[0]}</button>`).join('')}</div>
 ${cats()}
 ${o?`<button class="up" data-a="tab" data-v="orders"><div><span class="mute sm">Up next</span><h2>${o.store}</h2><span class="tg d">${SL(o)[o.s]}</span><span class="tg">Code ${o.code}</span></div><div class="mini"><svg viewBox="0 0 92 92"><path d="M18 70 40 52 58 58 74 22" stroke="#111" stroke-width="3" fill="none"/><circle cx="18" cy="70" r="5" fill="#000"/><circle cx="74" cy="22" r="6" fill="#fff" stroke="#111" stroke-width="3"/></svg></div></button>`:''}
 <div class="h">Deals near you</div><div class="rail">${deals.map(p=>{const s=st(p.sid);return `<button class="sc ph" data-a="store" data-v="${s.id}" style="${img(p.kw,520,380,p.id,COL[s.c])}"><span class="b">Save ${M(p.p-p.o)}</span><h3>${p.n}</h3><span class="sm">${M(p.o)} at ${s.n}</span></button>`}).join('')}</div>
-<div class="h">Collections</div><div class="rail">${COLS.map(([t,cat,ks])=>`<button class="col" data-a="cat" data-v="${cat}"><div class="g">${ks.map(k=>`<span class="ph" style="${UIMG(k,300)}"></span>`).join('')}</div><div style="margin-top:6px;font-weight:700">${t}</div></button>`).join('')}</div>
-<div class="h">Featured stores <button class="circ" data-a="tab" data-v="map" aria-label="Open map">${ic('arr')}</button></div>${list().map(sc).join('')||'<div class="empty">No stores match. Clear the search or pick All.</div>'}<div class="sm mute" style="text-align:center;margin-top:14px">Photos from Unsplash</div>`}
+<div class="h">Saved</div><div class="rail">${COLS.map(([t,cat,ks])=>`<button class="col" data-a="cat" data-v="${cat}"><div class="g">${ks.map(k=>`<span class="ph" style="${UIMG(k,300)}"></span>`).join('')}</div><div style="margin-top:6px;font-weight:700">${t}</div></button>`).join('')}</div>
+<div class="h">Stores near you <button class="circ" data-a="tab" data-v="map" aria-label="Open map">${ic('arr')}</button></div>${list().slice(0,10).map(sc).join('')||'<div class="empty">No stores match. Clear the search or pick All.</div>'}<button class="btn g w" data-a="tab" data-v="map">${ic('map',18)}See all ${ST.length} stores on the map</button><div class="sm mute" style="text-align:center;margin-top:14px">Photos from Unsplash</div>`}
 
 function storePage(){
 const s=st(S.sid),ps=P.filter(p=>p.sid===s.id&&(!S.q||p.n.toLowerCase().includes(S.q.toLowerCase())));
@@ -197,15 +335,32 @@ if(n.kind==='d'){const s=st(n.id);return{title:s.n,sub:s.a+', Harare',from:S.me,
 if(n.kind==='e'){const e=S.errands.find(x=>x.id===n.id);return e&&{title:e.c,sub:'Errand '+e.ref,from:S.me,to:e.dest,o:e,L:ERRSTAT,pg:[0,0,.25,.6,1],rid:1}}
 const o=S.orders.find(x=>x.id===n.id);if(!o)return null;const s=st(o.sid);
 return o.ful==='collect'?{title:'Collect from '+s.n,sub:o.ref+' · directions from your location',from:S.me,to:s.ll,o,L:STATC}:{title:'Delivery from '+s.n,sub:o.ref+' · to your location',from:s.ll,to:S.me,o,L:STAT,pg:[0,0,0,0,0,.05,.55,1],rid:1}}
-async function loadNav(){const i=navInfo();if(!i)return;let c=null,k=+(hv(i.from,i.to)*1.3).toFixed(1),m=Math.round(k*3+5);
-try{const x=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${i.from[1]},${i.from[0]};${i.to[1]},${i.to[0]}?overview=full&geometries=geojson`)).json()).routes[0];c=x.geometry.coordinates.map(p=>[p[1],p[0]]);k=+(x.distance/1000).toFixed(1);m=Math.max(1,Math.round(x.duration/60))}catch(_){toast('Route line unavailable. Showing an estimate.')}
-if(!S.nav)return;S.nav.r={c,k,m};if(S.mode==='nav'&&map){fitCoords(c||[i.from,i.to],[80,80]);mapUI()}}
+const turnIcon=s=>{const m=(s.maneuver&&s.maneuver.modifier)||'',t=(s.maneuver&&s.maneuver.type)||'';if(t==='arrive')return 'pin';if(t==='depart')return 'nav';if(m.includes('left'))return 'back';if(m.includes('right'))return 'arr';return 'right'};
+const stepText=s=>{const m=s.maneuver||{},t=m.type||'turn',mod=m.modifier||'',rd=s.name||s.ref||'';
+if(t==='depart')return 'Start on '+(rd||'the road');
+if(t==='arrive')return 'Arrive at your destination';
+if(t==='roundabout'||t==='rotary')return 'At the roundabout'+(m.exit?' take exit '+m.exit:'')+(rd?' onto '+rd:'');
+if(t==='merge')return 'Merge'+(mod?' '+mod:'')+(rd?' onto '+rd:'');
+if(mod)return (t==='new name'?'Continue':'Turn '+mod)+(rd?' onto '+rd:'');
+return 'Continue'+(rd?' on '+rd:'')};
+function stepList(legs){const out=[];(legs||[]).forEach(g=>(g.steps||[]).forEach(s=>{const t=(s.maneuver&&s.maneuver.type)||'';
+if(t==='arrive'){out.push({t:'Arrive at your destination',km:+(s.distance/1000).toFixed(2),min:1,ic:'pin'});return}
+if(s.distance<25)return;out.push({t:stepText(s),km:+(s.distance/1000).toFixed(2),min:Math.max(1,Math.round(s.duration/60)),ic:turnIcon(s)})}));
+return out.length>8?[out[0],...out.slice(1,7),out[out.length-1]]:out}
+async function loadNav(){const i=navInfo();if(!i)return;
+let c=[i.from,i.to],k=+(hv(i.from,i.to)*1.3).toFixed(1),m=Math.round(k*2+4),steps=[],approx=true;
+try{const x=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${i.from[1]},${i.from[0]};${i.to[1]},${i.to[0]}?overview=full&geometries=geojson&steps=true`)).json()).routes[0];
+if(x&&x.geometry){c=x.geometry.coordinates.map(p=>[p[1],p[0]]);k=+(x.distance/1000).toFixed(1);m=Math.max(1,Math.round(x.duration/60));steps=stepList(x.legs);approx=false}}
+catch(_){toast('Route service unreachable. Showing a straight-line estimate.')}
+if(!S.nav)return;S.nav.r={c,k,m,steps,approx};if(S.mode==='nav'){if(map){map.resize();fitCoords(c,{top:110,right:50,bottom:300,left:50})}mapUI()}}
 function navUI(){const i=navInfo(),r=S.nav&&S.nav.r;if(!i){S.mode='st';return mapUI()}const o=i.o;
 $('#mapui').innerHTML=`<div class="mtop"><button class="circ" data-a="navx" aria-label="Close">${ic('back')}</button><button class="circ" data-a="tab" data-v="cart" aria-label="Cart">${ic('bag')}${cnt()?`<i>${cnt()}</i>`:''}</button></div>
 <div class="sh ${S.low?'low':''}"><button class="loc" data-a="loc" aria-label="My location">${ic('nav',20)}</button><button class="grab" data-a="sheet" aria-label="Expand or collapse"></button>
 <div class="row sp"><div><h2 style="font-size:22px">${i.title}</h2><div class="sm mute">${i.sub}</div></div>${r?`<div style="text-align:right"><b class="num" style="font-size:18px">${r.m} min</b><div class="sm mute">${r.k} km</div></div>`:'<span class="sm mute">Finding route</span>'}</div>
-${o?`<div style="margin:12px 0 4px">${i.L.map((x,k)=>`<div class="row" style="padding:5px 0;opacity:${k<=o.s?1:.45}"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;${k<=o.s?'background:var(--go);color:#fff':'background:#e5e5e5'}">${k<=o.s?ic('check',13):''}</span><span style="flex:1;${k===o.s?'font-weight:700':''}">${x}</span><span class="sm mute">${o.hist&&o.hist[k]?fm(o.hist[k]).split(', ').pop():''}</span></div>`).join('')}</div>${i.rid?'<div class="sm mute">Rider position follows the order status. Live GPS needs the rider app.</div>':''}`:''}
-<div class="box row" style="margin:10px 0 0;background:#efefef">${ic('pin',20)}<div class="sm"><b>Shown on the map above</b><div class="mute">Route follows OpenStreetMap roads. Pin is placed at the suburb centre in this demo.</div></div></div>
+${r&&r.approx?'<div class="note warn" style="margin:12px 0 0">Turn-by-turn needs the route service. Showing a straight-line estimate and your bearings.</div>':''}
+${r&&r.steps&&r.steps.length?`<div class="nsteps"><div class="row sp" style="padding:8px 0 2px"><b>${r.steps.length} steps</b><span class="sm mute">${r.k} km · ${r.m} min</span></div>${r.steps.map((s,k)=>`<div class="ns ${k===0?'first':''}"><i>${ic(s.ic,17)}</i><div style="flex:1;min-width:0"><b>${esc(s.t)}</b><span>${s.km} km · ${s.min} min</span></div>${ic('right',16)}</div>`).join('')}</div>`:''}
+${o?`<div style="margin:12px 0 4px">${i.L.map((x,k)=>`<div class="row" style="padding:5px 0;opacity:${k<=o.s?1:.45}"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;${k<=o.s?'background:var(--lime);color:var(--ink2)':'background:#e0e0e6'}">${k<=o.s?ic('check',13):''}</span><span style="flex:1;${k===o.s?'font-weight:700':''}">${x}</span><span class="sm mute">${o.hist&&o.hist[k]?fm(o.hist[k]).split(', ').pop():''}</span></div>`).join('')}</div>${i.rid?'<div class="sm mute">Rider position follows the order status. Live GPS needs the rider app.</div>':''}`:''}
+<button class="btn g w" data-a="navx">${ic('nav',18)}End directions</button>
 ${o&&!(o.ful?fin(o):o.s>=4)?`<button class="btn g w" data-a="adv" data-v="${o.id}">Demo: next status</button>`:''}${o?`<button class="btn w" data-a="pdf" data-v="${o.id}">${ic('dl',18)}Download receipt (PDF)</button>`:''}</div>`}
 
 /* MAP: OpenFreeMap vector tiles (Liberty style) rendered by MapLibre GL - the same map as the RNB app. OSRM routing, Nominatim search. */
@@ -221,7 +376,7 @@ const gj={type:'Feature',geometry:{type:'LineString',coordinates:c.map(ll2)}};
 if(map.getSource('rt'))map.getSource('rt').setData(gj);
 else{map.addSource('rt',{type:'geojson',data:gj});map.addLayer({id:'rt',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':5,'line-opacity':.9}})}}
 function fitCoords(c,pad){if(!map||!c||!c.length)return;const g=c.map(ll2),lng=g.map(p=>p[0]),lat=g.map(p=>p[1]);
-try{map.fitBounds([[Math.min(...lng),Math.min(...lat)],[Math.max(...lng),Math.max(...lat)]],{padding:pad||[60,60],duration:600})}catch(_){}}
+try{map.fitBounds([[Math.min(...lng),Math.min(...lat)],[Math.max(...lng),Math.max(...lat)]],{padding:pad||{top:100,right:50,bottom:320,left:50},duration:600})}catch(_){}}
 function initMap(){if(map||!window.maplibregl)return;
 map=new maplibregl.Map({container:'map',style:STYLE,center:ll2(S.me),zoom:13});
 map.on('load',()=>{if(pendingRoute){drawRoute(pendingRoute);pendingRoute=null}});
@@ -237,9 +392,11 @@ list().forEach(s=>{mark(s.ll,`<div class="mk ${S.show===s.id?'on':''}">${ic(CI[s
 const errPickup=()=>S.err.pickup||(S.me?{ll:S.me,label:'My location'}:null);
 const errJob=()=>{const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb&&jb.s<4)return jb;if(!S.req&&!S.job){const o=S.errands.filter(x=>x.s<4).sort((a,b)=>b.t-a.t)[0];if(o){(o.carrier?S.job=o.id:S.req=o.id);return o}}return null};
 const sugOf=()=>{const r=S.err.routes&&S.err.routes[S.err.ri];return r?Math.max(1.5,+(1.2+.55*r.km).toFixed(2)):1.5};
-const fareNote=()=>{const f=S.err.offer,s=sugOf();if(f<=1.5)return '<div class="minf">Minimum fare reached</div>';if(f>s+.01)return '<div class="minf more">More offers from drivers</div>';if(f>=s-.01)return '<div class="minf rec">Recommended fare</div>';return ''};
-const svcs=[['st','Delivery','stores'],['err','Errand','from $1.50'],['trk','Track','live']];
-const svcRow=()=>`<div class="svc">${svcs.map(([m,t,p])=>`<button class="sv ${S.mode===m?'on':''}" data-a="mode" data-v="${m}"><span class="sv-img">${ic(m==='st'?'store':m==='err'?'box':'truck',22)}</span><b>${t}</b><span class="sm mute">${p}</span></button>`).join('')}</div>`;
+const fareNote=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return '<div class="minf">Minimum fare reached</div>';if(f>s+.01)return '<div class="minf more">More offers from drivers</div>';if(f>=s-.01)return '<div class="minf rec">Recommended fare</div>';return ''};
+const activeJobs=()=>S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
+const svcs=()=>{const a=[['st','Directions','stores'],['err','Errand','from $1.50']];if(activeJobs())a.push(['trk','Track','live']);return a};
+const svcRow=()=>`<div class="svc">${svcs().map(([m,t,p])=>`<button class="sv ${S.mode===m?'on':''}" data-a="mode" data-v="${m}"><span class="sv-img">${ic(m==='st'?'nav':m==='err'?'box':'truck',22)}</span><b>${t}</b><span class="sm mute">${p}</span></button>`).join('')}</div>`;
+const pc=s=>{const sel=S.show===s.id,has=P.some(p=>p.sid===s.id);return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="pick" data-v="${s.id}" style="${sImg(s,540,360)}" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn g" style="flex:1;padding:10px 6px;font-size:13px" data-a="dir" data-v="${s.id}">${ic('nav',15)}Directions</button>${has?`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:13px" data-a="store" data-v="${s.id}">Order</button>`:`<button class="btn lime" style="flex:1;padding:10px 6px;font-size:13px" data-a="pick" data-v="${s.id}">View</button>`}</div></div>`};
 function topCard(){const e=S.err,sel=S.show&&st(S.show);
 if(S.mode==='err'){const jb=errJob();
 if(jb)return `<div class="rtc"><div class="rr"><i class="dot sq"></i><div><b>${esc(jb.pickName||'Collection point')}</b><span class="sm mute">Collection point</span></div></div><div class="rr"><i class="dot"></i><div><b>${esc(jb.name||'Destination')}</b><span class="sm mute">Drop-off</span></div></div></div>`;
@@ -257,20 +414,26 @@ const key=[p.ll[0].toFixed(4),p.ll[1].toFixed(4),e.dest[0].toFixed(5),e.dest[1].
 const n=++errSeq;e.state='loading';mapUI();
 try{const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${p.ll[1]},${p.ll[0]};${e.dest[1]},${e.dest[0]}?overview=full&geometries=geojson&alternatives=2`)).json();if(n!==errSeq)return;
 e.routes=(j.routes||[]).map(x=>({coords:x.geometry.coordinates.map(q=>[q[1],q[0]]),km:+(x.distance/1000).toFixed(1),min:Math.max(1,Math.round(x.duration/60))}));e.ri=0;e.state='ok';if(!e.touched)e.offer=sugOf();
-if(map&&e.routes[0])fitCoords(e.routes[0].coords,[60,60])}catch(_){if(n!==errSeq)return;e.routes=null;e.state='err';e.routeKey=null}
+if(map&&e.routes[0])fitCoords(e.routes[0].coords,{top:90,right:50,bottom:330,left:50})}catch(_){if(n!==errSeq)return;e.routes=null;e.state='err';e.routeKey=null}
 mapUI()}
-async function setErrDest(ll,label){const e=S.err;e.dest=ll;e.name=label;e.routes=null;e.routeKey=null;e.sugg=null;mapUI();errRoute()}
+async function setErrDest(ll,label){const e=S.err;e.dest=ll;e.name=label;e.routes=null;e.routeKey=null;e.sugg=null;if(!e.touched&&!e.offer)e.offer=1.5;mapUI();errRoute()}
 async function geocodeField(field,q){if(q.trim().length<3)return toast('Type at least 3 characters');toast('Searching…');
 try{const r=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=zw&q='+encodeURIComponent(q))).json();if(!r.length)return toast('Place not found. Tap the map instead.');S.err.sugg={field,list:r.map(x=>({label:x.display_name,ll:[+x.lat,+x.lon]}))};mapUI()}catch(_){toast('Search is unavailable. Tap the map instead.')}}
 
 function mapUI(){if(S.mode==='nav'){navUI();if(map)pins();return}
+if(S.mode==='trk'&&!activeJobs())S.mode='st';
 const e=S.err,sel=S.show&&st(S.show),b=map&&S.bounded?map.getBounds():null,f=list().filter(s=>!b||b.contains([s.ll[1],s.ll[0]]));
 let body;
 if(S.mode==='st'){
-body=sel?`<div class="ph" style="height:130px;border-radius:16px;${sImg(sel,640,300)}"></div><div class="row sp" style="margin-top:10px"><h2 style="font-size:24px">${sel.n}</h2><button class="circ" style="box-shadow:none;background:#efefef" data-a="x" aria-label="Close">${ic('x',18)}</button></div><p class="mute sm" style="margin:2px 0 0">${sel.a} · ${km(sel)} km · ${eta(sel)} min · ${sel.r} rating · delivery ${M(fee(sel))}</p><div class="row"><button class="btn g w" style="flex:1" data-a="dir" data-v="${sel.id}">${ic('nav',18)}Directions</button><button class="btn w" style="flex:1" data-a="store" data-v="${sel.id}">Order</button></div>`
-:`${actRows()}<div class="fld">${ic('search',18)}<input id="q" type="search" placeholder="Search stores or products" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search"></div>
-<div class="rail" style="padding-bottom:4px">${CATS.map(([c,i])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}">${ic(i,16)}${c}</button>`).join('')}<button class="chip ${S.bounded?'on':''}" data-a="bound">${ic('map',16)}This area</button></div>
-${f.map(s=>`<button class="srow" data-a="pick" data-v="${s.id}"><span class="t ph" style="${sImg(s,160,160)}"></span><div><b>${s.n}</b><div class="sm mute">${s.a} · ${km(s)} km · ${eta(s)} min</div></div>${ic('right',18)}</button>`).join('')||'<div class="empty">No stores here. Zoom out or clear filters.</div>'}`;
+const selHas=sel&&P.some(p=>p.sid===sel.id);
+body=sel?`<div class="ph" style="height:132px;border-radius:20px;${sImg(sel,640,300)}"></div><div class="row sp" style="margin-top:12px"><h2 style="font-size:24px">${esc(sel.n)}</h2><button class="circ" style="box-shadow:none;background:#fff" data-a="x" aria-label="Close">${ic('x',18)}</button></div><p class="mute sm" style="margin:2px 0 0">${esc(sel.a)} · ${km(sel)} km · ${eta(sel)} min · ${sel.r} rating</p><div class="row" style="gap:8px;margin-top:4px"><button class="btn g" style="flex:1" data-a="dir" data-v="${sel.id}">${ic('nav',18)}Directions</button>${selHas?`<button class="btn lime" style="flex:1" data-a="store" data-v="${sel.id}">Order</button>`:`<button class="btn lime" style="flex:1" data-a="pick" data-v="${sel.id}">Centre on map</button>`}</div>`
+:`${actRows()}<div class="fld">${ic('search',18)}<input id="q" type="search" placeholder="Directions to any store in Zimbabwe" value="${S.q.replace(/"/g,'&quot;')}" aria-label="Search stores"></div>
+<div class="rail" style="padding-bottom:6px;margin:0 -20px;padding-left:20px;padding-right:20px">${CATS.map(([c,i])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}">${ic(i,16)}${c}</button>`).join('')}<button class="chip ${S.bounded?'on':''}" data-a="bound">${ic('map',16)}This area</button></div>
+<div class="row sp" style="margin:2px 0 0"><b>${f.length} store${f.length===1?'':'s'} to route to</b><span class="sm mute">Tap a card to start</span></div>
+<div class="prail">${f.map(pc).join('')||'<div class="empty">No stores here. Widen your search or clear filters.</div>'}</div>
+<div class="row sp" style="margin:8px 0 2px"><b>All stores</b><span class="sm mute">${f.length} in view</span></div>
+${f.map(s=>`<div class="srow" style="align-items:center"><button class="row" style="flex:1;text-align:left;gap:12px;min-width:0;background:none" data-a="pick" data-v="${s.id}"><span class="t ph" style="${sImg(s,160,160)}"></span><span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.n)}</b><span class="sm mute">${esc(s.a)} · ${km(s)} km · ${s.c}</span></span></button><button class="btn g" style="padding:9px 13px" data-a="dir" data-v="${s.id}" aria-label="Directions to ${esc(s.n)}">${ic('nav',16)}</button></div>`).join('')||''}
+<div class="sm mute" style="text-align:center;margin-top:12px">Store pins are at the suburb or city centre. ${ST.length} stores listed.</div>`;
 }
 else if(S.mode==='trk'){
 body=`${actRows()||'<div class="empty">Nothing is on the way right now.<br><br>Order from a store, or send a runner on an errand.</div>'}`;
@@ -284,7 +447,7 @@ else{const p=errPickup(),r=e.routes&&e.routes[e.ri],sg=e.sugg;
 body=`<div class="route"><div class="rl"><i></i><u></u><b></b></div><div class="rf"><div class="fld"><input id="pk" placeholder="${S.me?'Collection point (default: my location)':'Collection point'}" value="${(e.pickName||'').replace(/"/g,'&quot;')}" aria-label="Collection point"></div><div class="fld"><input id="dest" placeholder="Where to &amp; for how much?" value="${(e.name||'').replace(/"/g,'&quot;')}" aria-label="Where to"></div></div></div>
 ${sg?`<div class="sm mute">Pick the right place:</div>${sg.list.map((x,i)=>`<button class="srow" data-a="sugg" data-v="${i}"><span class="t row" style="background:#efefef;justify-content:center">${ic('pin',20)}</span><div><b>${esc(x.label.split(',').slice(0,2).join(','))}</b><div class="sm mute">${esc(x.label.split(',').slice(2,5).join(','))}</div></div></button>`).join('')}`:''}
 <select id="ec" aria-label="Errand type">${ERR.map(x=>`<option ${x===e.type?'selected':''}>${x}</option>`).join('')}</select><input id="ed" class="f" style="margin-top:8px" placeholder="What should the runner do?" value="${(e.desc||'').replace(/"/g,'&quot;')}" aria-label="Task">
-${!p?'<p class="sm mute" style="margin:10px 0 0">Share your location, or search for a collection point, to see the route and price.</p>':!e.dest?'<p class="sm mute" style="margin:10px 0 0">Set a destination to see the route and price.</p>':e.state==='loading'?'<p class="sm mute" style="margin:10px 0 0">Finding the road route…</p>':e.state==='err'?`<div class="note warn">Could not get a route.<br><button class="btn y" data-a="retryErr">Try again</button></div>`:r?`${e.routes.length>1?`<div class="alts">${e.routes.map((x,i)=>`<button class="${i===e.ri?'on':''}" data-a="ealt" data-v="${i}">Route ${i+1}<br><span style="font-weight:700">${x.min} min · ${x.km} km</span></button>`).join('')}</div>`:''}<p class="sm mute" style="margin:10px 0 0">${r.km} km by road · about ${r.min} min · suggested ${M(sugOf())}</p><div class="offer"><button data-a="off" data-v="-.5" aria-label="Lower offer">${ic('minus')}</button><div style="text-align:center"><div class="sm mute">Your offer</div><b>${M(e.offer)}</b></div><button data-a="off" data-v=".5" aria-label="Raise offer">${ic('plus')}</button></div>${fareNote()}<div class="sm mute">Plus ${M(FEE)} service fee. Nearby drivers can take it, or send their own price for you to choose.</div>`:''}
+${!p?'<p class="sm mute" style="margin:10px 0 0">Share your location, or search for a collection point, to see the route and price.</p>':!e.dest?'<p class="sm mute" style="margin:10px 0 0">Set a destination to see the route and price.</p>':`${e.state==='loading'?'<p class="sm mute" style="margin:10px 0 0">Finding the road route…</p>':''}${e.state==='err'?`<div class="note warn">Could not get a route. You can still set your price and try again.<br><button class="btn y" data-a="retryErr">Try again</button></div>`:''}${r?`${e.routes.length>1?`<div class="alts">${e.routes.map((x,i)=>`<button class="${i===e.ri?'on':''}" data-a="ealt" data-v="${i}">Route ${i+1}<br><span style="font-weight:700">${x.min} min · ${x.km} km</span></button>`).join('')}</div>`:''}<p class="sm mute" style="margin:10px 0 0">${r.km} km by road · about ${r.min} min · suggested ${M(sugOf())}</p>`:''}<div class="offer"><button data-a="off" data-v="-.5" aria-label="Lower offer">${ic('minus')}</button><div style="text-align:center"><div class="sm mute">Your offer</div><b>${M(e.offer||1.5)}</b></div><button data-a="off" data-v=".5" aria-label="Raise offer">${ic('plus')}</button></div>${fareNote()}<div class="sm mute">Plus ${M(FEE)} service fee. Nearby drivers can take it, or send their own price for you to choose.</div>`}
 ${r?`<div class="arow">${ic('nav',18)}<span>Auto-accept offer of ${M(e.offer)}</span><button class="tgl ${e.auto?'on':''}" data-a="auto" role="switch" aria-checked="${!!e.auto}" aria-label="Auto-accept"></button></div>`:''}
 <button class="btn lime w" data-a="req" ${r&&e.state==='ok'?'':'disabled'}>${ic('nav',18)}Find drivers</button>`}
 }
@@ -292,11 +455,26 @@ $('#mapui').innerHTML=`<div class="mtop"><button class="circ" data-a="tab" data-
 <div class="sh ${S.low?'low':''}"><button class="loc" data-a="loc" aria-label="My location">${ic('nav',20)}</button><button class="grab" data-a="sheet" aria-label="Expand or collapse"></button>${svcRow()}${body}</div>`;
 if(map)pins()}
 
+/* Reels: full-screen shoppable feed. Only the reel on screen loads its embed, like the RNB feed. */
+let reelObs=null;
+const ytSrc=id=>`https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&disablekb=1`;
+const navBadge=()=>{const b=$('#nav button[data-v="cart"]');if(!b)return;let i=b.querySelector('i');if(cnt()){if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=cnt()}else if(i)i.remove()};
+function reelHTML(r){const p=pd(r.pid),s=st(p.sid),off=p.o&&p.o<p.p;
+return `<section class="reel" data-yt="${r.yt}"><div class="rph" style="${img(p.kw,720,1280,p.id,COL[s.c])}"></div><div class="ryt"></div><div class="rshade"></div><span class="rsound">${ic('store',14)}${esc(s.n)}</span><div class="rsh"><span class="rcap">${esc(r.cap)}</span><div class="ritem"><span class="ri-img ph" style="${img(p.kw,200,200,p.id,COL[s.c])}"></span><div style="flex:1;min-width:0"><b>${esc(p.n)}</b><span class="sm">${M(pr(p))}${off?` <s>${M(p.p)}</s>`:''} · ${esc(s.n)}</span></div><button class="btn lime" data-a="buy" data-v="${p.id}">${off?'Buy now':'Add'}</button><button class="btn g" data-a="info" data-v="${p.id}" aria-label="Request more information">${ic('chat',16)}</button></div></div></section>`}
+function reelsMount(){const host=$('#reels');if(host.dataset.built!=='1'){host.innerHTML=`<div id="reelrail">${REELS.map(reelHTML).join('')}</div>`;host.dataset.built='1'}
+reelsUnmount();const rail=$('#reelrail');
+reelObs=new IntersectionObserver(es=>es.forEach(e=>{const yt=e.target.querySelector('.ryt');if(!yt)return;
+if(e.isIntersecting&&e.intersectionRatio>=.6){if(!yt.dataset.on){yt.innerHTML=`<iframe src="${ytSrc(e.target.dataset.yt)}" title="${esc(e.target.dataset.yt)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;yt.dataset.on='1'}}
+else if(yt.dataset.on&&(e.intersectionRatio<.2||!e.isIntersecting)){yt.innerHTML='';delete yt.dataset.on}}),{root:rail,threshold:[0,.2,.6]});
+rail.querySelectorAll('.reel').forEach(r=>reelObs.observe(r))}
+function reelsUnmount(){if(reelObs){reelObs.disconnect();reelObs=null}$('#reels').querySelectorAll('.ryt').forEach(y=>{y.innerHTML='';delete y.dataset.on})}
+
 function render(){
-const t=S.tab,isMap=t==='map';$('#mapwrap').style.display=$('#mapui').style.display=isMap?'block':'none';$('#app').style.display=isMap?'none':'block';$('#nav').style.display='flex';
+const t=S.tab,isMap=t==='map',isReels=t==='reels';$('#mapwrap').style.display=$('#mapui').style.display=isMap?'block':'none';$('#app').style.display=(isMap||isReels)?'none':'block';$('#reels').style.display=isReels?'block':'none';$('#nav').style.display='flex';
 if(isMap){initMap();if(!map){$('#app').style.display='block';$('#app').innerHTML='<div class="note">The map needs an internet connection to load the map.</div>'}else{map.resize();mapUI()}}
-else $('#app').innerHTML=({home,store:storePage,cart,checkout,orders})[t]();
-const nv=[['home','home','Home'],['map','map','Map'],['orders','ticket','Orders'],['cart','bag','Cart']];const a=['store','checkout'].includes(t)?'home':t,act=S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
+else if(isReels)reelsMount();else reelsUnmount();
+if(!isMap&&!isReels)$('#app').innerHTML=({home,store:storePage,cart,checkout,orders})[t]();
+const nv=[['home','home','Home'],['map','map','Map'],['reels','play','Reels'],['orders','ticket','Orders'],['cart','bag','Cart']];const a=['store','checkout'].includes(t)?'home':t,act=S.orders.some(o=>!fin(o))||S.errands.some(e=>e.s<4);
 $('#nav').innerHTML=nv.map(([k,i,l])=>`<button class="${a===k?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}">${ic(i,22)}${k==='cart'&&cnt()?`<i>${cnt()}</i>`:k==='orders'&&act?'<i>•</i>':''}</button>`).join('');
 if(S._f){const q=$('#q');if(q){q.focus();q.setSelectionRange(99,99)}S._f=0}}
 
@@ -330,6 +508,8 @@ navigator.geolocation.getCurrentPosition(p=>{S.me=[p.coords.latitude,p.coords.lo
 else if(a==='mapTo'){S.tab='map';S.mode='st';S.show=v;S.low=false;render();map&&map.jumpTo({center:ll2(st(v).ll),zoom:15});return}
 else if(a==='pick'){S.show=v;S.low=false;mapUI();map&&map.jumpTo({center:ll2(st(v).ll),zoom:15});return}
 else if(a==='x'){S.show=null}
+else if(a==='buy'){S.cart[v]=(S.cart[v]||0)+1;save();navBadge();toast(pd(v).n+' added to cart');return}
+else if(a==='info'){const p=pd(v);toast('Request sent to '+st(p.sid).n+'. They will reply about '+p.n+'.');return}
 else if(a==='sheet'){S.low=!S.low;mapUI();return}
 render()});
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='q'){S.q=t.value;if(S.tab==='map'){mapUI();const q=$('#q');q.focus();q.setSelectionRange(99,99)}else{S._f=1;render()}}else if(t.id==='ed')S.err.desc=t.value;else if(t.id==='dest'){S.err.name=t.value;if(S.err.dest){S.err.dest=null;S.err.routes=null;S.err.routeKey=null;pins()}}else if(t.id==='pk'){S.err.pickName=t.value;if(S.err.pickup){S.err.pickup=null;S.err.routes=null;S.err.routeKey=null}}});
