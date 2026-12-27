@@ -7,8 +7,8 @@ Opened on its own (as on a static host), the app keeps everything on one phone. 
 ## Put it live on Cloudflare
 
 1. Create a Postgres database (Neon works) and copy its connection string.
-2. `npm install`, then `DATABASE_URL=... npm run migrate`
-3. In Cloudflare, make a Worker from this repository. Build command `npm run build`, deploy command `npx wrangler deploy`.
+2. In the `server` folder: `npm install`, then `DATABASE_URL=... npm run migrate`
+3. In Cloudflare, make a Worker from this repository, with `server` as its root directory. Build command `npm run build`, deploy command `npx wrangler deploy`.
 4. Add these secrets to the Worker:
 
 | Name | Needed | What it is |
@@ -21,4 +21,4 @@ Opened on its own (as on a static host), the app keeps everything on one phone. 
 
 ## Tests
 
-`TEST_DATABASE_URL=postgres://... npm test` runs the billing, order, errand and identity tests. It erases that database first, so never point it at a real one.
+`TEST_DATABASE_URL=postgres://... npm test` (in `server`) runs the billing, order, errand and identity tests. It erases that database first, so never point it at a real one.

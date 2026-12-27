@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node server/build.mjs",
-    "migrate": "node server/migrate.mjs",
-    "test": "node --test server/test/*.test.mjs",
+    "build": "node build.mjs",
+    "migrate": "node migrate.mjs",
+    "test": "node --test test/*.test.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": { "@neondatabase/serverless": "^1.0.0" },
