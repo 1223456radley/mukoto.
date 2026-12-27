@@ -647,7 +647,7 @@ ${o&&!(o.ful?fin(o):o.s>=4)?`<button class="btn g w" data-a="adv" data-v="${o.id
 
 /* MAP: OpenFreeMap vector tiles (Liberty style) rendered by MapLibre GL - the same map as the RNB app. OSRM routing, Nominatim search. */
 const STYLE='https://tiles.openfreemap.org/styles/liberty';
-let map,mkrs=[],pendingRoute=null,mapReady=false;
+let map,mkrs=[],pendingRoute=null,mapReady=false,noGL=false;
 const ll2=a=>[a[1],a[0]];
 const elc=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
 const mark=(ll,html,opt)=>{const m=new maplibregl.Marker(Object.assign({element:elc(html),anchor:'center'},opt||{})).setLngLat(ll2(ll)).addTo(map);mkrs.push(m);return m};
@@ -666,7 +666,7 @@ function fitCoords(c,pad){if(!map||!c||!c.length)return;const g=c.map(ll2),lng=g
 const H=map.getContainer().clientHeight,d=$('#mapui .dock')||$('#mapui .sh'),p={top:170,right:60,bottom:Math.min(H*.62,(d?d.offsetHeight:300)+50),left:60};
 try{map.setPadding({top:0,right:0,bottom:0,left:0});map.fitBounds([[Math.min(...lng),Math.min(...lat)],[Math.max(...lng),Math.max(...lat)]],{padding:p,duration:600,maxZoom:16})}catch(_){}}
 function initMap(){if(map||!window.maplibregl)return;
-map=new maplibregl.Map({container:'map',style:STYLE,center:ll2(S.me),zoom:13});setTimeout(()=>{if(S.tab==='map'&&S.mode==='st'&&!S.show&&S.scope==='near')nearView()});
+try{map=new maplibregl.Map({container:'map',style:STYLE,center:ll2(S.me),zoom:13})}catch(e){map=null;noGL=true;return}setTimeout(()=>{if(S.tab==='map'&&S.mode==='st'&&!S.show&&S.scope==='near')nearView()});
 map.on('moveend',onMove);map.on('load',()=>{mapReady=true;if(pendingRoute){drawRoute(pendingRoute);pendingRoute=null}});
 }
 /* Ask the browser for the real position so stores and errands sort by what is actually near the shopper. */
@@ -937,7 +937,7 @@ const c=j.features.filter(f=>f.properties.countrycode==='ZW'&&norm(f.properties.
 if(!c||hv(S.me,c.ll)>hv(S.me,s.ll)-.2)return id;const nid='b'+c.ll.join('_').replace(/\./g,'d');if(!st(nid)){const x=Object.assign({},s,{id:nid,a:c.a,ll:c.ll});ST.push(x);(S.xst=S.xst||[]).push(x);save()}return nid}catch(e){return id}}
 function render(){
 const t=S.tab,isMap=t==='map',isReels=t==='reels';$('#mapwrap').style.display=$('#mapui').style.display=isMap?'block':'none';$('#app').style.display=(isMap||isReels)?'none':'block';$('#reels').style.display=isReels?'block':'none';$('#nav').style.display='flex';
-if(isMap){initMap();if(!map){$('#app').style.display='block';$('#app').innerHTML='<div class="note">The map needs an internet connection to load the map.</div>'}else{map.resize();mapUI();tryLocate()}}
+if(isMap){initMap();if(!map){$('#app').style.display='block';$('#mapwrap').style.display=$('#mapui').style.display='none';$('#app').innerHTML=back('Stores near you')+`<div class="note">${noGL?'This browser cannot draw the map because WebGL is off. Here are the stores as a list.':'The map needs an internet connection.'}</div><div class="pgrid">${list().map(pc).join('')}</div>`}else{map.resize();mapUI();tryLocate()}}
 else if(isReels)reelsMount();else reelsUnmount();
 if(!isMap&&!isReels)$('#app').innerHTML=({home,stores,explore,store:storePage,product,cart,checkout,orders})[t]();
 const nv=[['home','home','Home'],['map','map','Map'],['reels','play','Reels'],['orders','ticket','Orders'],['cart','bag','Cart']];$('#nav').style.display='flex';const a=['store','checkout'].includes(t)?'home':t,act=myO().some(o=>!fin(o))||myE().some(e=>(e.s<4&&!old(e)));
