@@ -3,7 +3,7 @@ import json,re,sys,datetime,time
 from playwright.sync_api import sync_playwright
 OUT=sys.argv[1];TODAY=datetime.date.today();E=[]
 with sync_playwright() as p:
-    b=p.chromium.launch();g=b.new_page(viewport={'width':1200,'height':1600});g.goto('https://livecity.co.zw/events',wait_until='networkidle',timeout=60000);g.wait_for_timeout(2500)
+    b=p.chromium.launch();g=b.new_page(viewport={'width':1200,'height':1600});g.goto('https://livecity.co.zw/events',wait_until='domcontentloaded',timeout=60000);g.wait_for_selector('a[href*="/events/"]',timeout=40000);g.wait_for_timeout(3000)
     ids=set()
     for _ in range(14):
         for h in g.eval_on_selector_all('a[href*="/events/"]','a=>a.map(x=>x.href)'):

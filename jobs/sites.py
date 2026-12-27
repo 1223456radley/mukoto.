@@ -4,6 +4,9 @@ B=[('Zuva','zuvapetroleum.co.zw'),('Puma','pumaenergy.com'),('Redan','redan.co.z
 def run(get,load,save,NOW,OUT):
     C=load('sites.json',{});day=NOW.strftime('%Y-%m-%d');old=(NOW-datetime.timedelta(days=21)).strftime('%Y-%m-%d');socket.setdefaulttimeout(14);want={}
     for n,d in B: want['https://www.'+d+'/']=n
+    import os
+    TR=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/travel.json'))
+    for k,n,u,d,big in TR: want.setdefault(u,n)
     for f in glob.glob(OUT+'/places/*.json'):
         for r in json.load(open(f))['r']:
             if r[8] and not re.search(r'facebook|instagram|twitter|x\.com|wa\.me|google\.|booking\.com|tripadvisor|linktr|youtube|tiktok',r[8]): want.setdefault(r[8],r[1])
@@ -44,5 +47,16 @@ def run(get,load,save,NOW,OUT):
     for n,d in B:
         r=C.get(d) or {}
         if r.get('match') and (r.get('logo') or r.get('icon')): N[n]=[r.get('logo') or r['icon'],r.get('img',''),'https://www.'+d+'/']
+    for n,d in B:
+        if n not in N: N[n]=[f'https://www.google.com/s2/favicons?domain={d}&sz=128','','https://www.'+d+'/']
+    BR=load('raw_brands.json',{})
+    save('logos.json',N)
+    dead=[]
+    T=[]
+    for k,n,u,d,big in TR:
+        r=C.get(dom(u)) or {}
+        if big or r.get('n'): T.append({'k':k,'n':n,'u':u,'d':d})
+        else: dead.append(n+' '+str(r.get('e','')))
+    save('travel.json',T);print('  travel',len(T),'left out',dead)
     save('sites.json',C);save('logos.json',N);print('  named logos',len(N),'of',len(B),[n for n,_ in B if n not in N])
     return sum(1 for r in C.values() if r.get('logo') or r.get('img') or r.get('icon'))
