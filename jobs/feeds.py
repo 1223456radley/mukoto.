@@ -145,7 +145,8 @@ def do_coming():
     if not ok: # keep earlier news when no site answered
         o+= [x for x in old if x.get('news') and x['u'] not in U]
     o.sort(key=lambda x:(0 if x.get('seed') else 1 if x.get('news') else 2,-int((x['t'] or '0').replace('-',''))));save('coming.json',o[:160]);return len(o)
-import sites
+import sites,shutil
+shutil.copy(HERE+'/app.json',OUT+'/app.json')
 part('sites',lambda:sites.run(get,load,save,NOW,OUT));part('towns',do_towns);part('tour',do_tour);part('brands',do_brands);part('coming',do_coming)
 try:
     import events

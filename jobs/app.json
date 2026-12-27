@@ -1,0 +1,163 @@
+{
+ "_": "Read by the Android and iPhone apps. Change it here and both follow within hours, without a new version.",
+ "home": [
+  "deals",
+  "food",
+  "history",
+  "soon",
+  "events",
+  "places"
+ ],
+ "categories": [
+  [
+   "Groceries",
+   "leaf"
+  ],
+  [
+   "Restaurants",
+   "fork"
+  ],
+  [
+   "Fuel",
+   "fuel"
+  ],
+  [
+   "Pharmacy",
+   "pill"
+  ],
+  [
+   "Stays",
+   "bed"
+  ],
+  [
+   "Travel",
+   "plane"
+  ],
+  [
+   "Cars",
+   "car"
+  ],
+  [
+   "Fashion",
+   "bag"
+  ],
+  [
+   "Electronics",
+   "zap"
+  ],
+  [
+   "Tech",
+   "laptop"
+  ],
+  [
+   "Home",
+   "home"
+  ],
+  [
+   "Furniture",
+   "sofa"
+  ],
+  [
+   "Hardware",
+   "tool"
+  ],
+  [
+   "Beauty",
+   "cut"
+  ],
+  [
+   "Health",
+   "pulse"
+  ],
+  [
+   "Banks",
+   "bank"
+  ],
+  [
+   "Nightlife",
+   "moon"
+  ],
+  [
+   "Malls",
+   "mall"
+  ],
+  [
+   "Services",
+   "service"
+  ]
+ ],
+ "reels": [
+  {
+   "id": "tt:7722925745235889429",
+   "cap": "",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7722913257337572628",
+   "cap": "Ukabvisa ka $100 pamari yeXmas yaunayo. Unogona kuita zvine musoro gore risati rapera.",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7722605900204182804",
+   "cap": "Kana uine $100 yaurikuda kushandisa zvine musoro paXmas, huya pano.",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7721845011502992661",
+   "cap": "Kana uine $100 yaurikuda kushandisa zvine musoro paXmas ino. Wona video rino.",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7721120208542387476",
+   "cap": "",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7720718296428842241",
+   "cap": "Ndauya neMukoto wema standalone tub. Batisisai pandataura kuti vanhu vanovharwa sei.",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7720405310850059572",
+   "cap": "",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7719607697439493396",
+   "cap": "Zvakanaka ndinoziva kwazvinowanikwa. Moudzana udzana ikoko.",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7719375690092596500",
+   "cap": "Ukafungisisa muZimbabwe hauiti mari. Inzwa kuti vamwe varikuita mari sei vachihodha nema $50.",
+   "by": "mukotozim"
+  },
+  {
+   "id": "tt:7718879254305410325",
+   "cap": "",
+   "by": "mukotozim"
+  }
+ ],
+ "rides": [
+  {
+   "n": "inDrive",
+   "d": "You offer the fare",
+   "android": "sinet.startup.inDriver",
+   "ios": "780125801"
+  },
+  {
+   "n": "Bolt",
+   "d": "You see the fare first",
+   "android": "ee.mtakso.client",
+   "ios": "675033630"
+  }
+ ],
+ "android": {
+  "latest": 2,
+  "url": ""
+ },
+ "ios": {
+  "latest": 2,
+  "url": ""
+ }
+}
