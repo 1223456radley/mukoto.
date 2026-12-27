@@ -305,7 +305,7 @@ const TOWNS=HUB.filter(h=>h.c==='Cities').map(h=>[h.n,h.ll]).concat([['Victoria 
 const cityAt=ll=>TOWNS.reduce((b,t)=>{const d=hv(ll,t[1]);return d<b[1]?[t[0],d]:b},['Harare',Infinity])[0];
 const cityOf=s=>PLX[s.id]?s.a.split(', ').pop():cityAt(s.ll);
 const placeLine=s=>PLX[s.id]||s.a.includes(cityOf(s))?s.a:s.a+', '+cityOf(s);
-const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''),kmF=k=>(k>=100?Math.round(k).toLocaleString('en'):k)+' km',kmT=s=>kmF(km(s));
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''),kmF=k=>(k>=100?Math.round(k).toLocaleString('en'):+(+k).toFixed(1))+' km',kmT=s=>kmF(km(s));
 
 const CITIES=[...new Set(ST.map(cityOf))];
 const nearestCity=()=>cityAt(S.me);

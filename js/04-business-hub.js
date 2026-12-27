@@ -292,7 +292,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-b="offer
 const tagsOf=v=>(v||'').split(/[\s,#]+/).filter(Boolean);
 let shotsOf=p=>det(p.id).photos||(det(p.id).photo?[det(p.id).photo]:[]);
 const fade=(el,u)=>{el.style.background=`url(${u}) center/cover`;el.animate?.([{opacity:.2},{opacity:1}],600)};
-let at=0;setInterval(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const el=$('#phimg')||$('#pmain');if(!el||!el.offsetParent)return;const L=el.id==='phimg'?shots:shotsOf({id:S.pid});if(L.length<2)return;at=(at+1)%L.length;fade(el,L[at]);if(el.id==='phimg')dots(at)},3500);
+let at=0;setInterval(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const el=$('#phimg')||$('#pmain');if(!el||!el.offsetParent)return;const L=el.id==='phimg'?shots:shotsOf(pd(S.pid));if(L.length<2)return;at=(at+1)%L.length;fade(el,L[at]);if(el.id==='phimg')dots(at)},3500);
 document.addEventListener('change',ev=>{if(ev.target.id==='e_tags'){ev.target.value=tagsOf(ev.target.value).map(x=>'#'+x).join(' ');live()}});
 /* customer product page: large photo, thumbnails on the right */
 const oldProduct=product;product=function(){const h=oldProduct(),p=pd(S.pid),s=st(p.sid),d=det(p.id),L=shotsOf(p),f=prof(s.id),price=pr(p),opts=(h.match(/<div class="row popts">[\s\S]*?<\/div>(?=\r?\n<h3>)/)||[''])[0];
@@ -307,7 +307,7 @@ return `<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><
 <h3>Choose quantity</h3>${[1,2,3].map(n=>`<label class="box row sp"><span><input type="radio" name="pack" value="${n}" ${n===1?'checked':''}> ${n} × ${p.n}</span><b>${M(price*n)}</b></label>`).join('')}
 <button class="btn w" data-pack="${p.id}">Add to cart${S.cart[p.id]?' ('+S.cart[p.id]+' in cart)':''}</button><button class="btn g w" data-a="buynow" data-v="${p.id}">Buy now</button>
 ${acc('Product details',esc(hl(d)).replace(/\n/g,'<br>')||`Sold by ${s.n} in ${s.a}.`)}${acc('Delivery and collection',f.del||f.col?[f.del&&'Delivery available',f.col&&'Collection available'].filter(Boolean).join('. '):'Choose delivery or collection at checkout.')}${acc('Common questions','Payment is arranged with the seller. Mukoto does not process it.')}`};
-document.addEventListener('click',ev=>{const th=ev.target.closest('[data-th]');if(th){at=+th.dataset.th;fade($('#pmain'),shotsOf({id:S.pid})[at]);return}const t=ev.target.closest('[data-pack]');if(!t)return;S.cart[t.dataset.pack]=(S.cart[t.dataset.pack]||0)+ +$('input[name=pack]:checked').value;save();render();success('Added to your cart.')});
+document.addEventListener('click',ev=>{const th=ev.target.closest('[data-th]');if(th){at=+th.dataset.th;fade($('#pmain'),shotsOf(pd(S.pid))[at]);return}const t=ev.target.closest('[data-pack]');if(!t)return;S.cart[t.dataset.pack]=(S.cart[t.dataset.pack]||0)+ +$('input[name=pack]:checked').value;save();render();success('Added to your cart.')});
 /* hub: sales trend */
 const oldHub=bizHub;bizHub=id=>{const done=myOrders().filter(o=>o.s>=SL(o).length-1),sum=i=>done.filter(o=>new Date((o.hist&&o.hist[0])||o.t).toDateString()===new Date(Date.now()-i*864e5).toDateString()).reduce((a,o)=>a+o.sub,0);
 const w=[6,5,4,3,2,1,0].map(sum),now=w.reduce((a,b)=>a+b,0),was=[13,12,11,10,9,8,7].map(sum).reduce((a,b)=>a+b,0),max=Math.max(1,...w),pts=w.map((v,i)=>`${10+i*50},${100-v/max*85}`).join(' ');
