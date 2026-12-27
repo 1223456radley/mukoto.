@@ -93,6 +93,17 @@ const R = {
       if (await c.one(`select 1 from store_links where platform=$1 and handle=$2 and status='approved' and store_id is distinct from $3`, [k, v, u.store_id || null])) no('That account belongs to a shop on Mukoto', 409); o[k] = v; }
     await c.q('update users set social=$2 where id=$1', [u.id, JSON.stringify(o)]); return { ok: true };
   },
+  /* One saved copy of the public map for each area, shared by everyone, so phones do not each ask the free map service. */
+  'GET places/:cell': async (c, b, u, cell) => {
+    need(u); const m = /^(-?\d{1,3})_(-?\d{1,3})$/.exec(cell), la = m && m[1] / 4, lo = m && m[2] / 4; if (!m || Math.abs(la) > 85 || Math.abs(lo) > 180) no('Unknown area'); await c.limit('places:' + u.id, 30);
+    const r = await c.one('select places,fetched_at,retry_at from map_areas where cell=$1', [cell]), fresh = r && r.places && Date.now() - new Date(r.fetched_at) < 14 * 864e5; if (fresh) return { places: r.places };
+    const mine = await c.one(`insert into map_areas(cell,retry_at) values($1,now()+interval '20 minutes') on conflict(cell) do update set retry_at=excluded.retry_at where map_areas.retry_at<now() returning 1 ok`, [cell]); if (!mine) { if (r && r.places) return { places: r.places }; no('This area is still being collected. Try again shortly.', 503); }
+    const a = `(around:45000,${la},${lo})`, q = `[out:json][timeout:80];(nwr["amenity"~"^(restaurant|fast_food|cafe|food_court|ice_cream|bar|pub|biergarten|pharmacy|marketplace|nightclub|casino|theatre|cinema|arts_centre|events_venue|conference_centre|community_centre|fuel|bank|clinic|hospital|doctors|dentist|car_wash|car_rental|post_office|bureau_de_change|coworking_space|internet_cafe)$"]${a};nwr["shop"]${a};nwr["craft"]${a};nwr["tourism"~"^(hotel|guest_house|hostel|motel|museum|gallery|attraction|zoo|theme_park)$"]${a};nwr["leisure"~"^(stadium|sports_centre|fitness_centre)$"]${a};);out center tags;`;
+    try { const x = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'user-agent': 'Mukoto/1.0 (' + new URL(c.req.url).origin + ')' }, body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(85000) }), j = await x.json(); if (!x.ok || !j.elements.length && j.remark) throw 0;
+      const keep = ['name', 'name:en', 'brand', 'operator', 'amenity', 'shop', 'tourism', 'leisure', 'craft', 'website', 'contact:website', 'phone', 'contact:phone', 'contact:mobile', 'opening_hours', 'cuisine', 'addr:housenumber', 'addr:street', 'addr:suburb', 'addr:city', 'image', 'wikimedia_commons'], P = j.elements.filter(e => e.tags && (e.tags.name || e.tags['name:en'] || e.tags.brand || e.tags.operator)).slice(0, 12000).map(e => ({ type: e.type, id: e.id, lat: (e.center || e).lat, lon: (e.center || e).lon, tags: Object.fromEntries(keep.filter(k => e.tags[k]).map(k => [k, String(e.tags[k]).slice(0, 160)])) }));
+      await c.q('update map_areas set places=$2,fetched_at=now(),retry_at=now() where cell=$1', [cell, JSON.stringify(P)]); return { places: P };
+    } catch (e) { if (r && r.places) return { places: r.places }; no('The public map is busy. Try again in 20 minutes.', 503); }
+  },
   /* Turns the sound of a short video into words, so the app can suggest the place and price. Nothing is kept. */
   'POST listen': async (c, b, u) => {
     need(u); await c.limit('listen:' + u.id, 12); if (!c.env.AI) no('Listening is not switched on yet', 503); if (typeof b.audio !== 'string' || b.audio.length < 1000 || b.audio.length > 3e6 || !/^[A-Za-z0-9+/=]+$/.test(b.audio)) no('That sound could not be read');
