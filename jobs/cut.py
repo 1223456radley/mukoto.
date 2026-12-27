@@ -19,7 +19,7 @@ for i,(t,a,s) in enumerate(C):
     while q.textlength(s,font=font(zz,500))>W-110: zz-=1
     q.text((W/2,192),s,font=font(zz,500),fill='#b9b9c4',anchor='mm');f=f'{D}/{WHO}_c{i}.png';im.save(f)
     ins+=['-loop','1','-t',f'{e-t:.3f}','-framerate','30','-i',f];n=i+2
-    fl.append(f"[{n}:v]format=rgba,fade=in:st=0:d=.25:alpha=1,fade=out:st={max(.3,e-t-.2):.3f}:d=.2:alpha=1,setpts=PTS+{t:.3f}/TB[c{i}];{prev}[c{i}]overlay=0:10:eof_action=pass[v{i}]");prev=f'[v{i}]'
+    fl.append(f"[{n}:v]format=rgba,fade=in:st=0:d=0.25:alpha=1,fade=out:st={max(0.3,e-t-.2):.3f}:d=0.2:alpha=1,setpts=PTS+{t:.3f}/TB[c{i}];{prev}[c{i}]overlay=0:10:eof_action=pass[v{i}]");prev=f'[v{i}]'
 fc=f"[0:v]fps=30,scale={PW}:{PH}:flags=lanczos,pad={W}:{H}:{PX}:{PY}:color=0x0a0a0f[p];[p][1:v]overlay=0:0[base];"+';'.join(fl)
 r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'{D}/{WHO}.txt','-i',f'{D}/frame.png',*ins,'-filter_complex',fc,'-map',prev,'-t',f"{d['end']:.3f}",'-r','30','-c:v','libx264','-crf','19','-preset','medium','-pix_fmt','yuv420p','-movflags','+faststart',f'{D}/{WHO}.tmp.mp4'])
 if r.returncode: raise SystemExit(1)

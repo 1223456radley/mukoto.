@@ -7,7 +7,7 @@ SETUP='''()=>{const n=Date.now(),mk=(i,ago,s,ful,who,it)=>{const sub=it.reduce((
 S.errands.unshift({id:'e'+n,by:'c:demo-client',cust:'Demo customer',phone:'0770 000 000',ref:'ME-'+String(n).slice(-6),t:n-9e4,hist:[n-9e4],until:n+36e5,c:'Groceries',d:'Two bags of groceries from Avondale',km:4.2,min:11,offer:4,dest:[-17.7806,31.0530],name:'Mount Pleasant',pickup:st(B().sid).ll,pickName:st(B().sid).n,coords:null,offers:[],s:0});save();render()}'''
 frames=[];caps=[];t0=None;skipped=[]
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']);c=b.new_context(viewport={'width':W,'height':H},device_scale_factor=S,has_touch=True,is_mobile=True,geolocation={'latitude':-17.8290,'longitude':31.0520},permissions=['geolocation'],user_agent='Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36')
+    b=p.chromium.launch(args=['--force-device-scale-factor=2',f'--window-size={W},{H}','--hide-scrollbars','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']);c=b.new_context(no_viewport=True,has_touch=True,geolocation={'latitude':-17.8290,'longitude':31.0520},permissions=['geolocation'],user_agent='Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36')
     g=c.new_page();g.on('dialog',lambda d:d.dismiss());J=g.evaluate
     # videos inside Reels need TikTok and YouTube, which turn robots away, so their picture is shown instead
     c.route(lambda u:'youtube' in u or 'tiktok.com' in u or 'ytimg' in u,lambda r:r.abort())
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     for js in (["()=>scrollTo(0,99999)","()=>{S.tab='stores';S.cat='Restaurants';render()}","()=>{S.cat='Fuel';render()}","()=>{S.coll='travel';render()}","()=>{S.coll=null;S.tab='map';render()}","()=>{S.tab='product';S.pid='p13';render()}","()=>{S.tab='home';S.cat='All';render();$('[data-evall]').click()}","()=>$('#sh')?.scrollTo(0,900)"] if WHO=='client' else ["()=>{B().tab='map';render()}","()=>{B().tab='hub';render()}","()=>{B().tab='home';render()}"]): pre(js,2.2)
     if WHO=='client': J("()=>{X.accept.s4={eco:1,cash:1};X.profile.s4=Object.assign({},X.profile.s4,{eco:'0770 000 000'})}")
     else: J(SETUP);wait(1)
-    home();wait(2);cdp.send('Page.startScreencast',{'format':'jpeg','quality':92,'maxWidth':int(W*S),'maxHeight':int(H*S),'everyNthFrame':1});wait(.4);T0=time.time()
+    home();wait(2);cdp.send('Page.startScreencast',{'format':'jpeg','quality':92,'maxWidth':W*4,'maxHeight':H*4,'everyNthFrame':1});wait(.4);T0=time.time()
     if WHO=='client':
         cap('Meet Mukoto','Everything around you, in one app');wait(1.4);scroll(480,1.5);wait(.6);scroll(1050,1.5);wait(.5);scroll(1650,1.5);wait(.5);scroll(2300,1.5);wait(.4);scroll(0,1.2)
         cap('One search finds everything','Shops, food, streets, events');typ('#q','total');wait(1.2);typ('#q','');typ('#q','pizza');wait(1.4);typ('#q','');J("()=>document.body.classList.remove('sx')");wait(.3)
@@ -64,7 +64,7 @@ with sync_playwright() as p:
         cap('Send someone to fetch it','You set the price');J("()=>{S.tab='map';S.mode='err';S.show=null;render()}");wait(1.3);tap('#mapui .tier',.6,1,True);tap('[data-a=off][data-v=\".5\"]',.5,0,True);tap('[data-a=off][data-v=\".5\"]',.6,0,True);tap('#mapui .where',2.0,0,True);home();wait(.3)
         cap('What’s on','Real posters from every ticket seller');tap('#app [data-evall]',1.3);scroll(520,1.6,'#sh');wait(.5);scroll(0,.9,'#sh');tap('[data-evsr=\"263tickets\"]',1.2);tap('#evl .evc',1.6,1);scroll(330,1.1,'#sh');wait(.6)
         cap('Buy tickets without leaving','The ticket page opens inside the app');J("()=>{$('#sh')?.remove();evOpen(EVD.findIndex(e=>e.u.includes('megaticket')&&!e.x))}");wait(1.1);tap('#sh [data-web]',4.6);scroll(0,.1);J("()=>$('#ib')?.remove()");home();wait(.3)
-        cap('Travel Zimbabwe','And hear the story behind the streets');tap('#app .va[data-coll=travel]',1.4);scroll(330,1.2);wait(.3);J("()=>trOpen(TOUR.find(t=>t.n==='Eastgate Centre')?.id||TOUR[0].id)");wait(1.8);tap('#sh [data-dth]',.7,1);tap('#sh [data-dth]',.6,2);J("()=>{$('#sh').remove();trOpen(TOUR.find(t=>t.n==='Samora Machel Avenue')?.id||TOUR[1].id)}");wait(1.2);scroll(420,1.4,'#sh');wait(1.2);J("()=>$('#sh').remove()");scroll(0,.5);tap('[data-tour=on]',4.0)
+        cap('Travel Zimbabwe','And hear the story behind the streets');tap('#app .va[data-coll=travel]',1.4);scroll(330,1.2);wait(.3);J("()=>trOpen(TOUR.find(t=>t.n==='Eastgate Centre')?.id||TOUR[0].id)");wait(1.8);tap('#sh [data-dth]',.7,1,True);tap('#sh [data-dth]',.6,2,True);J("()=>{$('#sh').remove();trOpen(TOUR.find(t=>t.n==='Samora Machel Avenue')?.id||TOUR[1].id)}");wait(1.2);scroll(420,1.4,'#sh');wait(1.2);J("()=>$('#sh').remove()");scroll(0,.5);tap('[data-tour=on]',4.0)
         cap('Book your trip','Tours, stays, flights and coaches');J("()=>{S.tour=false;S.coll='travel';S.tab='stores';render();scrollTo(0,0)}");wait(.4);tap('[data-trk=Book]',1.0);scroll(560,1.6);wait(.5)
         cap('See what is opening next','New malls and shops, added by themselves');home();J("()=>soonAll()");wait(2.2);scroll(360,1.4,'#sh');wait(.6)
         cap('Watch, then shop','Every video leads to the shop');J("()=>{$('#sh')?.remove();S.tab='reels';render();const e=document.querySelectorAll('.reel');$('#reelrail').scrollTo({top:e[1].offsetTop,behavior:'instant'})}");wait(2.2);J("()=>{const e=document.querySelectorAll('.reel');$('#reelrail').scrollTo({top:e[3].offsetTop,behavior:'smooth'})}");wait(2)
@@ -84,6 +84,7 @@ with sync_playwright() as p:
         cap('Know what works','Your busiest days and best sellers');J("()=>{ht='Analytics';render();scrollTo(0,0)}");wait(1.6);scroll(500,1.5);wait(.9)
         J("()=>{$('#sh')?.remove()}");home();cap('Mukoto for business','Open your shop today');wait(2.6)
     cdp.send('Page.stopScreencast');wait(.3);END=time.time()-T0;b.close()
+from PIL import Image;print('footage',Image.open(frames[-1][1]).size)
 print(WHO,'frames',len(frames),'length',round(END,1),'skipped',skipped)
 caps=[(max(0,t-T0+.4),a,s) for t,a,s in caps]
 json.dump({'end':END+.4,'caps':caps},open(f'{OUT}/{WHO}.json','w'))
