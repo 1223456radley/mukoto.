@@ -63,9 +63,9 @@ def do_towns():
         w=wiki(t[5].split(':',1)[1] if t[5].startswith('en:') else t[0]) or wiki(t[0]+', Zimbabwe')
         if w and 'Zimbabwe' not in w['ex']: w=None
         R.append([t,w])
-    credits([w['f'] for _,w in R if w]);o=[]
+    CT=json.load(open(f'{HERE}/cities.json'));credits([w['f'] for _,w in R if w]+[f for L in CT.values() for f in L]);o=[]
     for t,w in R:
-        p=pic(w['f']) if w else None;o.append({'n':t[0],'k':t[1],'ll':[t[2],t[3]],'ex':w['ex'] if w else '','src':w['src'] if w else '','img':p[0] if p and not re.search('flag|coat|map|location|logo',p[0],re.I) else '','by':p[1] if p else ''})
+        own=[pic(f) for f in CT.get(t[0],[]) if pic(f)];p=own[0] if own else pic(w['f']) if w else None;o.append({**({'more':own[1:]} if own[1:] else {}),'n':t[0],'k':t[1],'ll':[t[2],t[3]],'ex':w['ex'] if w else '','src':w['src'] if w else '','img':p[0] if p and not re.search('flag|coat|map|location|logo',p[0],re.I) else '','by':p[1] if p else ''})
     save('towns.json',o);return len(o)
 def do_tour():
     raw=load('raw_tour.json',None);ST=load('raw_streets.json',{});H=json.load(open(HERE+'/history.json'))

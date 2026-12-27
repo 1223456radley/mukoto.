@@ -53,8 +53,8 @@ const ST=[
 ['Pelhams','Home','Graniteside',-17.8460,31.0760,'8am–5pm',4.3],
 ['Edgars','Fashion','First Street, Harare CBD',-17.8310,31.0480,'8am–6pm',4.1],
 ['Truworths','Fashion','Sam Levy\u2019s Village',-17.7548,31.0908,'8am–7pm',4.4],
-['Jet','Fashion','OK First Street',-17.8308,31.0508,'8am–6pm',4.0],
 ['Mr Price','Fashion','Eastgate Mall',-17.8313,31.0525,'8am–7pm',4.3],
+['Jet','Fashion','OK First Street',-17.8308,31.0508,'8am–6pm',4.0],
 ['OK Zimbabwe','Groceries','Jason Moyo St, Bulawayo',-20.1520,28.5780,'8am–7pm',4.3],
 ['TM Pick n Pay','Groceries','Bulawayo CBD',-20.1550,28.5800,'8am–8pm',4.4],
 ['Haddon & Sly','Home','Bulawayo CBD',-20.1520,28.5750,'8am–5pm',4.2],
@@ -314,7 +314,7 @@ const SORTS=[['near','Nearest'],['cheap','Cheapest delivery'],['rating','Top rat
 const fulOf=id=>{const f=near(st(id))?S.fulBy[id]||S.ful:'collect';return f==='runner'&&!canRun(id)?'collect':f};
 const filtOn=()=>{const f=S.filt;return !!(f.area||f.maxKm||f.maxFee||f.minRat||f.sort!=='near')};
 const NEAR=40,near=s=>km(s)<=(S.radius||NEAR);
-const list=()=>{const f=S.filt;
+let list=()=>{const f=S.filt;
 const arr=ST.filter(s=>near(s)&&(S.cat==='All'||s.c===S.cat||s.c==='All')&&(!S.q||(s.n+s.a+s.c).toLowerCase().includes(S.q.toLowerCase())||P.some(p=>p.sid===s.id&&p.n.toLowerCase().includes(S.q.toLowerCase())))&&(!f.maxKm||km(s)<=f.maxKm)&&(!f.maxFee||fee(s)<=f.maxFee)&&(!f.minRat||s.r>=f.minRat));
 const cmp={near:(a,b)=>km(a)-km(b),cheap:(a,b)=>fee(a)-fee(b)||km(a)-km(b),rating:(a,b)=>b.r-a.r||km(a)-km(b)}[f.sort]||((a,b)=>km(a)-km(b));
 return arr.sort(cmp)};
@@ -529,7 +529,7 @@ const hubOrg=()=>S.tab==='biz'?st(B().sid).ll:S.me;
 function hubList(pad){const q=S.tab==='biz'?'':S.q.trim().toLowerCase(),b=map&&(pad?wideB(pad):map.getBounds()),cat=S.tab==='biz'?'All':S.cat,o=hubOrg();
 return ST.concat(Object.values(PLX)).filter(s=>(cat==='All'||s.c===cat||s.c==='All')&&(q?(s.q===q||(s.n+' '+s.a+' '+s.c).toLowerCase().includes(q)):!b||b.contains(ll2(s.ll)))).map(s=>[hv(o,s.ll),s]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 function cluster(L){const wide=map.getZoom()<9,K=[],o=wide?[...L].sort((a,b)=>(PRI[a.c]??3)-(PRI[b.c]??3)):[...L],i=o.findIndex(s=>s.id===S.act);if(i>0)o.unshift(o.splice(i,1)[0]);
-for(const s of o){const p=map.project(ll2(s.ll)),k=K.find(k=>Math.abs(k.p.x-p.x)<62&&Math.abs(k.p.y-p.y)<62);if(k)k.n++;else if(K.length<90)K.push({s,p,n:1})}return K}
+for(const s of o){const p=map.project(ll2(s.ll)),k=K.find(k=>Math.abs(k.p.x-p.x)<100&&Math.abs(k.p.y-p.y)<84);if(k)k.n++;else if(K.length<36)K.push({s,p,n:1})}return K}
 const railSet=()=>{if(S.scope!=='all')return list();const L=hubList();return map&&!S.q?cluster(L).map(k=>k.s).sort((a,b)=>km(a)-km(b)):L.slice(0,40)};
 let railCards=()=>{const all=S.scope==='all',L=railSet().slice(0,40);return L.map(s=>{const pl=!!PLX[s.id],lv=all?'data-live="1"':'';return `<div class="fc ph ${S.act===s.id?'on':''}" role="button" tabindex="0" data-a="pick" ${lv} data-v="${s.id}" style="${sImg(s,520,320)}" aria-label="${esc(s.n)}">${noPic(s)?`<span class="fci">${ic(CI[s.c]||'pin',44)}</span>`:''}<span class="fct">${ic('nav',11)}<i data-trip="${s.id}" data-k="1" style="font-style:normal">${trip(s)?dur(trip(s).m)+' · '+kmF(trip(s).k):kmT(s)}</i></span><button class="fcd" data-a="dir" ${lv} data-v="${s.id}" aria-label="Directions to ${esc(s.n)}">${ic('nav',18)}</button><div class="fcb"><b>${esc(s.n)}</b><span>${pl?esc(s.a):`${s.r?`${ic('star',12)}${s.r} · `:''}${esc(s.a)}`}<em>${!pl&&near(s)?'from '+M(fee(s)):s.c}</em></span></div></div>`}).join('')||`<div class="fc none2">${all?(S.q?'Searching for places…':'No places in view. Zoom out or search.'):'No stores match here. Try Everywhere.'}</div>`};
 function repin(){hmk.forEach(m=>m.remove());hmk=[];const biz=S.tab==='biz';if(!map||(biz&&bmt==='req')||(!biz&&(S.tab!=='map'||S.mode!=='st')))return;

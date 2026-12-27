@@ -1,0 +1,26 @@
+name: Demo videos
+# Films the app as it is now, once for shoppers and once for businesses, and puts both on the "videos" branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['jobs/film.py', 'jobs/cut.py', '.github/workflows/film.yml']
+concurrency: {group: film, cancel-in-progress: true}
+permissions: {contents: write}
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q playwright pillow && playwright install --with-deps chromium && sudo apt-get install -yq ffmpeg
+      - run: |
+          mkdir -p out && curl -sfL -o out/dm.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf"
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          sleep 2
+          for w in client business; do python3 jobs/film.py $w http://localhost:8080/ out && python3 jobs/cut.py $w out; done
+          ls -la out/*.mp4
+      - run: |
+          mkdir v && cp out/mukoto-*-demo.mp4 v/ && cd v && git init -q -b videos && git add . && git -c user.name=mukoto -c user.email=actions@github.com commit -qm "Demo videos" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" videos

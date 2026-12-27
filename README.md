@@ -18,6 +18,7 @@ Opened on its own (as on a static host), the app keeps everything on one phone. 
 | `ADMIN_SETUP_KEY` | Once | Lets the first person at `/crm` become administrator |
 | `PAYNOW_ID`, `PAYNOW_KEY` | For online payment | From your Paynow account. Without them, shops send a payment reference and staff confirm it |
 | `TIKTOK_KEY`, `TIKTOK_SECRET` | For automatic TikTok videos | From an approved TikTok developer app |
+| `META_ID`, `META_SECRET` | For automatic Instagram, Facebook and WhatsApp catalogue updates | From a Meta developer app approved for Instagram, Pages and catalogues |
 
 ## Tests
 
