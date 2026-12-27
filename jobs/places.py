@@ -30,7 +30,7 @@ for line in open(SRC,encoding='utf-8'):
     if 'construction' in st[:2] or any(k.startswith(('construction:','proposed:')) for k in g):
         nm=n or clean(g.get('construction:name') or g.get('proposed:name'))
         if nm: build.append({'n':nm,'ll':[la,lo],'k':clean(g.get('construction') or g.get('building') or ''),'open':clean(g.get('opening_date'),20)})
-    if not n: continue
+    if not n or re.match(r'^(classroom block|class ?room.*|house|home|township|toilet.*|tuck|unknown|boarding house|students? accomm?odation|communication tower|microwave relay|office|offices|building|block \w+|staff .*|kitchen|dining hall|hostel.*|storeroom|shed|garage|ruins?|old .{0,8}|church main hall|.* main hall|dine shops?|shops?|primary school|secondary school|clinic|business centre)$',n,re.I) and not g.get('shop'): continue
     kind=''
     for k in KEYS:
         v=g.get(k)

@@ -27,18 +27,18 @@ def short(t,n=330):
         if o and len(o)+len(s)>n: break
         o=(o+' '+s).strip()
     return o[:n+120]
-WC=load('wiki.json',{})
+WC=load('wiki2.json',{})
 def wiki(title):
     if not title: return None
     k=title.replace('_',' ')
     if k in WC and WC[k].get('t','')>(NOW-datetime.timedelta(days=30)).isoformat(): return WC[k] if WC[k].get('ex') else None
     try:
         j=J('https://en.wikipedia.org/api/rest_v1/page/summary/'+Q(k.replace(' ','_'),safe=''));time.sleep(.12)
-        im=(j.get('originalimage') or {}).get('source','');f=urllib.parse.unquote(im.split('/')[-1]) if '/commons/' in im else ''
+        im=(j.get('originalimage') or {}).get('source','').split('?')[0];f=urllib.parse.unquote(im.split('/')[-1]) if '/commons/' in im else '';f=re.sub(r'^\d+px-','',f)
         WC[k]={'ex':short(j.get('extract')) if j.get('type')=='standard' else '','src':(j.get('content_urls') or {}).get('mobile',{}).get('page',''),'f':f,'ll':[j['coordinates']['lat'],j['coordinates']['lon']] if j.get('coordinates') else None,'t':NOW.isoformat()}
     except urllib.error.HTTPError as e: WC[k]={'t':NOW.isoformat()}
     return WC[k] if WC[k].get('ex') else None
-CR=load('credits.json',{})
+CR=load('credits2.json',{})
 def credits(F):
     F=[f for f in dict.fromkeys(F) if f and f not in CR]
     for i in range(0,len(F),40):
@@ -134,18 +134,21 @@ def do_coming():
         j=J('https://api.gdeltproject.org/api/v2/doc/doc?query='+Q('(mall OR "shopping centre" OR hotel) (construction OR opening OR opens OR launch) sourcecountry:ZI')+'&mode=artlist&maxrecords=100&timespan=3months&format=json');ok+=1
         for a in j.get('articles',[]): add(a['title'],a['url'],datetime.datetime.strptime(a['seendate'],'%Y%m%dT%H%M%SZ').replace(tzinfo=datetime.timezone.utc),'Zimbabwe')
     except Exception as e: print('  gdelt',repr(e)[:80])
-    for x in load('raw_building.json',[]): o.append({'n':x['n'],'town':nearest(x['ll']),'a':nearest(x['ll']),'ll':x['ll'],'when':'Being built now','d':'','u':'','t':'','osm':1})
+    seen=set()
+    for x in load('raw_building.json',[]):
+        k=x['n'].lower()+str(round(x['ll'][0],1));
+        if k in seen or re.match(r'^(unknown|building|under construction|house|construction|new|sherwood)\b.{0,24}$',x['n'],re.I): continue
+        seen.add(k);o.append({'n':x['n'],'town':nearest(x['ll']),'a':nearest(x['ll']),'ll':x['ll'],'when':'Being built now','d':'','u':'','t':'','osm':1})
     for x in o:
         t=TN.get(x.get('town'))
         if 'll' not in x and t: x['ll']=[t[2],t[3]];x['rough']=1
     if not ok: # keep earlier news when no site answered
         o+= [x for x in old if x.get('news') and x['u'] not in U]
     o.sort(key=lambda x:(0 if x.get('seed') else 1 if x.get('news') else 2,-int((x['t'] or '0').replace('-',''))));save('coming.json',o[:160]);return len(o)
-part('towns',do_towns);part('tour',do_tour);part('brands',do_brands);part('coming',do_coming)
+import sites
+part('sites',lambda:sites.run(get,load,save,NOW,OUT));part('towns',do_towns);part('tour',do_tour);part('brands',do_brands);part('coming',do_coming)
 try:
     import events
     part('events',lambda:events.run(get,load,save,NOW))
 except ImportError: pass
-save('wiki.json',WC);save('credits.json',CR);save('report.json',REP)
-if os.path.exists(HERE+'/probe.py'):
-    import runpy;sys.argv=['probe.py',OUT];runpy.run_path(HERE+'/probe.py')
+save('wiki2.json',WC);save('credits2.json',CR);save('report.json',REP)
