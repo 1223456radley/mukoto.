@@ -1,3 +1,4 @@
+document.querySelectorAll('link[data-late]').forEach(l=>{l.media='all'});
 // DEMO DATA: the six s1-s6 stores and all products are fictional. Pins sit at real Harare suburb centres, not real shop addresses.
 // The z-list below is a curated set of real Zimbabwe retailers, big and small. Pins are approximate: they sit at the suburb or city centre, not the exact shop front.
 // Photos come from Unsplash (keyword stock photos). Replace with licensed images or store uploads before launch.

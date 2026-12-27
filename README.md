@@ -1,6 +1,6 @@
 # Mukoto
 
-Shops, errands and maps in one web app. `index.html` is the whole app. `crm.html` is the admin page. `server/` is the API.
+Shops, errands and maps in one web app. `index.html` loads `css/` and `js/` (numbered in the order they run). `vendor/` holds the map, chart and PDF libraries. `jobs/` and `.github/workflows/live-data.yml` refresh places, events, logos, history and new buildings every six hours and publish them on the `data` branch. `crm.html` is the admin page. `server/` is the API.
 
 Opened on its own (as on a static host), the app keeps everything on one phone. When `/api/health` answers, it switches to shared accounts, shops, orders, errands and billing.
 
@@ -22,3 +22,5 @@ Opened on its own (as on a static host), the app keeps everything on one phone. 
 ## Tests
 
 `TEST_DATABASE_URL=postgres://... npm test` (in `server`) runs the billing, order, errand and identity tests. It erases that database first, so never point it at a real one.
+
+`node test/load.mjs 15000 60` puts 15,000 signed-in people on the server at once and prints how fast it answers. For that many real people, use the paid Workers plan and a Neon plan with autoscaling: the free plans have daily limits.

@@ -114,7 +114,7 @@ if(map){if(S.mode==='st')padMap();pins()}}
 /* Reels: full-screen shoppable feed. Only the reel on screen loads its embed, like the RNB feed. */
 let reelObs=null,snd=true;
 const ytSrc=id=>`https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&fs=0`;
-const ytFrame=id=>location.protocol==='file:'?'<p class="nofile">Videos cannot play from a saved file. Open the app from a web address.</p>':`<iframe src="${ytSrc(id)}" title="Product video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" onload="ytReady(this)"></iframe>`;
+const ytFrame=id=>location.protocol==='file:'?'<p class="nofile">Videos cannot play from a saved file. Open the app from a web address.</p>':`<iframe src="${ytSrc(id)}" title="Product video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" data-yt-frame></iframe>`;
 /* A reel source is a YouTube id, "tt:<TikTok video id>" or "ig:<Instagram reel code>". */
 const parseLink=u=>{let m;if(m=u.match(/tiktok\.com\/.*?(?:video|player\/v1)\/(\d{8,})/))return'tt:'+m[1];if(m=u.match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p)\/([\w-]+)/))return'ig:'+m[1];if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|watch\?(?:.*&)?v=|embed\/))([\w-]{11})/))return m[1];return null};
 const tt=(f,type)=>f.contentWindow&&f.contentWindow.postMessage({type,'x-tiktok-player':true},'*');

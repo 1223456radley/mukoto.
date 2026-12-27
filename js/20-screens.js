@@ -64,3 +64,4 @@ const prev=render;render=function(){/* A business account only ever sees the bus
 if(NV.on&&!(S.mode==='nav'&&S.nav&&(S.tab==='map'||S.tab==='biz')))stopLive();if(ACC.get()){if(ACC.biz())S.tab='biz';else if(S.tab==='biz')S.tab='home'}prev();const br=$('#brand');br.style.position=S.tab==='map'||S.tab==='reels'?'fixed':'absolute';tone();};
 if(location.hash==='#business')type='business';
 if(U){type=U.type;if(U.user)D.gid=U.user}draw();render()})();
+addEventListener('DOMContentLoaded',()=>window.mkMapOn&&mkMapOn());

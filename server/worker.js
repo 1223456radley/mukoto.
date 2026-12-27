@@ -9,6 +9,7 @@ const cents = (v, name = 'Amount', max = 1e8) => { const n = Math.round(Number(v
 const int = (v, lo, hi, name) => { const n = Number(v); if (!Number.isInteger(n) || n < lo || n > hi) no(`${name} is not valid`); return n; };
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); if (!a || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const usd = c => Number(c) / 100;
+const CSP = `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`;
 const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY', 'strict-transport-security': 'max-age=31536000; includeSubDomains', 'permissions-policy': 'camera=(self), microphone=(self), payment=(), geolocation=(self)' };
 const send = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...HEAD, ...h } });
 const STEPS = { delivery: 7, collect: 4 };
@@ -39,12 +40,15 @@ async function shopOf(c, u, perm = 'orders') {
 }
 const need = u => u || no('Please sign in', 401);
 const orderOut = (o, u) => ({ id: o.id, by: 'c:' + o.username.toLowerCase(), ref: o.ref, t: +new Date(o.created_at), hist: o.hist, sid: o.store_id, store: o.store_name, ful: o.ful, items: o.items.map(i => [i.n, i.q, i.p / 100]), pids: o.items.map(i => [i.id, i.q]), sub: usd(o.subtotal), del: usd(o.delivery), fee: usd(o.service), total: usd(+o.subtotal + +o.delivery + +o.service), refunded: usd(o.refunded), s: o.step, st: o.status, method: o.method, payref: o.payref, name: o.data.name, phone: o.data.phone, addr: o.data.addr, runner: o.data.runnerName, run: o.data.runner === u.id ? 1 : 0, code: o.buyer === u.id ? o.code : null, srv: 1 });
+/* Answers shared by everyone are kept for a few seconds, so a crowd costs one database read. */
+const MEMO = new Map();
+const memo = async (c, k, ms, f) => { if (!c.env.ASSETS && !c.env.MEMO) return f(); const m = MEMO.get(k); if (m && Date.now() - m.t < ms) return m.p; const p = f().catch(e => { MEMO.delete(k); throw e; }); MEMO.set(k, { t: Date.now(), p }); return p; };
 const OSEL = `select o.*,b.username,s.name store_name from orders o join users b on b.id=o.buyer join stores s on s.id=o.store_id `;
 
 const R = {
-  'GET health': async c => { await c.q('select 1'); return { ok: true, tiktok: !!(c.env.TIKTOK_KEY && c.env.TIKTOK_SECRET && c.env.DATA_KEY), runners: !!c.env.DATA_KEY }; },
+  'GET health': async c => { await memo(c, 'health', 15000, () => c.q('select 1')); return { ok: true, tiktok: !!(c.env.TIKTOK_KEY && c.env.TIKTOK_SECRET && c.env.DATA_KEY), runners: !!c.env.DATA_KEY }; },
   'POST auth/signup': async (c, b) => {
-    await c.limit('signup:' + c.ip, 10); const kind = b.type === 'business' ? 'business' : 'client', user = str(b.user, 30, 'Username'), email = str(b.email, 120, 'Email').toLowerCase(), pass = String(b.pass || '');
+    await c.limit('signup:' + c.ip, 400); const kind = b.type === 'business' ? 'business' : 'client', user = str(b.user, 30, 'Username'), email = str(b.email, 120, 'Email').toLowerCase(), pass = String(b.pass || '');
     if (!/^[\w.-]{3,30}$/.test(user)) no('Use 3 to 30 letters, numbers, dots or dashes for your username'); if (!/^\S+@\S+\.\S+$/.test(email)) no('Enter a valid email address'); if (pass.length < 8 || enc.encode(pass).length > 72) no('Use 8 to 72 characters for your password');
     const phone = str(b.phone, 20, 'Phone number'); if (phone.replace(/\D/g, '').length < 9) no('Enter a valid phone number');
     if (await c.one('select 1 from users where lower(username)=lower($1) or lower(email)=$2', [user, email])) no('That username or email is taken', 409);
@@ -54,7 +58,7 @@ const R = {
     return [meOut(u), await signIn(c, u.id)];
   },
   'POST auth/login': async (c, b) => {
-    const id = str(b.id, 120, 'Username').toLowerCase(); await c.limit('login:' + c.ip, 40); await c.limit('login:' + id, 12);
+    const id = str(b.id, 120, 'Username').toLowerCase(); await c.limit('login:' + c.ip, 3000); await c.limit('login:' + id, 12);
     const u = await c.one(`select u.*,s.id store_id from users u left join stores s on s.owner=u.id where (lower(username)=$1 or lower(email)=$1) and pass=crypt($2,pass)`, [id, String(b.pass || '')]);
     if (!u) no('Wrong username, email or password', 401); if (u.status !== 'active') no('This account is suspended', 403); return [meOut(u), await signIn(c, u.id)];
   },
@@ -65,12 +69,20 @@ const R = {
   'PUT state': async (c, b, u) => { need(u); const s = JSON.stringify(b.state || {}); if (s.length > 400000) no('Too much to save'); await c.q('update users set state=$2 where id=$1', [u.id, s]); return { ok: true }; },
 
   'GET catalog': async c => {
+    const J = await memo(c, 'catalog', 20000, async () => {
     const v = await c.one(`select coalesce(extract(epoch from greatest((select max(updated_at) from stores),(select max(updated_at) from products),(select max(starts_at) from cycles))),0)::text||':'||(select count(*) from live_products) v`), tag = `"${v.v}"`;
-    if (c.req.headers.get('if-none-match') === tag) return new Response(null, { status: 304, headers: { etag: tag, ...HEAD } });
     const stores = await c.q(`select s.id,s.name n,s.category c,s.lat,s.lng,s.open,s.data,exists(select 1 from store_links l where l.store_id=s.id and l.status='approved') v,t.username tt,t.videos ttv from stores s left join tiktok t on t.store_id=s.id join shop_limits l on l.store_id=s.id where l.listings>0 and s.lat is not null limit 2000`);
     const P = await c.q('select id,store_id sid,name n,price p,special o,stock,data from live_products order by store_id,created_at limit 6000');
-    return send({ stores: stores.map(s => { const { phone, wa, email, ...d } = s.data; return { ...d, id: s.id, n: s.n, c: s.c, ll: [s.lat, s.lng], open: s.open, v: s.v, tt: s.tt || undefined, ttv: s.ttv || undefined, r: 0, call: !!(phone || wa) }; }), products: P.map(p => ({ ...p.data, id: p.id, sid: p.sid, n: p.n, p: usd(p.p), o: p.o ? usd(p.o) : null, stock: p.stock })) }, 200, { etag: tag, 'cache-control': 'public, max-age=20' });
+    return { tag, body: JSON.stringify({ stores: stores.map(s => { const { phone, wa, email, ...d } = s.data; return { ...d, id: s.id, n: s.n, c: s.c, ll: [s.lat, s.lng], open: s.open, v: s.v, tt: s.tt || undefined, ttv: s.ttv || undefined, r: 0, call: !!(phone || wa) }; }), products: P.map(p => ({ ...p.data, id: p.id, sid: p.sid, n: p.n, p: usd(p.p), o: p.o ? usd(p.o) : null, stock: p.stock })) }) }; });
+    const H = { etag: J.tag, 'cache-control': 'public, max-age=30, stale-while-revalidate=120' }; if (c.req.headers.get('if-none-match') === J.tag) return new Response(null, { status: 304, headers: { ...H, ...HEAD } });
+    return new Response(J.body, { headers: { 'content-type': 'application/json; charset=utf-8', ...HEAD, ...H } });
   },
+  /* One indexed read that says whether anything changed for this person. Signs them in at the same time. */
+  'GET rev': async c => {
+    const t = (c.req.headers.get('cookie') || '').match(/(?:^|;\s*)mk=([A-Za-z0-9_-]{43})/); if (!t) no('Please sign in', 401);
+    const r = await c.one(`select rev_of(x.user_id) v from sessions x join users u on u.id=x.user_id where x.token=decode($1,'hex') and x.expires_at>now() and u.status='active'`, [await sha(t[1])]); if (!r) no('Please sign in', 401); return { v: r.v };
+  },
+  'POST runner/here': async (c, b, u) => { need(u); await c.q(`update runner_checks set seen_at=case when $2 then now() end where user_id=$1 and status='approved'`, [u.id, !!b.on]); return { ok: true }; },
   'GET sync': async (c, b, u) => {
     need(u); const sid = u.store_id || (await c.one('select store_id from store_staff where user_id=$1', [u.id]) || {}).store_id || null;
     const runs = !!await c.one(`select 1 from runner_checks where user_id=$1 and status='approved'`, [u.id]);
@@ -378,10 +390,10 @@ export async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname.replace(/^\/api\//, ''); try {
     const hit = ROUTES.map(([m, re, f]) => m === req.method && path.match(re) ? [f, path.match(re).slice(1)] : null).find(Boolean); if (!hit) no('Not found', 404);
     const c = ctx(req, env); let b = {}; if (req.method !== 'GET' && path !== 'paynow') { if (req.headers.get('x-mukoto') !== '1') no('Not allowed', 403); const o = req.headers.get('origin'); if (o && o !== url.origin) no('Not allowed', 403); const t = await req.text(); if (t.length > 25e6) no('Too large', 413); try { b = t ? JSON.parse(t) : {}; } catch (e) { no('That could not be read'); } if (!b || typeof b !== 'object') no('That could not be read'); }
-    const r = await hit[0](c, b, /^(health|catalog|plans|paynow|img\/|auth\/)/.test(path) ? null : await who(c), ...hit[1]); return r instanceof Response ? r : Array.isArray(r) ? send(r[0], 200, r[1]) : send(r);
+    const r = await hit[0](c, b, /^(health|catalog|rev$|plans|paynow|img\/|auth\/)/.test(path) ? null : await who(c), ...hit[1]); return r instanceof Response ? r : Array.isArray(r) ? send(r[0], 200, r[1]) : send(r);
   } catch (e) { if (e instanceof Bad) return send({ error: e.message }, e.s); if (e.code === 'P0001') return send({ error: e.message }, 409); console.error(path, e.message); return send({ error: 'Something went wrong. Please try again.' }, 500); }
 }
 export default {
-  async fetch(req, env) { const u = new URL(req.url); if (u.pathname.startsWith('/api/')) return handle(req, env); const r = await env.ASSETS.fetch(req), h = new Headers(r.headers); for (const [k, v] of Object.entries(HEAD)) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); },
-  async scheduled(ev, env) { if (!env.DATABASE_URL) return; const q = neon(env.DATABASE_URL); await q.query('select tick_all(now())'); await q.query('with g as (delete from runner_checks where delete_after<now() returning user_id) delete from runner_docs d using g where d.user_id=g.user_id'); await q.query(`delete from runner_docs d where created_at<now()-interval '7 days' and not exists(select 1 from runner_checks r where r.user_id=d.user_id)`); if (new Date().getUTCHours() % 6 || !env.TIKTOK_KEY || !env.DATA_KEY) return; const c = { env, q: (t, p = []) => q.query(t, p) }; c.one = async (t, p) => (await c.q(t, p))[0]; for (const s of await c.q('select store_id from tiktok order by updated_at limit 20')) try { await ttSync(c, s.store_id); } catch (e) { console.error('tiktok', s.store_id, e.message); } },
+  async fetch(req, env) { const u = new URL(req.url); if (u.pathname.startsWith('/api/')) return handle(req, env); const r = await env.ASSETS.fetch(req), h = new Headers(r.headers); for (const [k, v] of Object.entries(HEAD)) h.set(k, v); if (!u.pathname.startsWith('/crm')) h.set('content-security-policy', CSP); if (u.searchParams.has('v')) h.set('cache-control', 'public, max-age=31536000, immutable'); return new Response(r.body, { status: r.status, headers: h }); },
+  async scheduled(ev, env) { if (!env.DATABASE_URL) return; const q = neon(env.DATABASE_URL); await q.query('select tick_all(now())'); await q.query('delete from rate where w<$1', [Math.floor(Date.now() / 36e5) - 48]); await q.query('delete from sessions where expires_at<now()'); await q.query('with g as (delete from runner_checks where delete_after<now() returning user_id) delete from runner_docs d using g where d.user_id=g.user_id'); await q.query(`delete from runner_docs d where created_at<now()-interval '7 days' and not exists(select 1 from runner_checks r where r.user_id=d.user_id)`); if (new Date().getUTCHours() % 6 || !env.TIKTOK_KEY || !env.DATA_KEY) return; const c = { env, q: (t, p = []) => q.query(t, p) }; c.one = async (t, p) => (await c.q(t, p))[0]; for (const s of await c.q('select store_id from tiktok order by updated_at limit 20')) try { await ttSync(c, s.store_id); } catch (e) { console.error('tiktok', s.store_id, e.message); } },
 };
