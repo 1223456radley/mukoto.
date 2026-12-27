@@ -28,7 +28,7 @@ def run(get,load,save,NOW):
         if d.tzinfo: d=d.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
         return d
     def add(src,e,u,og=''):
-        n=nice(e.get('name'));s=e.get('startDate')
+        n=re.sub(r'\s*\|\s*(Harare|Bulawayo|Zimbabwe)\s*$','',nice(e.get('name')));s=e.get('startDate')
         if not n or not s or LOREM.search(n+' '+str(e.get('description',''))[:200]) or u in U: return
         d=when(s);en=when(e['endDate']) if e.get('endDate') else d
         if max(d,en).date()<(NOW+datetime.timedelta(hours=2)).date(): return

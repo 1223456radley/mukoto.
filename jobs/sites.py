@@ -11,7 +11,7 @@ def run(get,load,save,NOW,OUT):
         for r in json.load(open(f))['r']:
             if r[8] and not re.search(r'facebook|instagram|twitter|x\.com|wa\.me|google\.|booking\.com|tripadvisor|linktr|youtube|tiktok',r[8]): want.setdefault(r[8],r[1])
     dom=lambda u:urllib.parse.urlparse(u).netloc.lower().replace('www.','')
-    todo=[(u,n) for u,n in want.items() if (C.get(dom(u)) or {}).get('t','')<old]
+    todo=[(u,n) for u,n in want.items() if (C.get(dom(u)) or {}).get('t','')<old or (C.get(dom(u)) or {}).get('n') and (C.get(dom(u)) or {}).get('v')!=2 or re.search(r'app-store|zikicash|PDF-LOGO',(C.get(dom(u)) or {}).get('logo',''))]
     def one(x):
         u,n=x;h=urllib.parse.urlparse(u)
         try:
@@ -29,14 +29,18 @@ def run(get,load,save,NOW,OUT):
             lg=''
             for m in re.finditer(r'<img[^>]+>',b,re.I):
                 g=m[0]
-                if re.search(r'logo',g,re.I) and not re.search(r'visa|mastercard|partner|client|footer-|paynow|iso',g,re.I):
+                if re.search(r'logo',g,re.I) and not re.search(r'visa|mastercard|partner|client|footer-|paynow|iso|app.?store|google.?play|play.?store|zikicash|whatsapp|pdf|badge|award|facebook|sponsor',g,re.I):
                     s=re.search(r'(?:data-src|data-lazy-src|src)=["\']((?!data:)[^"\']+)',g,re.I)
                     if s: lg=A(s[1]);break
             if not lg:
                 j=re.search(r'"logo"\s*:\s*(?:\{[^}]*?"url"\s*:\s*)?"(https?:[^"]+)"',b.replace('\\/','/'));lg=j[1] if j else ''
             ic=re.search(r'<link[^>]+rel=["\']apple-touch-icon[^>]*href=["\']([^"\']+)',b,re.I) or re.search(r'<link[^>]+href=["\']([^"\']+)["\'][^>]*rel=["\']apple-touch-icon',b,re.I);im=A(meta('og:image'))
             ok=lambda z:z if z.startswith('https://') and len(z)<300 else z.replace('http://','https://') if z.startswith('http://') and len(z)<300 else ''
-            return x[0],{'n':n,'t':day,'logo':ok(lg),'icon':ok(A(ic[1])) if ic else '','img':'' if re.search(r'logo|icon|default',im,re.I) else ok(im),'match':w in re.sub(r'[^a-z0-9]','',(title+dom(u)).lower())}
+            so={}
+            for k,rx in(('ig',r'https?://(?:www\.)?instagram\.com/([\w.]{2,40})'),('fb',r'https?://(?:www\.|web\.)?facebook\.com/((?!sharer|share|plugins|tr\b|dialog|login|2008|profile\.php)[\w.\-]{3,60})'),('tt',r'https?://(?:www\.)?tiktok\.com/@([\w.]{2,40})'),('yt',r'https?://(?:www\.)?youtube\.com/(@[\w.\-]{3,50}|c/[\w\-]+|channel/[\w\-]+)')):
+                q=[z for z in re.findall(rx,b.replace('\\/','/')) if z not in('p','reel','explore','accounts','embed')]
+                if q: so[k]={'ig':'https://www.instagram.com/','fb':'https://www.facebook.com/','tt':'https://www.tiktok.com/@','yt':'https://www.youtube.com/'}[k]+q[0]
+            return x[0],{'n':n,'t':day,**({'so':so} if so else {}),'v':2,'logo':ok(lg),'icon':ok(A(ic[1])) if ic else '','img':'' if re.search(r'logo|icon|default',im,re.I) else ok(im),'match':w in re.sub(r'[^a-z0-9]','',(title+dom(u)).lower())}
         except Exception as e: return x[0],{'t':day,'e':repr(e)[:50]}
     with cf.ThreadPoolExecutor(16) as ex:
         for u,r in ex.map(one,todo[:700]):
