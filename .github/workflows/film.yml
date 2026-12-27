@@ -10,12 +10,12 @@ permissions: {contents: write}
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q playwright pillow && playwright install --with-deps chromium && sudo apt-get install -yq ffmpeg
+      - run: pip install -q playwright pillow && playwright install --with-deps chromium && sudo apt-get install -yq ffmpeg fonts-inter
       - run: |
           mkdir -p out && curl -sfL -o out/dm.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf"
           python3 -m http.server 8080 >/dev/null 2>&1 &
