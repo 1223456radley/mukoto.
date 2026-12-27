@@ -1,0 +1,13 @@
+{
+  "name": "mukoto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node server/build.mjs",
+    "migrate": "node server/migrate.mjs",
+    "test": "node --test server/test/*.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": { "@neondatabase/serverless": "^1.0.0" },
+  "devDependencies": { "pg": "^8.13.0", "wrangler": "^4.0.0" }
+}
