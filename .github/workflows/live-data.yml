@@ -1,0 +1,47 @@
+name: Live data
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['jobs/**','.github/workflows/live-data.yml']
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency: { group: live-data, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env: { GH_TOKEN: '${{ github.token }}', REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Last good copy
+        run: |
+          mkdir -p out
+          git fetch -q origin data && git archive FETCH_HEAD | tar -x -C out || echo first run
+      - name: Places, streets, sights and buildings from OpenStreetMap
+        id: places
+        continue-on-error: true
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y osmium-tool >/dev/null
+          curl -fsSL --retry 3 -A 'Mukoto app data (github.com/${{ github.repository }})' -o zw.pbf https://download.geofabrik.de/africa/zimbabwe-latest.osm.pbf
+          osmium tags-filter zw.pbf -o f.pbf nwr/shop nwr/amenity nwr/tourism nwr/leisure nwr/craft nwr/office nwr/healthcare nwr/historic nwr/aeroway=aerodrome,terminal nwr/railway=station,halt nwr/public_transport=station nwr/man_made=works,observatory,tower n/place=city,town,suburb,village nwr/landuse=construction nwr/building=construction,commercial,retail,hotel,mall,supermarket,office,church,cathedral,mosque,hospital,university,school,college,warehouse,industrial,civic,public,government,stadium,train_station w/highway=primary,secondary,tertiary,trunk,residential,unclassified,pedestrian,living_street
+          osmium export f.pbf -f geojsonseq -a type,id -o f.jsonl --overwrite
+          python3 jobs/places.py f.jsonl out
+      - name: Photos, logos, history and events
+        id: feeds
+        continue-on-error: true
+        run: python3 jobs/feeds.py out
+      - name: Health check
+        if: always()
+        run: python3 jobs/health.py out '${{ steps.places.outcome }}' '${{ steps.feeds.outcome }}'
+      - name: Publish
+        if: always()
+        run: |
+          cd out && rm -f raw_*.json && rm -rf .git && git init -q -b data && git config user.name 'Mukoto live data' && git config user.email 'actions@users.noreply.github.com' && git add -A && git commit -qm "Live data $(date -u +%FT%RZ)" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$REPO" data
+      - name: Keep the schedule alive
+        if: always()
+        run: gh workflow enable live-data.yml || true
