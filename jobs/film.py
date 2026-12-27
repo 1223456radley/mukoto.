@@ -20,7 +20,7 @@ with sync_playwright() as p:
     # warm up, so the film never waits for a picture
     try: g.wait_for_function("()=>AREA.n>500&&EVD.some(e=>e.img)&&TOUR.length>100&&Object.keys(SIT).length>50",timeout=60000)
     except Exception: print('feeds slow')
-    g.add_style_tag(content='#fdot{position:fixed;z-index:99999;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff8;border:2px solid #0006;box-shadow:0 2px 14px #0004;pointer-events:none;opacity:0;transform:scale(1.5);transition:opacity .18s,transform .22s}#fdot.on{opacity:1;transform:scale(1)}*{scrollbar-width:none}');J("()=>document.body.insertAdjacentHTML('beforeend','<i id=\"fdot\"></i>')")
+    g.add_style_tag(content=":root,body{--font:Inter,'Inter Variable','DM Sans',sans-serif!important}"+'#fdot{position:fixed;z-index:99999;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff8;border:2px solid #0006;box-shadow:0 2px 14px #0004;pointer-events:none;opacity:0;transform:scale(1.5);transition:opacity .18s,transform .22s}#fdot.on{opacity:1;transform:scale(1)}*{scrollbar-width:none}');J("()=>document.body.insertAdjacentHTML('beforeend','<i id=\"fdot\"></i>')")
     cdp=c.new_cdp_session(g);cdp.send('Animation.enable')
     def fr(e):
         global t0
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     def home(): J("()=>{$('#sh')?.remove();$('#ib')?.remove();document.body.classList.remove('sx');S.coll=null;S.cat='All';S.q='';S.mode='st';S.show=null;S.tour=false;S.scope='near';const b=ACC.biz();if(b){B().tab='home'}else S.tab='home';render();scrollTo(0,0)}")
     def pre(js,s=1.5): J(js);g.wait_for_timeout(int(s*1000))
     # load the pictures of every screen once before filming
-    for js in (["()=>scrollTo(0,99999)","()=>{S.tab='stores';S.cat='Restaurants';render()}","()=>{S.cat='Fuel';render()}","()=>{S.coll='travel';render()}","()=>{S.coll=null;S.tab='map';render()}","()=>{S.tab='product';S.pid='p13';render()}","()=>{S.tab='home';S.cat='All';render();$('[data-evall]').click()}","()=>$('#sh')?.scrollTo(0,900)"] if WHO=='client' else ["()=>{B().tab='map';render()}","()=>{B().tab='hub';render()}","()=>{B().tab='home';render()}"]): pre(js,2.2)
+    for js in (["()=>scrollTo(0,99999)","()=>{S.tab='stores';S.cat='Restaurants';render()}","()=>{S.cat='Fuel';render()}","()=>{S.coll='travel';render()}","()=>{S.coll=null;S.tab='map';render()}","()=>{S.tab='home';render();document.querySelectorAll('.rail [data-a=prod]')[3].click()}","()=>document.querySelectorAll('.zth button')[1]?.click()","()=>document.querySelectorAll('.zth button')[2]?.click()","()=>{S.tab='home';S.cat='All';render();$('[data-evall]').click()}","()=>$('#sh')?.scrollTo(0,900)"] if WHO=='client' else ["()=>{B().tab='map';render()}","()=>{B().tab='hub';render()}","()=>{B().tab='home';render()}"]): pre(js,2.2)
     if WHO=='client': J("()=>{X.accept.s4={eco:1,cash:1};X.profile.s4=Object.assign({},X.profile.s4,{eco:'0770 000 000'})}")
     else: J(SETUP);wait(1)
     home();wait(2);J('k=>__slow(k)',K);cdp.send('Animation.setPlaybackRate',{'playbackRate':1/K});cdp.send('Page.startScreencast',{'format':'jpeg','quality':92,'maxWidth':W*4,'maxHeight':H*4,'everyNthFrame':1});wait(.4);T0=time.time()
