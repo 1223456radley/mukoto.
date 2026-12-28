@@ -4,7 +4,7 @@ async function typed(which,q){q=q.trim();const e=S.err;if(!q){if(which==='to'){e
 try{const r=await(await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=zw&viewbox=${S.me[1]-.3},${S.me[0]+.3},${S.me[1]+.3},${S.me[0]-.3}&q=${encodeURIComponent(q)}`)).json();if(!r[0]){toast('Address not found. Add the suburb or city.');return}
 const ll=[+r[0].lat,+r[0].lon];if(which==='to'){e.dest=ll;e.name=q}else{e.pickup=ll;e.pickName=q}e.routes=null;e.routeKey=null;mapUI();errRoute()}catch(_){toast('Address search is unreachable. Try again.')}}
 const errPickup=()=>S.err.pickup?{ll:S.err.pickup,label:S.err.pickName||'Pickup point'}:{ll:errandShop().ll,label:errandShop().n};
-const dropOff=()=>S.err.dest?{ll:S.err.dest,label:S.err.name||'Drop-off'}:{ll:S.me,label:'My location'};
+
 window.addEventListener&&window.addEventListener('storage',e=>{if(e.key!=='mukoto4'||!e.newValue)return;const d=JSON.parse(e.newValue);S.orders=d.orders||[];S.errands=d.errands||[];S.myreels=d.myreels;if(S.tab!=='reels'&&S.tab!=='checkout')render()});
 /* Rides use the same request, offers and code as errands. Fares are suggestions: the passenger decides, the driver answers. */
 const RKIND=[['ride','car','Ride','4 seats','Everyday cars',1],['comfort','star','Comfort','4 seats','Newer cars and more room',1.25],['city','map','City to city','4 seats','Long trips between towns',.6]];
@@ -19,7 +19,7 @@ const fareNote=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return '<div cl
 const activeJobs=()=>myO().some(o=>!fin(o))||myE().some(e=>(e.s<4&&!old(e)));
 /* The job that should be tracked right now, if any. Tracking opens on its own; it is not a tab of its own. */
 const autoTrack=()=>{const o=myO().find(x=>!fin(x));if(o)return{kind:'o',id:o.id};const e=myE().filter(x=>x.s<4&&!old(x)&&x.ride!=='hire').sort((a,b)=>b.t-a.t)[0];return e?{kind:'e',id:e.id}:null};
-const svcs=()=>[['st','Directions','stores'],['err','Errand','from $1.50']];
+
 /* One tag is on at a time, and it decides what the map shows. */
 const svcRow=()=>{const on=mapTag(),b=(k,i,l,at)=>`<button class="sv ${on===k?'on':''}" ${at||`data-mtag="${k}"`} aria-pressed="${on===k}">${ic(i,16)}${l}</button>`;return `<div class="svc">${b('near','nav','Near me')}${b('all','globe','Everywhere')}${b('ride','car','Get a ride','data-ride=""')}${b('err','box','Send an errand',`data-a="mode" data-v="${on==='err'?'st':'err'}"`)}${b('hire','wrench','Hire','data-hire=""')}${b('tour','star','Tourist')}${b('travel','plane','Travel')}${b('events','ticket','Events')}${S.mode==='st'&&!S.show?`<button class="sv fnd" data-find aria-label="Search">${ic('search',18)}</button>`:''}</div>`};
 let pc=s=>{const sel=S.show===s.id,has=true,vh=104+(seed(s.id)%4)*24;return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="${S.tab==='map'?'pick':'store'}" data-v="${s.id}" style="${sImg(s,540,vh)};height:${vh}px" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="pcb"><button class="btn g" data-a="dir" data-v="${s.id}">${ic('nav',14)}Directions</button><button class="btn lime" data-a="store" data-v="${s.id}">${s.c==='Restaurants'||s.c==='Groceries'||P.some(p=>p.sid===s.id)?'Order':'View'}</button></div></div>`};
@@ -37,7 +37,6 @@ const n=++errSeq;e.state='loading';mapUI();
 try{const L=await getRoutes(p.ll,e.dest,'car',2);if(n!==errSeq)return;if(!L.length)throw 0;e.routes=L.map(x=>({coords:x.c,km:x.k,min:x.m}));e.ri=0;e.state='ok';if(!e.touched)e.offer=sugOf();
 if(map&&S.tab==='map'&&S.mode==='err')fitCoords(L[0].c)}catch(_){if(n!==errSeq)return;e.routes=null;e.state='err';e.routeKey=null}
 mapUI()}
-async function setErrDest(ll,label){const e=S.err;e.dest=ll;e.name=label;e.routes=null;e.routeKey=null;e.sugg=null;if(!e.touched&&!e.offer)e.offer=1.5;mapUI();errRoute()}
 
 const LIMIT=90000,AT=[25,31,37];
 const left=j=>Math.max(0,Math.ceil(((j.until||0)-Date.now())/1000)),mmss=s=>s>=3600?Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -135,8 +134,8 @@ document.querySelectorAll('#reels iframe').forEach(f=>{if(f.contentWindow!==ev.s
 if(state===1&&!f.dataset.u){f.dataset.u=Date.now();if(snd)yt(f,'unMute')}
 else if(state===2&&snd&&f.dataset.u&&Date.now()-f.dataset.u<2000){yt(f,'mute');yt(f,'playVideo');snd=false;const s=$('#reels .rsnd');if(s)s.innerHTML=ic('mute',22)}})});
 const navBadge=()=>{const b=$('#nav button[data-v="cart"]');if(!b)return;let i=b.querySelector('i');if(cnt()){if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=cnt()}else if(i)i.remove()};
-const fmtN=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'K':String(n);
-const reelN=(id,salt,mult)=>1+((seed(id+salt)%97)*mult);
+
+
 const handle=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 function reelHTML(r){const p=pd(r.pid),s=st(p.sid),off=p.o&&p.o<p.p,lk=(S.rlikes||[]).includes(r.yt),sd=(S.rsaved||[]).includes(r.yt),cn=((S.rcom||{})[r.yt]||[]).length;
 return `<section class="reel" data-yt="${r.yt}" data-pid="${r.pid}" ${r.own?'data-own="1"':''}><div class="rph" style="${img(p.kw,720,1280,p.id,COL[s.c])}"></div><div class="ryt"></div><div class="rshade"></div><div class="rtshade"></div>

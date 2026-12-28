@@ -16,14 +16,8 @@ function signup(){return `${head('store','Mukoto for business')}<p class="mute">
 <div class="box"><h3>Store</h3><label for="bs">Your store</label><select id="bs" class="f">${ST.map(s=>`<option value="${s.id}">${esc(s.n)} · ${esc(s.a)}</option>`).join('')}</select>${bbtn('asstore','','Continue as store','btn w')}</div><button class="btn g w" data-zout>Log out</button>`}
 
 const mine=()=>({e:S.errands.filter(e=>rqMine(e)),o:S.orders.filter(o=>o.srv?o.run:o.runner&&o.runner===B().name)});
-function runnerJobs(){const m=mine(),ae=m.e.filter(e=>e.s<4&&!old(e)),ao=m.o.filter(o=>!fin(o));
-const re=S.errands.filter(e=>!e.carrier&&e.until>Date.now()),ro=S.orders.filter(o=>o.ful!=='collect'&&o.s===3&&!o.runner&&!old(o));
-const active=ae.map(e=>`<div class="box"><b>${esc(e.c)}</b><span class="tg d">${ERRSTAT[e.s]}</span><p class="sm">From ${esc(e.pickName)}<br>To ${esc(e.name)}<br>${esc(e.d||'')}</p><b>${M(e.offer)} cash</b><div class="row">${maps(e.s<2?e.pickup:e.dest)}${bbtn('estep',e.id,['','Item collected','On the way','Complete'][e.s]||'Update')}</div></div>`).join('')
-+ao.map(o=>`<div class="box"><b>${esc(o.store)} delivery</b><span class="tg d">${STAT[o.s]}</span><p class="sm">To ${esc(o.addr)}<br>${esc(o.name||'')} ${esc(o.phone)}</p><b>Collect ${M(o.total)} cash</b><div class="row">${maps(st(o.sid).ll)}${o.s<6?bbtn('ostep',o.id,o.s<5?'Picked up':'In transit'):''}</div>${o.s===6?inp('h'+o.id,'Customer handover code','','tel')+bbtn('handover',o.id,'Confirm delivery','btn w'):''}</div>`).join('');
-return `${head('box','Jobs')}${onLine()}${active}
-<div class="h">Requests</div>${rqOpen().map(reqCard).join('')+ro.map(o=>`<div class="box"><div class="row sp"><b>${esc(o.store)} order</b><b>${M(o.del)} delivery</b></div><p class="sm">To ${esc(o.addr)}</p>${bbtn('claim',o.id,'Accept delivery','btn w')}</div>`).join('')||none('No requests right now.')}`}
-function runnerEarn(){const m=mine(),e=m.e.filter(x=>x.s>=4),o=m.o.filter(x=>x.s>=7),total=e.reduce((a,x)=>a+x.offer,0)+o.reduce((a,x)=>a+x.del,0);
-return `${head('card','Earnings')}<div class="grid">${stat(M(total),'Total earned')}${stat(e.length+o.length,'Jobs completed')}</div>${[...e.map(x=>[x.c,x.offer]),...o.map(x=>[x.store,x.del])].map(([n,v])=>`<div class="box row sp"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||none('Completed jobs appear here.')}`}
+var runnerJobs;
+var runnerEarn;
 
 const myOrders=()=>S.orders.filter(o=>o.sid===B().sid);
 function storeJobs(){const L=myOrders().filter(o=>!fin(o));return `${head('ticket','Orders')}${L.map(o=>{const c=o.ful==='collect';return `<div class="box"><div class="row sp"><b>${esc(o.ref)}</b><span class="tg d">${SL(o)[o.s]}</span></div><p class="sm">${o.items.map(([n,q])=>q+' × '+esc(n)).join('<br>')}</p><div class="row sp"><span class="sm mute">${c?'Collection':'Delivery'} · ${esc(o.phone)}</span><b>${M(o.total)}</b></div>${o.s<3?bbtn('ostep',o.id,['Accept order','Start preparing','Mark ready'][o.s],'btn w'):c?inp('h'+o.id,'Customer code','','tel')+bbtn('handover',o.id,'Confirm collection','btn w'):ownDel(o)||`<p class="sm mute">${o.runner?'Runner: '+esc(o.runner):'Waiting for a runner.'}</p>`}</div>`}).join('')||none('New orders appear here.')}`}
@@ -35,7 +29,7 @@ const views=r==='runner'?{jobs:[runnerJobs,'box','Jobs'],money:[()=>runnerEarn()
 if(r&&!views[b.tab])b.tab='jobs';
 $('#app').innerHTML=r?views[b.tab][0]():signup();
 $('#nav').style.display=r?'flex':'none';$('#nav').innerHTML=r?Object.entries(views).map(([k,[,i,l]])=>`<button class="${b.tab===k?'on':''}" data-b="tab" data-v="${k}" aria-label="${l}">${ic(i,22)}</button>`).join(''):''}
-function runnerProfile(){const u=ACC.get()||{},z=u.biz||{},r=(a,b)=>`<div class="box row sp"><span class="mute">${a}</span><b>${esc(b||'Not added')}</b></div>`;return `${head('user','Profile')}<div class="row" style="gap:14px"><span class="circ" style="width:76px;height:76px;font-size:28px;font-weight:800;background:#000;color:#fff">${esc((B().name||'R')[0].toUpperCase())}</span><div><h2>${esc(B().name)}</h2><span class="tg d acct">${ic('truck',14)}Business account</span></div></div><h3>Runner details</h3>${r('Transport',B().car)}${r('Number plate',z.plate)}${r('Area',z.area)}${r('Phone',u.phone)}${r('Email',u.email)}<button class="btn g w" data-zout>Log out</button>`}
+var runnerProfile;
 const customerRender=render;
 render=function(){if(S.tab==='biz')return bizRender();customerRender();if(S.tab==='home')$('#app').insertAdjacentHTML('beforeend',``)};
 /* A closed store cannot take orders. */
@@ -129,34 +123,12 @@ let manage=false,bmap=null;
 const prevBiz=bizRender,row=(a,b)=>`<div class="box row sp"><span>${a}</span><b>${b}</b></div>`,title=(i,t)=>`<div class="h"><span class="ht">${ic(i,22)}${t}</span></div>`;
 const bar=(l,v,max,txt)=>`<div style="margin:8px 0"><div class="row sp sm"><span>${l}</span><b>${txt}</b></div><div style="height:8px;border-radius:8px;background:#e8e8e8"><div style="height:8px;border-radius:8px;background:#000;width:${max?v/max*100:0}%"></div></div></div>`;
 const bizTop=id=>`<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><button class="circ" data-loc="open" aria-label="Location">${ic('pin')}</button><button class="circ" data-s="notes" aria-label="Notifications">${ic('bell')}</button><button class="circ" data-b="tab" data-v="prof" aria-label="Profile">${avatar(id,36)}</button></div></div>`;
-function bizHome(id){const own=ownList(),sp=own.filter(p=>p.o),open=myOrders().filter(o=>!fin(o)).length;
-return `${bizTop(id)}<h1 style="font-size:34px;margin-top:18px">${st(id).n}</h1>
-<div class="rail"><button class="story you" data-p="manage"><div class="ring">${ic('plus',22)}</div>Add</button>${own.map(p=>`<button class="story" data-p="manage"><div class="ring"><b class="ph" style="${img(p.kw,120,120,p.id,COL[st(id).c])}"></b></div>${esc(p.n.split(' ')[0])}</button>`).join('')}</div>
-<button class="up" data-b="tab" data-v="jobs"><div><span class="mute sm">Up next</span><h2>${open} open order${open===1?'':'s'}</h2></div></button>
-${title('zap','Today’s specials')}<div class="rail">${sp.map(p=>`<button class="sc ph" data-p="manage" style="${img(p.kw,520,380,p.id,COL[st(id).c])}"><span class="b">Save ${M(p.p-p.o)}</span><h3>${esc(p.n)}</h3><span class="sm">${M(p.o)}</span></button>`).join('')||none('Set a special price to feature a product.')}</div>
-${title('grid','My products')}<div class="grid">${own.map(p=>`<div class="pr" data-p="manage"><div class="e ph" style="${img(p.kw,360,260,p.id,COL[st(id).c])}"></div><b>${esc(p.n)}</b><div>${M(p.o||p.p)}</div></div>`).join('')}</div>
-<button class="btn w" data-p="manage">${manage?'Close product editor':'Add or edit products'}</button>${manage?`<div id="editor">${storeProducts()}</div>`:''}`}
+var bizHome;
 const openReqs=()=>S.errands.filter(e=>!e.carrier&&e.until>Date.now()&&e.pickup&&(isDemo()||hv(st(B().sid).ll,e.pickup)<=(prof(B().sid).radius||40)));
 function bizMap(){const L=openReqs();return `${head('map','Customer requests')}<div id="bmap" style="height:45vh;border-radius:18px;overflow:hidden;background:#e8e8e8"></div>${L.map(e=>`<div class="box"><b>${esc(e.d||'Request')}</b><p class="sm mute">From ${esc(e.pickName||'nearby')}, customer offers ${Mp(e.offer||0)}</p>${inp('f'+e.id,'Your price','','number')}${bbtn('offer',e.id,'Send quote','btn w')}</div>`).join('')||none('No open requests. New customer errands appear here.')}`}
 function drawMap(id){if(!window.maplibregl||!$('#bmap'))return;bmap=new maplibregl.Map({container:'bmap',style:STYLE,center:ll2(st(id).ll),zoom:12});new maplibregl.Marker({color:'#000'}).setLngLat(ll2(st(id).ll)).addTo(bmap);openReqs().forEach(e=>new maplibregl.Marker({color:'#888'}).setLngLat(ll2(e.pickup.map(n=>+n.toFixed(3)))).addTo(bmap))}
-function bizHub(id){const L=myOrders(),done=L.filter(o=>o.s>=SL(o).length-1),total=done.reduce((a,o)=>a+o.sub,0),own=ownList(),f=prof(id);
-const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5),k=d.toDateString();return [d.toLocaleDateString('en',{weekday:'short'}),done.filter(o=>new Date((o.hist&&o.hist[0])||o.t).toDateString()===k).reduce((a,o)=>a+o.sub,0)]});
-const max=Math.max(...days.map(d=>d[1])),most=Math.max(1,...own.map(p=>X.stock[p.id]||0));
-return `${bizTop(id)}${head('grid','Business Hub')}<div class="grid">${stat(M(total),'Completed sales')}${stat(L.length,'Orders')}${stat(M(done.length?total/done.length:0),'Average order')}${stat(own.filter(isLow).length,'Low stock')}</div>
-${title('card','Sales, last 7 days')}<div class="box">${days.map(([d,v])=>bar(d,v,max,M(v))).join('')}</div>
-${title('card','Payment methods')}${row('EcoCash',f.eco||'Not added')}${row('InnBucks',f.inn||'Not added')}${row('Bank',f.bank||'Not added')}<button class="btn g w" data-p="edit">Edit payment details</button>
-<div class="box">${['Not yet paid','Deposit paid','Partially paid','Paid','Refunded'].map(s=>{const n=L.filter(o=>(X.pay[o.id]||'Not yet paid')===s).length;return bar(s,n,L.length,n)}).join('')}</div>
-${title('box','Stock levels')}<div class="box">${own.map(p=>bar(esc(p.n),X.stock[p.id]||0,most,X.stock[p.id]??'Not counted')).join('')}</div>
-${own.map(p=>`<div class="box">${inp('st'+p.id,'Count for '+esc(p.n),X.stock[p.id]??'','number').replace('<input',`<input min="0" data-x="stock" data-id="${p.id}"`)}</div>`).join('')}
-${title('grid','Other stores’ prices')}${P.filter(p=>p.sid!==id).slice(0,6).map(p=>row(esc(p.n),M(p.o||p.p))).join('')}`}
-function bizProfile(id){if(editing)return profilePage()+`<button class="btn g w" data-p="here">Set store location to where I am</button>`;
-const s=st(id),f=prof(id),L=myOrders(),n=(v,l)=>`<div style="text-align:center;flex:1"><h2>${v}</h2><span class="sm">${l}</span></div>`;
-return `${cover(id)}<div class="row" style="margin-top:56px">${avatar(id,86)}${n(ownList().length,'Products')}${n(L.length,'Orders')}${n(L.filter(o=>o.s>=SL(o).length-1).length,'Completed')}</div>
-<h3>${s.n}</h3><p class="sm mute">${f.user?'@'+f.user+', ':''}${s.c}</p><span class="tg d acct">${ic('store',14)}Business account</span><p>${f.about||''}</p>
-<div class="fulrow"><button class="ftag" data-p="edit">Edit profile</button><button class="ftag" data-p="share">Share profile</button><button class="ftag" data-zout>Log out</button></div>
-<h3>Business details</h3>${row('Type of business',s.c)}${row('Location',s.a)}${row('Hours',s.h)}${row('Phone',f.phone||'Not added')}
-<h3>Merchant details</h3>${row('Merchant name',f.mname||'Not added')}${row('EcoCash code',f.eco||'Not added')}${row('InnBucks',f.inn||'Not added')}${row('Bank',f.bank||'Not added')}
-`}
+var bizHub;
+var bizProfile;
 bizRender=function(){const b=B();if(b.role!=='store')return prevBiz();
 if(!['home','map','reels','jobs','hub','prof','edit'].includes(b.tab)||b.fresh!==1){b.tab='home';b.fresh=1}
 const id=b.sid,t=b.tab,reels=t==='reels';if(bmap){bmap.remove();bmap=null}
@@ -183,14 +155,7 @@ if(!a.size||!L.length)return null;const v=L.map(p=>(p.o||p.p)/factor(det(p.id))*
 const val=i=>{const e=document.getElementById(i);return e?e.value.trim():''};
 const form=()=>({name:val('e_n').replace(/[<>"]/g,''),d:{storage:val('e_storage'),cond:val('e_cond'),bat:+val('e_bat')||0}});
 function showRange(){const f=form(),r=priceRange(f.name,pid,f.d),e=$('#range');if(!e)return;e.innerHTML=r?`<b>Fair price: ${M(r.lo)} to ${M(r.hi)}</b><br>Based on ${r.n} similar listing${r.n>1?'s':''} on Mukoto.`:'No similar listing on Mukoto yet, so no price range can be shown.';const ph=$('#phone');if(ph)ph.hidden=!isPhone(f.name)}
-function editor(){const p=P.find(x=>x.id===pid)||{n:'',p:'',o:''},d=det(pid),sel=(i,l,o,v)=>`<label for="${i}">${l}</label><select id="${i}" class="f">${o.map(x=>`<option value="${x}" ${v===x?'selected':''}>${x||'Choose'}</option>`).join('')}</select>`;
-return `<div class="row sp" style="margin-top:56px"><button class="circ" data-b="tab" data-v="home" aria-label="Back">${ic('back')}</button><b>${p.id?'Edit product':'New product'}</b><span style="width:44px"></span></div>
-<div class="row" style="align-items:stretch;gap:8px"><label id="phimg" aria-label="Change photo" style="display:block;flex:1;height:280px;border-radius:20px;margin:12px 0;cursor:pointer;${p.id?pimg(p):'background:#e8e8e8'}"><span class="tg">Change photo</span><input id="e_photo" type="file" accept="image/*" hidden></label><div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;width:82px">${[['box',X.stock[pid]??'?','in stock'],['ticket',myOrders().reduce((a,o)=>a+o.items.reduce((c,[n,q])=>c+(n===p.n?q:0),0),0),'ordered'],['zap',p.o?'On':'Off','special']].map(([i,v,l])=>`<div class="box sm" style="flex:1;margin:0;padding:6px;text-align:center">${ic(i,22)}<br><b>${v}</b><br>${l}</div>`).join('')}</div></div>
-${inp('e_n','Product name',p.n).replace('class="f"','class="f" style="font-size:24px;font-weight:800"')}${inp('e_tags','Short tags, separated by commas',d.tags||'')}
-<div id="phone" hidden>${sel('e_storage','Storage',['','32GB','64GB','128GB','256GB','512GB'],d.storage)}${sel('e_cond','Condition',['','New','Like new','Used'],d.cond)}${inp('e_bat','Battery health (%)',d.bat||'','number')}</div>
-<div class="grid"><div>${inp('e_p','Price (USD)',p.p,'number')}</div><div>${inp('e_o','Special price',p.o||'','number')}</div></div><p class="box sm" id="range"></p>
-${[1,2,3].map(i=>inp('e_h'+i,'Highlight '+i,d['h'+i]||'')).join('')}${inp('e_desc','Description',d.desc||'')}${inp('e_st','Stock count',X.stock[pid]??'','number')}
-<button class="btn w" style="border-radius:999px" data-p="psave">Save product</button>${p.id?`<button class="btn g w" data-b="remove" data-v="${p.id}">Remove product</button>`:''}`}
+var editor;
 /* How products do across the whole app: sales first, then how many people saved or carted them. */
 const market=()=>{const n={},w={},k=(sid,nm)=>sid+'|'+nm;S.orders.forEach(o=>(o.items||[]).forEach(([nm,q])=>{n[k(o.sid,nm)]=(n[k(o.sid,nm)]||0)+q}));(S.favs||[]).forEach(v=>w[v]=(w[v]||0)+1);Object.keys(S.cart||{}).forEach(v=>w[v]=(w[v]||0)+1);return P.filter(p=>st(p.sid)&&!p.hold).map(p=>({p,n:Math.max(n[k(p.sid,p.n)]||0,typeof SOLD==='object'&&SOLD[p.sid+'|'+p.n]||0),w:(w[p.id]||0)+(p.o?.5:0)})).sort((a,b)=>b.n-a.n||b.w-a.w||a.p.p-b.p.p)};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mkp]');if(!b)return;const p=pd(b.dataset.v),o=P.filter(x=>x.id!==p.id&&norm(x.n)===norm(p.n)).map(x=>x.o||x.p),m=market().find(x=>x.p.id===p.id);sheet('Market',`<div class="ph" style="${pimg(p)};height:240px;border-radius:26px"></div><h1 style="margin:16px 0 4px">${esc(p.n)}</h1><p class="mute" style="margin:0 0 14px">${esc(st(p.sid).n)}</p><div class="box"><div class="row sp"><span>Price</span><b>${M(p.o||p.p)}</b></div><div class="row sp" style="margin-top:10px"><span>Sold in the app</span><b>${m.n}</b></div>${o.length?`<div class="row sp" style="margin-top:10px"><span>Same item elsewhere</span><b>from ${M(Math.min(...o))}</b></div>`:''}</div>`)});
@@ -203,7 +168,7 @@ return `${bizTop(id)}<h1 style="font-size:34px;margin-top:18px">${st(id).n}</h1>
 ${title('zap','Best sellers on Mukoto')}<p class="sm mute" style="margin:-4px 0 12px">Every product in the app, best sellers first. ${best.length?'Yours sold '+best.reduce((a,p)=>a+sold[p.n],0)+' this month.':''}</p><div class="rail">${market().slice(0,40).map(({p,n})=>`<button class="sc mktc ph" ${p.sid===id?`data-p="open"`:'data-mkp'} data-v="${p.id}" style="${pimg(p)}"><span class="b">${n?n+' sold':p.o?'On special':'Listed'}</span><h3>${esc(p.n)}</h3><span class="sm">${M(p.o||p.p)} · ${p.sid===id?'Yours':esc(st(p.sid).n)}</span></button>`).join('')}</div>
 ${title('grid','My products')}<div class="pg2">${own.map(x=>mpCard(x,id)).join('')}</div>`};
 const payForm=id=>{const f=prof(id);return `<h3 id="payform">Payment details</h3><div class="box">${inp('pay_mname','Merchant name',f.mname||'')}${inp('pay_eco','EcoCash merchant code',f.eco||'')}${inp('pay_inn','InnBucks number',f.inn||'')}${inp('pay_bank','Bank name and account',f.bank||'')}<button class="btn w" data-p="paysave">Save payment details</button></div>`};
-const oldP=bizProfile;bizProfile=id=>editing?oldP(id):oldP(id).replace(/<h3>Merchant details[\s\S]*?(?![\s\S])/,()=>payForm(id));
+
 bizHub=id=>{const L=myOrders(),done=L.filter(o=>o.s>=SL(o).length-1),total=done.reduce((a,o)=>a+o.sub,0),own=ownList(),f=prof(id);
 const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-i*864e5),l=done.filter(o=>new Date((o.hist&&o.hist[0])||o.t).toDateString()===d.toDateString());return mini(i?d.toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'}):'Today',M(l.reduce((a,o)=>a+o.sub,0)),l.length+' orders')});
 return `${bizTop(id)}${head('grid','Business Hub')}<div class="grid">${stat(M(total),'Completed sales')}${stat(L.length,'Orders')}${stat(M(done.length?total/done.length:0),'Average order')}${stat(own.filter(isLow).length,'Low stock')}</div>
@@ -295,18 +260,7 @@ const fade=(el,u)=>{el.style.background=`url(${u}) center/cover`;el.animate?.([{
 let at=0;setInterval(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const el=$('#phimg')||$('#pmain');if(!el||!el.offsetParent)return;const L=el.id==='phimg'?shots:shotsOf(pd(S.pid));if(L.length<2)return;at=(at+1)%L.length;fade(el,L[at]);if(el.id==='phimg')dots(at)},3500);
 document.addEventListener('change',ev=>{if(ev.target.id==='e_tags'){ev.target.value=tagsOf(ev.target.value).map(x=>'#'+x).join(' ');live()}});
 /* customer product page: large photo, thumbnails on the right */
-const oldProduct=product;product=function(){const h=oldProduct(),p=pd(S.pid),s=st(p.sid),d=det(p.id),L=shotsOf(p),f=prof(s.id),price=pr(p),opts=(h.match(/<div class="row popts">[\s\S]*?<\/div>(?=\r?\n<h3>)/)||[''])[0];
-const acc=(a,b)=>`<details style="border-top:1px solid #ddd;padding:12px 0"><summary><b>${a}</b></summary><p class="sm mute">${b}</p></details>`;
-const perk=(i,l)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px" class="sm">${ic(i,22)}<span>${l}</span></div>`;
-return `<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><button class="circ" data-a="fav" data-v="${p.id}" aria-label="Favourite" style="${S.favs.includes(p.id)?'background:#000;color:#fff':''}">${ic('heart')}</button><button class="circ" data-a="pback" aria-label="Back">${ic('back')}</button></div></div>
-<div style="display:flex;gap:8px;margin-top:14px;height:320px"><div id="pmain" style="flex:1;border-radius:16px;${L[0]?`background:url(${L[0]}) center/cover`:img(p.kw,800,800,p.id,COL[s.c])}"></div>${L.length>1?`<div style="width:58px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">${L.map((u,i)=>`<button data-th="${i}" aria-label="Photo ${i+1}" style="flex:0 0 58px;border-radius:10px;background:url(${u}) center/cover"></button>`).join('')}</div>`:''}</div>
-<p class="sm mute">${stars(0)} No reviews yet</p><h2>${p.n}</h2><p class="mute">${INFO[p.base||p.id]||''}</p>
-<div class="fulrow" style="flex-wrap:wrap">${tagsOf(d.tags).map(x=>`<span class="tg">#${esc(x)}</span>`).join('')}</div>
-<div class="row" style="gap:4px">${perk('store',s.v?'Verified store':'Local store')}${perk('truck','Delivery or collection')}${perk('card','Pay the seller')}</div>
-<div class="row" style="gap:10px;margin:14px 0"><b class="pprice">${M(price)}</b>${p.o?`<s class="old">${M(p.p)}</s><span class="tg d">${Math.round((1-p.o/p.p)*100)}% off</span>`:''}</div>${opts}
-<h3>Choose quantity</h3>${[1,2,3].map(n=>`<label class="box row sp"><span><input type="radio" name="pack" value="${n}" ${n===1?'checked':''}> ${n} × ${p.n}</span><b>${M(price*n)}</b></label>`).join('')}
-<button class="btn w" data-pack="${p.id}">Add to cart${S.cart[p.id]?' ('+S.cart[p.id]+' in cart)':''}</button><button class="btn g w" data-a="buynow" data-v="${p.id}">Buy now</button>
-${acc('Product details',esc(hl(d)).replace(/\n/g,'<br>')||`Sold by ${s.n} in ${s.a}.`)}${acc('Delivery and collection',f.del||f.col?[f.del&&'Delivery available',f.col&&'Collection available'].filter(Boolean).join('. '):'Choose delivery or collection at checkout.')}${acc('Common questions','Payment is arranged with the seller. Mukoto does not process it.')}`};
+
 document.addEventListener('click',ev=>{const th=ev.target.closest('[data-th]');if(th){at=+th.dataset.th;fade($('#pmain'),shotsOf(pd(S.pid))[at]);return}const t=ev.target.closest('[data-pack]');if(!t)return;S.cart[t.dataset.pack]=(S.cart[t.dataset.pack]||0)+ +$('input[name=pack]:checked').value;save();render();success('Added to your cart.')});
 /* hub: sales trend */
 const oldHub=bizHub;bizHub=id=>{const done=myOrders().filter(o=>o.s>=SL(o).length-1),sum=i=>done.filter(o=>new Date((o.hist&&o.hist[0])||o.t).toDateString()===new Date(Date.now()-i*864e5).toDateString()).reduce((a,o)=>a+o.sub,0);
@@ -341,7 +295,7 @@ const clips=sid=>idb('readonly',s=>s.getAll()).then(a=>a.filter(c=>c.sid===sid))
 const video=c=>`<div class="box"><video src="${URL.createObjectURL(c.file)}" controls playsinline style="width:100%;max-height:420px;border-radius:14px"></video><p>${esc(c.text)}</p></div>`;
 let studio=()=>{sheet('Your reels',`<div class="box"><label for="rv">Video, up to 30 MB</label><input id="rv" type="file" accept="video/*">${inp('rt','Caption')}<button class="btn w" data-s="publish">Publish to your store page</button></div><div id="rl"></div>`);clips(B().sid).then(a=>{const e=$('#rl');if(e)e.innerHTML=a.map(video).join('')||none('No reels yet.')}).catch(()=>toast('Videos cannot be saved in this browser'))};
 const sp=storePage;storePage=function(){const id=S.sid,on=X.accept[id]||{},acc=PAY.filter(([k])=>on[k]).map(x=>x[1]).join(', ');clips(id).then(a=>{const e=$('#sclips');if(e&&S.sid===id)e.innerHTML=a.map(video).join('')}).catch(()=>{});return sp()+(acc?`<p class="box sm">Accepts: ${acc}</p>`:'')+'<div id="sclips"></div>'};
-const hub=bizHub;bizHub=id=>hub(id).replace('<div class="box">',()=>[['card','Payment options','pay'],['user','Customers','crm'],['play','Your reels','reels'],['grid','Drafts and promotions','promos']].map(([i,l,v])=>`<button class="box row sp" style="width:100%" data-s="${v}"><span class="row" style="gap:10px">${ic(i,22)}<b>${l}</b></span><span>›</span></button>`).join('')+'<div class="box">').replace(/(data-x="stock" data-id="([^"]+)"[^>]*>)/g,(m,a,i)=>a+`<div style="height:6px;background:#ddd;border-radius:6px;margin-top:8px"><div style="height:6px;background:#000;border-radius:6px;width:${Math.min(100,(X.stock[i]||0)*2)}%"></div></div>`);
+const hub=bizHub;
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-s]');if(!t)return;const a=t.dataset.s,v=t.dataset.v,id=B().sid,close=()=>$('#sh')?.remove();
 if(a==='close'){close();render()}else if(a==='pay')payments();else if(a==='notes')notes();else if(a==='crm')customers();else if(a==='promos')promos();else if(a==='reels')studio();
 else if(a==='go'){close();B().tab=v;render()}else if(a==='draft'){close();pid=v;B().tab='edit';render()}
@@ -447,7 +401,7 @@ else if('zcart' in t.dataset){S.tab='cart';render()}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-a="place"]'))setTimeout(()=>{const o=S.orders[0];if(o&&!o.ll&&S.located){o.ll=S.me.map(n=>+n.toFixed(2));save()}},60)},true);
 const rr=render;render=function(){rr();};
 /* hub: analytics, audience and import */
-const bar2=(l,v,max,t)=>`<div style="margin:10px 0"><div class="row sp sm"><span>${esc(l)}</span><b>${t??v}</b></div><div class="track"><i style="width:${max?v/max*100:0}%"></i></div></div>`;
+
 const near2=ll=>ll?ST.reduce((b,s)=>hv(ll,s.ll)<hv(ll,b.ll)?s:b).a:'Area not shared';
 let GEO=[];
 const oh=bizHub;bizHub=id=>{const extra=['Analytics','Audience','Import'],cur=ht;if(extra.includes(cur))ht='More';let h=oh(id);ht=cur;
@@ -492,14 +446,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.dot{display:inline-block;w
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-zbuy]');if(!t)return;S.cart[t.dataset.zbuy]=(S.cart[t.dataset.zbuy]||0)+ +$('input[name=pack]:checked').value;save();S.tab='cart';scrollTo(0,0);render()});
 let meOn=false;
 const meUser=()=>ACC.get()||{};
-function mePage(){const u=meUser(),row=(l,v)=>`<div class="box row sp"><span class="mute">${l}</span><b>${esc(v||'Not added')}</b></div>`,n=(v,l)=>`<div style="text-align:center;flex:1"><h2>${v}</h2><span class="sm">${l}</span></div>`;
-return `<h1 class="tr"><span class="ht">${ic('user',24)}Profile</span></h1>
-<div class="row" style="margin-top:12px"><label class="circ" style="width:86px;height:86px;cursor:pointer;background-size:cover;background-position:center;${pic()?`background-image:url('${pic()}')`:''}" aria-label="Set profile photo">${pic()?'':ic('user',32)}<input id="av" type="file" accept="image/*" hidden></label>${n(myO().length,'Orders')}${n(S.favs.length,'Favourites')}${n(Object.values(S.cart).reduce((a,b)=>a+b,0),'In cart')}</div>
-<h3>${esc(u.name||'Shopper')}</h3><p class="sm mute">${u.user?'@'+esc(u.user):''}</p><span class="tg d acct">${ic('user',14)}Personal account</span>
-<div class="fulrow"><button class="ftag" data-meedit>Edit profile</button><button class="ftag" data-meshare>Share profile</button><button class="ftag" data-zout>Log out</button></div>
-<h3>My details</h3>${row('Email',u.email)}${row('Phone',u.phone)}${row('Delivery address',u.addr)}
-<h3>Favourites</h3>${S.favs.map(i=>pd(i)).filter(Boolean).map(x=>`<button class="box row sp" style="width:100%" data-a="prod" data-v="${x.id}"><span>${esc(x.n)}</span><b>${M(pr(x))}</b></button>`).join('')||'<p class="mute">No favourites yet.</p>'}
-<h3>Shortcuts</h3><button class="box row sp" style="width:100%" data-a="tab" data-v="orders"><b>My orders</b><span>›</span></button><button class="box row sp" style="width:100%" data-a="tab" data-v="cart"><b>My cart</b><span>›</span></button>`}
+var mePage;
 const meR=render;render=function(){meR();if(S.tab!=='home')meOn=false;if(S.tab==='biz')return;const nav=$('#nav');
 nav.insertAdjacentHTML('beforeend',`<button data-me aria-label="Profile">${ic('user',22)}</button>`);
 if(meOn){$('#app').innerHTML=mePage();nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.hasAttribute('data-me')))}};

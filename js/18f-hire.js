@@ -11,7 +11,7 @@ const hkOf=k=>HK.find(x=>x[0]===k)||HK[HK.length-1],hMove=k=>hkOf(k)[1]==='move'
 const HU=[['hours','Hours'],['days','Days'],['job','The whole job']],hDay=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 const hWhen=h=>!h.day?'As soon as possible':(h.day===hDay(0)?'Today':h.day===hDay(1)?'Tomorrow':new Date(h.day+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+(h.at?' at '+h.at:'');
 const hLong=h=>h.u==='job'?'The whole job':h.n+' '+(h.n===1?h.u.slice(0,-1):h.u);
-const isH=e=>!!(e&&e.ride==='hire'),myH=()=>myE().filter(e=>isH(e)&&e.s<4&&!old(e)),hNew=()=>({k:'',g:'',u:'hours',n:2,day:'',at:'',pick:''});
+const isH=e=>!!(e&&e.ride==='hire'),myH=()=>myE().filter(e=>isH(e)&&e.s<4&&!old(e));
 /* Real hire companies and the prices they publish on their own websites (read 28 December 2026). Their photos, their numbers. */
 const EGP='https://hebbkx1anhila5yf.public.blob.vercel-storage.com/',PHZ={by:'Plant Hire Zimbabwe',town:'Harare',tel:'0772593344',web:'https://www.planthire.co.zw/shop/'},DEV={by:'Delightful Events',town:'Harare',tel:'0773364672',web:'https://delightfulevents.co.zw/'};
 const HLS=[{id:'eg',k:'tlb',n:'JCB 3DX Plus TLB with operator',p:400,u:'a day',d:'Digging, trenching and loading. An experienced operator comes with the machine.',inc:'8 working hours and the operator. Fuel and delivery of the machine are extra.',by:'The Earth Guys',town:'Harare',tel:'0780761365',web:'https://www.theearthguys.com/',img:[EGP+'IMG_6947-min.jpg-tku67q0rxwBQ2zmy4EyyQKYunNUE9y.jpeg',EGP+'IMG_6942-min.jpg-Sz5JzQDMIYHZvm43CRPShmzPaNEhjS.jpeg',EGP+'IMG_6935-min.jpg-O5hNhiPwJblG2hdwLNHCpgbXNLviZ1.jpeg']},
@@ -23,7 +23,7 @@ const hNear=x=>{const c=norm((curCity&&curCity())||'');return c&&norm(x.town||''
 const hProd=()=>P.filter(p=>/\b(hire|rental|for rent)\b/i.test(p.n)&&st(p.sid)&&near(st(p.sid)));
 /* Hire companies on the map that have not published a price */
 const hCos=()=>ST.concat(Object.values(PLX)).filter(s=>!s.evp&&/\b(plant hire|equipment hire|tool hire|truck hire|car hire|removals?|movers|haulage|logistics|marquee)\b/i.test(s.n)&&hv(S.me,s.ll)<60).sort((a,b)=>hv(S.me,a.ll)-hv(S.me,b.ll));
-let HF=null,HV=null,HB=[],hq='',hg='',HJ=null;
+let HF=null,HV=null,HB=[],hq='',hg='';
 const hNewF=k=>{const m=hMove(k);return{k,u:m||hkOf(k)[1]==='people'?'job':'days',n:1,day:'',at:'',pick:'',desc:'',offer:0,pickup:[...S.me],pickName:'My location',dest:null,name:'',r:null}};
 const hTile=(x,img)=>`<span class="t ph hti" ${img?`style="background-image:url('${esc(img)}')"`:''}>${img?'':ic(hkOf(x)[2],24)}</span>`;
 const hLi=(a,tile,t,s,p,u)=>`<button class="srow hli" ${a}>${tile}<span class="hlt"><b>${t}</b><span class="sm mute">${s}</span></span><span class="hlp">${p?`<b>${p}</b>`:''}${u?`<small>${u}</small>`:''}</span></button>`;
@@ -123,7 +123,7 @@ const stOf=(e,k)=>isH(e)?['Request sent','Booked','Work started','Working','Fini
 /* On the home page */
 const homeH=home;home=function(){const h=homeH(),i=h.indexOf('<div class="h">'),b=(g,n,l)=>`<button class="hrq" data-hire="${g}"><i>${ic(n,22)}</i><b>${l}</b></button>`;return i<0?h:h.slice(0,i)+`<div class="h"><span class="ht">${ic('wrench',22)}Hire someone</span> <button class="va" data-hire="">View all</button></div><div class="hhs">${b('move','truck','Move something')}${b('machine','crane','Machines')}${b('people','user','People')}${b('event','note','Events')}</div>`+h.slice(i)};
 /* ---------- The tag row is on every customer map page, in the same place ---------- */
-let tagX=null;const tagMid=()=>{const o=$('#mapui .svc .sv.on'),v=o&&o.parentElement;if(v)v.scrollLeft=Math.max(0,o.offsetLeft-v.offsetLeft-(v.clientWidth-o.offsetWidth)/2)};
+const tagMid=()=>{const o=$('#mapui .svc .sv.on'),v=o&&o.parentElement;if(v)v.scrollLeft=Math.max(0,o.offsetLeft-v.offsetLeft-(v.clientWidth-o.offsetWidth)/2)};
 function tagFix(){if(S.tab!=='map'||ACC.biz()||NV.on||gd&&gd.on)return;const m=$('#mapui');if(!m||m.querySelector('.svc'))return;const b=m.querySelector('.sh')||m.querySelector('.choose,.route');if(!b)return;const g=b.querySelector(':scope>.grab');if(g)g.insertAdjacentHTML('afterend',svcRow());else b.insertAdjacentHTML('afterbegin',svcRow());if(!g)b.querySelector('.svc').style.position='static';if(b.matches('.sh')){if(b.style.height)fitH();b.scrollTop=0}tagMid()}
 new MutationObserver(tagFix).observe($('#mapui'),{childList:true,subtree:true});
 /* iPhones leave the page shifted after the keyboard closes, which cut off the bottom of the map pages. Put it back. */

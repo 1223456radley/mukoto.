@@ -42,7 +42,7 @@ const plg=(k,z=44,q=['woo','ebay','wix'].includes(k)?.8:.52)=>`<span class="plg"
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':fm(t)};
 /* One link for a whole store. The platform is worked out from the address. */
 const HOSTS=[[/(^|\.)(wa\.me|whatsapp\.com)$/,'wa'],[/(^|\.)instagram\.com$/,'ig'],[/(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$/,'fb'],[/(^|\.)tiktok\.com$/,'tt'],[/(^|\.)(t\.me|telegram\.(me|org))$/,'tg'],[/(^|\.)pinterest\./,'pin'],[/(^|\.)(x|twitter)\.com$/,'x'],[/(^|\.)threads\.(net|com)$/,'th'],[/(^|\.)(youtube\.com|youtu\.be)$/,'yt'],[/(^|\.)etsy\.(com|me)$/,'etsy'],[/(^|\.)ebay\./,'ebay']];
-const whyNot_={wa:'WhatsApp only shows a store inside its own app, so its link carries no products to read. Export the chat or group where you post them, photos included, and Mukoto builds your store from that.',ig:'Instagram does not let other apps read a shop from its link. Your export file holds every post and photo.',fb:'Facebook does not let other apps read a shop from its link. Your export file holds your posts, Marketplace items and photos.'};
+
 /* Bringing in a shop starts with whose shop it is: the link must match this business profile, then its owner proves it. */
 async function linkStore(raw,btn){const sid=B().sid,w=whoIs(raw);if(!w){say('Paste the full web address of your store.');return}
 if(w.k!=='web'&&w.k!=='sheets'){const e=matchMe(sid,w);if(e){say(e);return}plOpen(w.k);return}

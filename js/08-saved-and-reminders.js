@@ -1,5 +1,5 @@
 /* ---------- Saved: items, stores and videos in one place ---------- */
-let svt='items',lastUid='';
+let svt='items';
 const snapOf=v=>{const p=pd(v);if(p){const s=st(p.sid)||{};return{k:'p',n:p.n,p:p.p,o:p.o||null,im:ownShot(p.id)||'',s:{id:s.id,n:s.n,a:s.a,c:s.c,ll:s.ll,h:s.h,r:s.r}}}const s=st(v);return s?{k:'s',n:s.n,s:{id:s.id,n:s.n,a:s.a,c:s.c,ll:s.ll,h:s.h,r:s.r}}:null};
 /* Shops found on the live map are remembered with whatever was saved from them, so nothing disappears after a refresh. */
 function restoreKeeps(){S.keepx=S.keepx||{};S.reports=S.reports||[];for(const v of S.favs||[]){const k=S.keepx[v];if(!k){const x=snapOf(v);if(x)S.keepx[v]=x;continue}if(k.s&&k.s.id&&!st(k.s.id)&&k.s.ll)PLX[k.s.id]=Object.assign({v:1},k.s)}}
@@ -87,7 +87,7 @@ else if(k==='yt')h=/^@/.test(seg[0]||'')?seg[0]:['channel','c','user'].includes(
 else if(k==='tg')h=seg[0]==='s'?seg[1]||'':seg[0]||'';
 else if(['p','reel','reels','stories','explore','tv','status','i','pin','video','t'].includes(seg[0]))h='';else h=seg[0]||'';
 return{k,h:hKeyOf(k,h),u}}
-const AUTO=['web'],EXPORT=['ig','fb'];
+const EXPORT=['ig','fb'];
 const codeOf=(sid,key)=>X.codes[sid+key]=X.codes[sid+key]||'mk-'+Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const showH=(k,h)=>k==='wa'?'+'+h:k==='web'||k==='sheets'?h:'@'+h;
 /* The account on the shop's Mukoto profile for a platform. WhatsApp starts from the phone number the account signed up with. */

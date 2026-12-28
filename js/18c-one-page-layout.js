@@ -25,7 +25,7 @@ else if(t=q('[data-dsave]')){const k=t.dataset.dsave,L=S.dsaved=S.dsaved||[],on=
 /* ---------- Places ---------- */
 /* A list to send with a runner only makes sense where you buy a basket of things or order from a menu. */
 const HASLIST=s=>['Groceries','Wholesale'].includes(s.c)||s.c==='Pharmacy'||s.c==='Restaurants';
-const DOSTAY=/Stays|Travel/,ACT={Stays:['Check rooms','bed'],Travel:['See their website','globe'],Restaurants:['See their website','globe'],Banks:['Open their website','globe'],Cars:['See what they have','car']};
+const ACT={Stays:['Check rooms','bed'],Travel:['See their website','globe'],Restaurants:['See their website','globe'],Banks:['Open their website','globe'],Cars:['See what they have','car']};
 const dpKind=s=>s.k?s.k.replace(/_/g,' ').replace(/^./,x=>x.toUpperCase()):s.c==='All'?'Shop':s.c;
 const placePics=s=>{const x=siteOf(s),b=bldOf(s),l=logoOf(s)||null,own=s.pic||'',web=x&&x.img&&LRT[x.img]!==-1?x.img:'';const L=gridPics([own,b&&b.u,web]);const main=L.length?L:[sImg(s,800,800)];const lg=!l&&!autoLogo(s)?'':`${sImg(s,120,120)}`;const O=L.slice();if(!L.length)O.push(main[0]);if(L.length&&lg&&/contain|no-repeat/.test(lg)&&O.length<3)O.push(lg);for(const c of cityPics(s)){if(O.length>=3)break;if(!O.some(o=>o.includes(c)))O.push(c)}return O};
 const infoD=infoPage;infoPage=function(s){const T=document.createElement('template');T.innerHTML=infoD(s);const D=T.content,i=PUB[s.id]||{},g=goneOf(s),t=trip(s),web=webOf(s)||i.web||'',far=mT(hv(S.me,s.ll)*1000),b=brOf(s),tel=D.querySelector('[data-tel]'),soc=D.querySelector('.psoc'),lb=D.querySelector('#lbx');if(lb&&!HASLIST(s))lb.remove();

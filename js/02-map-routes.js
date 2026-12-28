@@ -9,7 +9,7 @@ return new Promise((ok,no)=>{const cs=[],ts=[];let left=jobs.length,i=0,over=fal
 I.run='<circle cx="14" cy="4" r="1.600"/><path d="m4 17 5 1 .75-1.500M15 21v-4l-4-3 1-6M7 12V9l5-1 3 3 3 1"/>';I.up='<path d="M12 21V4"/><path d="m5 11 7-7 7 7"/>';I.menu='<path d="M4 6h16M4 12h16M4 18h16"/>';I.send='<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>';
 const mT=m=>m<950?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(m<9950?1:0)+' km';
 /* Lines: travelled part, road ahead, and a dotted last stretch from the road to the door. */
-const LINES=['rtd','rtx','rtw','rt'];
+
 const lineF=c=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c.map(ll2)}});
 function setLine(id,data,paint,before){if(map.getSource(id)){map.getSource(id).setData(data);return}map.addSource(id,{type:'geojson',data});map.addLayer({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint},before&&map.getLayer(before)?before:undefined)}
 function doorLines(c,a,b){if(!mapReady||!c.length)return;const parts=[[a,c[0]],[c[c.length-1],b]].filter(([x,y])=>x&&y&&hv(x,y)>.012);setLine('rtx',{type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:parts.map(p=>p.map(ll2))}},{'line-color':'#0A0A0F','line-width':4,'line-dasharray':[.1,2]},'rtw')}

@@ -6,7 +6,7 @@ const meToU=m=>{const u={name:m.name,user:m.user,email:m.email,phone:m.phone,typ
 const srvLogin=async(id,pass)=>meToU(API.me=await api('auth/login',{id,pass})),srvSignup=async u=>meToU(API.me=await api('auth/signup',u));
 const srvLink=window.srvLink=async(act,k,h,code)=>{if(!API.on)return'';try{await api('links',{act,k,h,code});return''}catch(e){return e.message}};
 const srvRep=r=>{if(API.on)api('reports/'+r.id+'/answer',{yes:r.st==='yes'}).catch(e=>toast(e.message))};
-const put_=(L,x)=>{const i=L.findIndex(y=>y.id===x.id);i<0?L.push(x):Object.assign(L[i],x)};
+
 function addShop(s){const o=ST.find(x=>x.id===s.id);o?Object.assign(o,s):ST.push(s)}
 /* Shops and products everyone can see */
 let SOLD={};async function srvCatalog(){if(!API.on)return;let c;try{c=await api('catalog')}finally{API.ready=1}const own=ACC.biz()?B().sid:'',ids=new Set(c.stores.map(s=>s.id));for(let i=ST.length-1;i>=0;i--)if(ST[i].srv&&!ids.has(ST[i].id)&&ST[i].id!==own)ST.splice(i,1);c.stores.forEach(s=>{if(s.id!==own){addShop({...s,srv:1,a:s.a||'',h:s.h||''});if(s.logo||s.cover||s.about)X.profile[s.id]={logo:s.logo,cover:s.cover,about:s.about,user:s.user};S.closed=S.closed||{};if(s.open)delete S.closed[s.id];else S.closed[s.id]=1}});
