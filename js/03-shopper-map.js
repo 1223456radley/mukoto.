@@ -11,17 +11,17 @@ const RKIND=[['ride','car','Ride','4 seats','Everyday cars',1],['comfort','star'
 const rideFare=(km,k)=>Math.max(1.5,Math.round((.8+.32*km)*((RKIND.find(x=>x[0]===k)||RKIND[0])[5])*2)/2);
 const rideDemo=f=>[['d1','Moses','4.89','620 rides','Honda Fit, silver',0,6],['d2','Maybin','4.91','344 rides','Toyota Aqua, white',.5,4],['d3','Rudo','4.8','96 rides','Nissan Note, blue',1,3]].map(([id,name,rating,rides,car,x,eta])=>({id,name,rating,rides,car,mode:'car',fare:+(f+x).toFixed(2),eta,yours:!x}));
 const canDrive=()=>['car','truck'].includes(B().mode);
-const mapTag=()=>S.mode==='err'?S.err.ride?'ride':'err':S.scope!=='all'?'near':S.tour?'tour':S.mtag||'all';
-const kindOk=e=>!!e.ride===!!S.err.ride;const errJob=()=>{const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb&&jb.s<4&&!old(jb)&&kindOk(jb))return jb;if(!S.req&&!S.job||jb&&!kindOk(jb)){const o=myE().filter(x=>x.s<4&&!old(x)&&kindOk(x)).sort((a,b)=>b.t-a.t)[0];if(o){(o.carrier?S.job=o.id:S.req=o.id);return o}}return null};
+const rCls=r=>r==='hire'?'hire':r?'ride':'err';const mapTag=()=>S.mode==='err'?rCls(S.err.ride):S.mode==='nav'&&S.nav&&S.nav.kind==='e'?rCls((S.errands.find(x=>x.id===S.nav.id)||{}).ride):S.scope!=='all'?'near':S.tour?'tour':S.mtag||'all';
+const kindOk=e=>rCls(e.ride)===rCls(S.err.ride);const errJob=()=>{if(S.err.ride==='hire')return null;const jb=S.errands.find(x=>x.id===(S.req||S.job));if(jb&&jb.s<4&&!old(jb)&&kindOk(jb))return jb;if(!S.req&&!S.job||jb&&!kindOk(jb)){const o=myE().filter(x=>x.s<4&&!old(x)&&kindOk(x)).sort((a,b)=>b.t-a.t)[0];if(o){(o.carrier?S.job=o.id:S.req=o.id);return o}}return null};
 const sugOf=()=>{const r=S.err.routes&&S.err.routes[S.err.ri];return S.err.ride?rideFare(r?r.km:0,S.err.ride):r?Math.max(1.5,+(1.2+.55*r.km).toFixed(2)):1.5};
 const fareCls=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return 'hot';if(f>s+.5)return 'more';return 'rec'};
 const fareNote=()=>{const f=S.err.offer||1.5,s=sugOf();if(f<=1.5)return '<div class="minf hot">Minimum fare reached</div>';if(f>s+.5)return '<div class="minf more">More offers from runners</div>';return '<div class="minf rec">Recommended fare</div>'};
 const activeJobs=()=>myO().some(o=>!fin(o))||myE().some(e=>(e.s<4&&!old(e)));
 /* The job that should be tracked right now, if any. Tracking opens on its own; it is not a tab of its own. */
-const autoTrack=()=>{const o=myO().find(x=>!fin(x));if(o)return{kind:'o',id:o.id};const e=myE().filter(x=>x.s<4&&!old(x)).sort((a,b)=>b.t-a.t)[0];return e?{kind:'e',id:e.id}:null};
+const autoTrack=()=>{const o=myO().find(x=>!fin(x));if(o)return{kind:'o',id:o.id};const e=myE().filter(x=>x.s<4&&!old(x)&&x.ride!=='hire').sort((a,b)=>b.t-a.t)[0];return e?{kind:'e',id:e.id}:null};
 const svcs=()=>[['st','Directions','stores'],['err','Errand','from $1.50']];
 /* One tag is on at a time, and it decides what the map shows. */
-const svcRow=()=>{const on=mapTag(),b=(k,i,l,at)=>`<button class="sv ${on===k?'on':''}" ${at||`data-mtag="${k}"`} aria-pressed="${on===k}">${ic(i,16)}${l}</button>`;return `<div class="svc">${b('near','nav','Near me')}${b('all','globe','Everywhere')}${b('ride','car','Get a ride','data-ride=""')}${b('err','box','Send an errand',`data-a="mode" data-v="${on==='err'?'st':'err'}"`)}${b('tour','star','Tourist')}${b('travel','plane','Travel')}${b('events','ticket','Events')}${S.mode==='st'&&!S.show?`<button class="sv fnd" data-find aria-label="Search">${ic('search',18)}</button>`:''}</div>`};
+const svcRow=()=>{const on=mapTag(),b=(k,i,l,at)=>`<button class="sv ${on===k?'on':''}" ${at||`data-mtag="${k}"`} aria-pressed="${on===k}">${ic(i,16)}${l}</button>`;return `<div class="svc">${b('near','nav','Near me')}${b('all','globe','Everywhere')}${b('ride','car','Get a ride','data-ride=""')}${b('err','box','Send an errand',`data-a="mode" data-v="${on==='err'?'st':'err'}"`)}${b('hire','wrench','Hire','data-hire=""')}${b('tour','star','Tourist')}${b('travel','plane','Travel')}${b('events','ticket','Events')}${S.mode==='st'&&!S.show?`<button class="sv fnd" data-find aria-label="Search">${ic('search',18)}</button>`:''}</div>`};
 let pc=s=>{const sel=S.show===s.id,has=true,vh=104+(seed(s.id)%4)*24;return `<div class="prc ${sel?'on':''}"><button class="pc-img ph" data-a="${S.tab==='map'?'pick':'store'}" data-v="${s.id}" style="${sImg(s,540,vh)};height:${vh}px" aria-label="${esc(s.n)}"><span class="pc-tag">${eta(s)} min</span>${sel?`<span class="pc-ic">${ic(CI[s.c],20)}</span>`:''}</button><div class="pc-b"><b>${esc(s.n)}</b><span>${esc(s.a)} · ${km(s)} km · from ${M(fee(s))}</span></div><div class="pcb"><button class="btn g" data-a="dir" data-v="${s.id}">${ic('nav',14)}Directions</button><button class="btn lime" data-a="store" data-v="${s.id}">${s.c==='Restaurants'||s.c==='Groceries'||P.some(p=>p.sid===s.id)?'Order':'View'}</button></div></div>`};
 const topCard=()=>'';
 const DVR=[['Blessing','4.74','668 errands','Car · Honda Fit','Platinum runner','car'],['Khumbulani','4.92','3421 errands','Bicycle','Platinum runner','bike'],['Oliver','5.0','37 errands','On foot','','walk'],['Tariro','4.85','212 errands','Van · Nissan NV200','','truck']];
@@ -40,7 +40,7 @@ mapUI()}
 async function setErrDest(ll,label){const e=S.err;e.dest=ll;e.name=label;e.routes=null;e.routeKey=null;e.sugg=null;if(!e.touched&&!e.offer)e.offer=1.5;mapUI();errRoute()}
 
 const LIMIT=90000,AT=[25,31,37];
-const left=j=>Math.max(0,Math.ceil(((j.until||0)-Date.now())/1000)),mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const left=j=>Math.max(0,Math.ceil(((j.until||0)-Date.now())/1000)),mmss=s=>s>=3600?Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const shown=j=>left(j)?(j.offers||[]).filter(o=>(o.real||90-left(j)>=AT[+o.id[1]-1])).sort((a,b)=>(b.real||0)-(a.real||0)):[];
 const phase=j=>{const t=90-left(j);return t<8?['Offering your fare','Sending to runners near you']:t<15?['Searching further','Expanding search area']:t<20?['Searching for runners','Runners can accept or name a price']:['Waiting for responses','You choose your runner']};
 const sig=j=>[j.id,shown(j).length,phase(j)[0],!left(j),j.ask,j.bid,Date.now()<j.load].join();

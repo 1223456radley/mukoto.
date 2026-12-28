@@ -6,6 +6,7 @@ const FEATS=[
 ['reels','play','Reels','Short videos from local sellers. Add what you like to your cart.','','#nav [data-v="reels"],[data-q="addreel"],[data-q="reel"],[data-q="igt"][data-v="reels"],[data-q="igt"][data-v="saved"]'],
 ['errands','box','Errands','Name your fare and choose who carries it.','map','.svc [data-a="mode"]'],
 ['rides','car','Rides','Name your fare and choose your driver.','map','[data-ride]'],
+['hire','wrench','Hire someone','Trucks, machines and people for a job.','map','[data-hire]'],
 ['deals','zap','Deals','Specials from shops near you.','','[data-a="deals"]'],
 ['food','fork','Food near you','Restaurants, menus and takeaways close by.','',''],
 ['events','ticket','Events and tickets','What is on, with posters and ticket sellers.','','[data-evall],[data-mtag="events"]'],
@@ -13,7 +14,7 @@ const FEATS=[
 ['soon','crane','Opening soon','New malls and shops being built around you.','','[data-soonall]'],
 ['saved','bookmark','Collections','Ready-made lists for your week, and your own.','',''],
 ['checkin','clock','Friday check-in','One short question a week about what you bought.','','']];
-const FHOME={'Deals near you':'deals','Food near you':'food','Saved':'saved','Travel and history':'travel','Opening soon':'soon','What’s on':'events'};
+const FHOME={'Deals near you':'deals','Food near you':'food','Saved':'saved','Travel and history':'travel','Opening soon':'soon','What’s on':'events','Hire someone':'hire'};
 const fOff=()=>ACC.biz()?[]:Array.isArray(S.off)?S.off:[],feat=k=>!fOff().includes(k);
 /* Errands and rides live on the map, so they follow it. */
 const fFlip=(off,k)=>{let o=off.includes(k)?off.filter(x=>x!==k):[...off,k];const need=(FEATS.find(f=>f[0]===k)||[])[4];if(need&&!o.includes(k))o=o.filter(x=>x!==need);FEATS.forEach(f=>{if(f[4]&&o.includes(f[4])&&!o.includes(f[0]))o.push(f[0])});return o};
@@ -25,7 +26,7 @@ const ftRows=off=>`<div class="fts">${FEATS.map(([k,i,t,d])=>`<button class="ft"
 function featSheet(){const o=$('#sh'),y=o&&o.dataset.ft?o.scrollTop:0;sheet('Features',`<p class="mute" style="margin:4px 0 14px">Turn off what you don’t use. Shops, your cart and your orders always stay.</p>${ftRows(fOff())}`);const s=$('#sh');if(s){s.dataset.ft=1;s.scrollTop=y}}
 /* Home: leave out the rows that are turned off. */
 const homeF=home;home=function(){return homeF().split(/(?=<div class="h">)/).filter(x=>{const m=x.match(/<\/svg>([^<]+)<\/span>/),k=m&&FHOME[m[1].trim()];return !k||feat(k)}).join('')};
-const rFt=render;render=function(){document.body.dataset.hid=fOff().join(' ');if(!ACC.biz()){if((S.tab==='map'&&!feat('map')&&S.mode!=='nav')||(S.tab==='reels'&&!feat('reels')))S.tab='home';if(S.mode==='err'&&!feat('errands'))S.mode='st';if(S.tour&&!feat('travel'))S.tour=null;if(!feat('reels')&&(igt==='reels'||igt==='saved'))igt='grid'}rFt()};
+const rFt=render;render=function(){document.body.dataset.hid=fOff().join(' ');if(!ACC.biz()){if((S.tab==='map'&&!feat('map')&&S.mode!=='nav')||(S.tab==='reels'&&!feat('reels')))S.tab='home';if(S.mode==='err'&&!feat(S.err.ride==='hire'?'hire':S.err.ride?'rides':'errands'))S.mode='st';if(S.tour&&!feat('travel'))S.tour=null;if(!feat('reels')&&(igt==='reels'||igt==='saved'))igt='grid'}rFt()};
 document.addEventListener('click',ev=>{const t=ev.target.closest('#sh [data-ft],[data-feats]');if(!t)return;if('feats' in t.dataset){featSheet();return}const k=t.dataset.ft,was=fOff();S.off=fFlip(was,k);save();const on=!S.off.includes(k);render();featSheet();const also=FEATS.filter(f=>f[0]!==k&&was.includes(f[0])!==S.off.includes(f[0])).map(f=>f[2]);toast(FEATS.find(f=>f[0]===k)[2]+(on?' is on':' is off')+(also.length?'. '+also.join(' and ')+(on?' too':' went off too'):''))});
 /* ---------- How a store delivers ----------
    S.ships true: the store takes orders out itself (Mukoto runners can still help). false: products only, runners bring every delivery.
