@@ -36,8 +36,8 @@ This is the web app of **Mukoto** (shops, errands, rides, hire and a map for Zim
 | Code | Plain JavaScript in `js/`, loaded in the order of the file numbers. A later file extends a function from an earlier one, so check the later files before you change one. |
 | Version | Three places, together: `?v=` in `index.html`, the `version` line in `index.html`, and `VER` in `js/05-profiles.js`. Phones keep the old app if one is missed. |
 | Who uses it | Shoppers, businesses and errand runners. Each has its own first pages (`js/20-screens.js`), home page and bottom bar. |
-| Plans | `PLANS` in `js/11-server-and-billing.js` must match `server/migrations/001_init.sql`. |
-| Phone apps | A change people can see here must also be made in the Android and iPhone apps. |
+| Plans | `PLANL` in `js/04-business-hub.js` must match `server/migrations/` (last change: 007). One package page (`packPage`) for shops and runners. Never add a second design. |
+| Phone apps | A change people can see here must also be made in the Android and iPhone apps. The map there **is** this map (`js/21-phone-map.js`, opened with `?map=1`): change it here only. |
 | Publish | Push to `main`. Render builds it. |
 
 ### Things that must stay as they are
