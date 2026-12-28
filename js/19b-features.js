@@ -49,3 +49,14 @@ return `${head('card','My statistics')}<div class="hc dark"><div class="row sp">
 ${K.length?`<div class="hc"><b>What you carried</b>${K.map(([k,[n,v]])=>`<div style="margin-top:12px"><div class="row sp sm"><span>${esc(k)} · ${n}</span><b>${M(v)}</b></div><div class="track"><i style="width:${top?v/top*100:0}%"></i></div></div>`).join('')}</div>`:''}
 <div class="h">Finished errands</div>${J.slice(0,30).map(x=>`<div class="box row sp"><span>${esc(x.n)}<br><span class="sm mute">${dy(x.t)}</span></span><b>${M(x.v)}</b></div>`).join('')||none('Your finished errands and what you earned show here.')}`};
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-rper]');if(t){rper=+t.dataset.rper;render()}});
+
+/* ---------- A new shop sees what is left to do, until it is done or hidden ---------- */
+const setupLeft=()=>{const own=ownList(),f=prof(B().sid)||{};return [
+['plus','Add your first product','A photo, a name and a price.',own.length>0,'data-p="open" data-v=""'],
+['globe','Bring in what you already have online','From your website, Google Sheets or social pages.',own.length>=5,'data-setup="Import"'],
+['card','Say how you want to be paid','EcoCash, InnBucks or your bank.',!!(f.eco||f.inn||f.bank),'data-setup="Money"'],
+['heart','Share your shop','Send your page to customers on WhatsApp.',!!S.shared,'data-p="share" data-setup="shared"']]};
+const bhS=bizHome;bizHome=id=>{const h=bhS(id);if(S.setupOff||B().role==='runner')return h;const L=setupLeft(),done=L.filter(x=>x[3]).length;if(done===L.length)return h;
+return h.replace('</h1>',()=>`</h1><div class="box setup"><div class="row sp"><b>Get your shop ready</b><span class="sm mute">${done} of ${L.length} done</span></div><div class="supb"><i style="width:${done/L.length*100}%"></i></div>${L.map(([i,t,d,ok,a])=>`<button class="sur ${ok?'ok':''}" ${a}>${ic(ok?'check':i,20)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}<button class="va" data-setup="off">Hide this</button></div>`)};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-setup]');if(!t)return;const v=t.dataset.setup;if(v==='off'){S.setupOff=1;save();render();return}if(v==='shared'){S.shared=1;save();return}ht=v;B().tab='hub';render();scrollTo(0,0)});
+document.head.insertAdjacentHTML('beforeend',`<style>.setup{margin:14px 0}.supb{height:6px;margin:12px 0 6px;border-radius:9px;background:#e4e4e8;overflow:hidden}.supb i{display:block;height:100%;border-radius:9px;background:#000}.sur{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border-bottom:1px solid #0000000f;text-align:left;color:#000}.sur span{flex:1;min-width:0}.sur b{display:block;font-size:15px}.sur small{display:block;margin-top:2px;color:#6b6b73;font-size:13px;line-height:1.35}.sur.ok b{color:#8a8a92;text-decoration:line-through}.setup .va{margin-top:10px}.gw .ft .ic{flex:none}</style>`);
