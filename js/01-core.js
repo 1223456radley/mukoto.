@@ -504,7 +504,7 @@ map.on('moveend',onMove);map.on('load',()=>{mapReady=true;if(S.mode==='nav')pins
 /* Ask the browser for the real position so stores and errands sort by what is actually near the shopper. */
 let locAsked=0;
 function tryLocate(manual){if(!navigator.geolocation){if(manual)toast('Location is not available on this device');return}
-if(!manual&&(S.located||locAsked))return;if(!manual)locAsked=1;
+if(!manual&&(PHM||S.located||locAsked))return;if(!manual)locAsked=1;
 navigator.geolocation.getCurrentPosition(p=>{S.located=true;S.me=[p.coords.latitude,p.coords.longitude];
 if(manual)toast('Using your location');if(S.err.name==='My location'){S.err.dest=S.me;S.err.routeKey=null}if(map&&S.tab==='map'){mapUI();if(S.mode==='st'&&S.scope==='near'&&!S.show)nearView()}else if(S.tab!=='biz'&&S.tab!=='checkout')render()},
 ()=>{if(manual)toast('Allow location access to show places near you')},{enableHighAccuracy:false,timeout:9000,maximumAge:600000})}
