@@ -562,7 +562,7 @@ let rawS='';function sync(){let r;try{r=localStorage.getItem('mukoto4')}catch(e)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;sync();if(S.tab==='biz'||S.tab==='map'||S.tab==='orders')render()});
 const RQ={sel:null,own:null,amt:0,sent:{},no:{},at:null};
 const isStore=()=>B().role==='store',rqAt=()=>isStore()?st(B().sid).ll:S.me,rqName=()=>(isStore()?st(B().sid).n:B().name||'Runner').replace(/[<>"&]/g,'');
-const rqOpen=()=>(isStore()?openReqs():S.errands.filter(e=>!e.carrier&&e.until>Date.now()&&e.pickup)).filter(e=>!RQ.no[e.id]).sort((a,b)=>b.t-a.t);
+const rqOpen=()=>(isStore()?openReqs():S.errands.filter(e=>!e.carrier&&e.until>Date.now()&&e.pickup)).filter(e=>!RQ.no[e.id]&&(!e.ride||!isStore()&&canDrive())).sort((a,b)=>b.t-a.t);
 const rqMine=e=>e.carrierBy?e.carrierBy===ACC.uid():!!e.carrier&&e.carrier===B().name,rqJobs=()=>S.errands.filter(e=>rqMine(e)&&e.s<4&&!old(e));
 const myOff=e=>(e.offers||[]).find(o=>o.real&&o.by===ACC.uid());
 const rqKm=e=>+(hv(rqAt(),e.pickup)*1.3).toFixed(1),rqEta=e=>Math.max(2,Math.round(rqKm(e)*(B().mode==='walk'&&!isStore()?12:3)));

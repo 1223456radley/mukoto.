@@ -5,17 +5,17 @@ const FEATS=[
 ['map','map','Map and directions','Every place on one map, with the way there.','','#nav [data-v="map"]'],
 ['reels','play','Reels','Short videos from local sellers. Add what you like to your cart.','','#nav [data-v="reels"],[data-q="addreel"],[data-q="reel"],[data-q="igt"][data-v="reels"],[data-q="igt"][data-v="saved"]'],
 ['errands','box','Errands','Name your fare and choose who carries it.','map','.svc [data-a="mode"]'],
-['rides','car','Rides','Plan a trip here, then finish it in your ride app.','','[data-ride]'],
+['rides','car','Rides','Name your fare and choose your driver.','map','[data-ride]'],
 ['deals','zap','Deals','Specials from shops near you.','','[data-a="deals"]'],
 ['food','fork','Food near you','Restaurants, menus and takeaways close by.','',''],
-['events','ticket','Events and tickets','What is on, with posters and ticket sellers.','','[data-evall]'],
-['travel','plane','Travel and history','Places to visit and the stories behind them.','','[data-coll="travel"],[data-tour]'],
+['events','ticket','Events and tickets','What is on, with posters and ticket sellers.','','[data-evall],[data-mtag="events"]'],
+['travel','plane','Travel and history','Places to visit and the stories behind them.','','[data-coll="travel"],[data-tour],[data-mtag="tour"],[data-mtag="travel"]'],
 ['soon','crane','Opening soon','New malls and shops being built around you.','','[data-soonall]'],
 ['saved','bookmark','Collections','Ready-made lists for your week, and your own.','',''],
 ['checkin','clock','Friday check-in','One short question a week about what you bought.','','']];
 const FHOME={'Deals near you':'deals','Food near you':'food','Saved':'saved','Travel and history':'travel','Opening soon':'soon','What’s on':'events'};
 const fOff=()=>ACC.biz()?[]:Array.isArray(S.off)?S.off:[],feat=k=>!fOff().includes(k);
-/* Errands live on the map, so the two follow each other. */
+/* Errands and rides live on the map, so they follow it. */
 const fFlip=(off,k)=>{let o=off.includes(k)?off.filter(x=>x!==k):[...off,k];const need=(FEATS.find(f=>f[0]===k)||[])[4];if(need&&!o.includes(k))o=o.filter(x=>x!==need);FEATS.forEach(f=>{if(f[4]&&o.includes(f[4])&&!o.includes(f[0]))o.push(f[0])});return o};
 document.head.insertAdjacentHTML('beforeend',`<style id="fcss">${FEATS.filter(f=>f[5]).map(f=>f[5].split(',').map(s=>`body[data-hid~="${f[0]}"] ${s}`).join(',')+'{display:none!important}').join('')}
 .fts{display:grid;gap:8px;width:100%}.ft{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border:1px solid #e6e6ea;border-radius:18px;background:#fff;color:#000;text-align:left}.ft>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#000;color:#fff}.ft>span{flex:1;min-width:0}.ft b{display:block;font-size:15px}.ft small{display:block;margin-top:2px;color:#6b6b73;font-size:12.5px;line-height:1.35}.ft u{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:#d9d9de;transition:background .2s}.ft u:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.ft[aria-pressed="true"] u{background:#000}.ft[aria-pressed="true"] u:after{transform:translateX(18px)}.ft[aria-pressed="false"]>i{background:#f0f0f2;color:#777}

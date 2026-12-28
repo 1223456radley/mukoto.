@@ -8,7 +8,7 @@ const key=v=>v.includes('@')?v.toLowerCase():v.replace(/\D/g,'').replace(/^263/,
 const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 /* The tour covers everything in the app. The last page lets people choose what they want. */
 const SL=[['store','Shops near you','See what is close, order it, and follow it to your door.',[['store','Shops, food and deals'],['bag','Delivery or collection'],['ticket','Every order in one place']]],
-['map','Find your way','Every shop, mall and sight on one map.',[['nav','Directions on foot or by car'],['car','Plan a ride'],['globe','Other towns before you travel']]],
+['map','Find your way','Every shop, mall and sight on one map.',[['nav','Directions on foot or by car'],['car','Name your fare for a ride'],['globe','Other towns before you travel']]],
 ['box','Send someone','Name your fare, then choose who carries your errand.',[['user','Runners with checked IDs'],['pin','Follow them on the map'],['check','A code to hand it over']]],
 ['ticket','Going out','What is on tonight, and places worth the trip.',[['ticket','Events and where to buy tickets'],['plane','Travel and history'],['crane','New places opening soon']]],
 ['play','Shop from reels','Watch what local sellers have and add it to your cart.',[['play','Videos from TikTok and Instagram'],['bookmark','Save them for later'],['heart','Follow the shops you like']]]];
