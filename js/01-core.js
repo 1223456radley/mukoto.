@@ -84,7 +84,7 @@ set(u){const v=JSON.stringify(u);try{sessionStorage.setItem('mukotoUser',v)}catc
 clear(){const id=ACC.uid();if(API.on)api('auth/logout',{}).catch(()=>{});try{sessionStorage.removeItem('mukotoUser')}catch(e){}try{const l=JSON.parse(localStorage.getItem('mukotoUser'));if(l&&ACC.uid(l)===id)localStorage.removeItem('mukotoUser')}catch(e){}},
 uid(u=ACC.get()){return u?(u.type==='business'?'b:':'c:')+String(u.user||u.email||u.phone||'me').toLowerCase():'guest'},
 biz(){const u=ACC.get();return !!u&&u.type==='business'}};
-const MINE=['cart','favs','addr','liked','recent','opts','saved','follow','notes','fulBy','biz','pic','place','rlikes','rsaved','seenAt','keepx','bought','wk','wkLater'];
+const MINE=['cart','favs','addr','liked','recent','opts','saved','follow','notes','fulBy','biz','pic','place','rlikes','rsaved','seenAt','keepx','bought','wk','wkLater','off','ships'];
 let S={tab:'home',scope:'near',snap:'low',act:null,cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'}};
 let OLD={};try{const d=JSON.parse(localStorage.getItem('mukoto4')||'{}');for(const k of MINE)if(k in d){OLD[k]=d[k];delete d[k]}Object.assign(S,d,{tab:'home',sid:null,show:null,nav:null,mode:'st'});
 /* Data saved before accounts were separated waits here for the first shopper who signs in. */
@@ -93,7 +93,7 @@ if(Object.keys(OLD).length&&!localStorage.getItem('mukotoMe:old'))localStorage.s
 function loadMe(){const u=ACC.get(),k='mukotoMe:'+ACC.uid();let d=null;try{d=JSON.parse(localStorage.getItem(k));
 if(!d&&u&&!ACC.biz()){d=JSON.parse(localStorage.getItem('mukotoMe:old'));if(d){delete d.biz;localStorage.setItem(k,JSON.stringify(d));localStorage.removeItem('mukotoMe:old')}}}catch(e){}
 for(const f of MINE)delete S[f];
-Object.assign(S,{cart:{},favs:[],fulBy:{},biz:{role:'',name:'',car:'',mode:'walk',online:false,sid:'s1',tab:'jobs'}},d||{});
+Object.assign(S,{cart:{},favs:[],fulBy:{},off:undefined,ships:undefined,biz:{role:'',name:'',car:'',mode:'walk',online:false,sid:'s1',tab:'jobs'}},d||{});
 if(u&&!ACC.biz())[...S.orders,...S.errands].forEach(o=>{if(!o.by)o.by=ACC.uid()});
 if(S.place&&S.place.me){S.me=S.place.me;S.located=true;S.radius=S.place.radius}else if(S.radius){S.radius=undefined;S.located=false}
 S.req=S.job=S.nav=S.show=null}

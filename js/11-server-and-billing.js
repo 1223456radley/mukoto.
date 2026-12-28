@@ -1,7 +1,7 @@
 /* ---------- Server link. Everything still works on one phone without it; with it, accounts, shops, orders and messages are shared. ---------- */
 const API={on:false,me:null,ttk:false};
 let api=async function(path,body,method){let r;try{r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),credentials:'same-origin',headers:body?{'content-type':'application/json','x-mukoto':'1'}:{'x-mukoto':'1'},body:body?JSON.stringify(body):undefined})}catch(e){throw Error('No connection. Please try again.')}let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=Error(j.error||'Something went wrong');e.status=r.status;throw e}return j};
-const KEEPK=['cart','favs','addr','follow','notes','rsaved','rlikes','keepx','bought','wk','wkLater','lists','liked','recent','rtSkip'],sent={};
+const KEEPK=['cart','favs','addr','follow','notes','rsaved','rlikes','keepx','bought','wk','wkLater','lists','liked','recent','rtSkip','off','ships'],sent={};
 const meToU=m=>{const u={name:m.name,user:m.user,email:m.email,phone:m.phone,type:m.type,role:m.role,srv:1};if(m.type==='business')u.biz={...(m.biz||{role:'store'}),...(m.store?{store:{id:m.store,n:'Your store',c:'All',a:'',ll:[...S.me],h:'',r:0,v:false}}:{})};return u};
 const srvLogin=async(id,pass)=>meToU(API.me=await api('auth/login',{id,pass})),srvSignup=async u=>meToU(API.me=await api('auth/signup',u));
 const srvLink=window.srvLink=async(act,k,h,code)=>{if(!API.on)return'';try{await api('links',{act,k,h,code});return''}catch(e){return e.message}};

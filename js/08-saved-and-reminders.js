@@ -29,7 +29,7 @@ savedItems().filter(v=>pd(v)&&!cart.includes(v)&&!bt[v]&&!got.has(pd(v).sid+'|'+
 [...new Set((S.msgs||[]).filter(m=>m.u===ACC.uid()&&!m.biz&&m.t>Date.now()-8*864e5).map(m=>m.sid))].filter(sid=>st(sid)&&!L.some(x=>pd(x.v).sid===sid)&&!myO().some(o=>o.sid===sid&&o.t>since)).forEach(sid=>L.push({k:'shop',v:sid}));
 return L.slice(0,8).concat(cart.slice(0,8).map(v=>({k:'cart',v})))}
 let WK=null;
-function weekly(force){if(WK||!ACC.get()||ACC.biz()||!force&&(!wkOpen()||S.wk===wkOf()||(S.wkLater||0)>Date.now()))return;if(!force&&(NV.on||S.tab==='checkout'||$('#sh')||$('#ask')||$('#ok')||!$('#gate').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
+function weekly(force){if(!feat('checkin')||WK||!ACC.get()||ACC.biz()||!force&&(!wkOpen()||S.wk===wkOf()||(S.wkLater||0)>Date.now()))return;if(!force&&(NV.on||S.tab==='checkout'||$('#sh')||$('#ask')||$('#ok')||!$('#gate').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;
 const Q=wkItems();if(!Q.length){if(!force){S.wk=wkOf();save()}return false}WK={Q,i:-1,yes:0};wkDraw();return true}
 const wkEnd=()=>{S.wk=wkOf();save();const y=WK.yes;WK=null;$('#ask')?.remove();render();toast(y?'Thank you. That helps shops and shoppers.':'Thank you');srvPush&&srvPush()};
 function wkDraw(){const q=WK.Q[WK.i],n=WK.Q.length;if(WK.i>=n){wkEnd();return}

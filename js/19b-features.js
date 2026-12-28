@@ -1,0 +1,50 @@
+/* ---------- Features: people choose what Mukoto shows them, and change it any time in Profile ----------
+   Each feature has: its name, icon, one line about it, what it needs, and which parts of the app belong to it.
+   Turning one off hides those parts everywhere. Nothing is deleted, so turning it on brings everything back. */
+const FEATS=[
+['map','map','Map and directions','Every place on one map, with the way there.','','#nav [data-v="map"]'],
+['reels','play','Reels','Short videos from local sellers. Add what you like to your cart.','','#nav [data-v="reels"],[data-q="addreel"],[data-q="reel"],[data-q="igt"][data-v="reels"],[data-q="igt"][data-v="saved"]'],
+['errands','box','Errands','Name your fare and choose who carries it.','map','.svc [data-a="mode"]'],
+['rides','car','Rides','Plan a trip here, then finish it in your ride app.','','[data-ride]'],
+['deals','zap','Deals','Specials from shops near you.','','[data-a="deals"]'],
+['food','fork','Food near you','Restaurants, menus and takeaways close by.','',''],
+['events','ticket','Events and tickets','What is on, with posters and ticket sellers.','','[data-evall]'],
+['travel','plane','Travel and history','Places to visit and the stories behind them.','','[data-coll="travel"],[data-tour]'],
+['soon','crane','Opening soon','New malls and shops being built around you.','','[data-soonall]'],
+['saved','bookmark','Collections','Ready-made lists for your week, and your own.','',''],
+['checkin','clock','Friday check-in','One short question a week about what you bought.','','']];
+const FHOME={'Deals near you':'deals','Food near you':'food','Saved':'saved','Travel and history':'travel','Opening soon':'soon','What’s on':'events'};
+const fOff=()=>ACC.biz()?[]:Array.isArray(S.off)?S.off:[],feat=k=>!fOff().includes(k);
+/* Errands live on the map, so the two follow each other. */
+const fFlip=(off,k)=>{let o=off.includes(k)?off.filter(x=>x!==k):[...off,k];const need=(FEATS.find(f=>f[0]===k)||[])[4];if(need&&!o.includes(k))o=o.filter(x=>x!==need);FEATS.forEach(f=>{if(f[4]&&o.includes(f[4])&&!o.includes(f[0]))o.push(f[0])});return o};
+document.head.insertAdjacentHTML('beforeend',`<style id="fcss">${FEATS.filter(f=>f[5]).map(f=>f[5].split(',').map(s=>`body[data-hid~="${f[0]}"] ${s}`).join(',')+'{display:none!important}').join('')}
+.fts{display:grid;gap:8px;width:100%}.ft{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border:1px solid #e6e6ea;border-radius:18px;background:#fff;color:#000;text-align:left}.ft>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#000;color:#fff}.ft>span{flex:1;min-width:0}.ft b{display:block;font-size:15px}.ft small{display:block;margin-top:2px;color:#6b6b73;font-size:12.5px;line-height:1.35}.ft u{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:#d9d9de;transition:background .2s}.ft u:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.ft[aria-pressed="true"] u{background:#000}.ft[aria-pressed="true"] u:after{transform:translateX(18px)}.ft[aria-pressed="false"]>i{background:#f0f0f2;color:#777}
+.rst{gap:12px;margin:12px 0}.grid.rst .box{margin:0!important}
+.gw.pick .gmid{justify-content:flex-start;align-items:stretch;text-align:left;padding-top:26px;gap:6px}.gw.pick h1{font-size:28px}.gw.pick .fts{margin:14px 0}.gbul{display:grid;gap:10px;width:100%;max-width:340px;margin-top:6px;text-align:left}.gbul span{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}.gbul svg{flex:none}.gw.lg .gnote{white-space:normal;color:#333;margin:0 0 6px!important;padding:12px 14px;border-radius:16px;background:#f4f4f6;font-size:13.5px;line-height:1.45}</style>`);
+const ftRows=off=>`<div class="fts">${FEATS.map(([k,i,t,d])=>`<button class="ft" data-ft="${k}" aria-pressed="${!off.includes(k)}"><i>${ic(i,20)}</i><span><b>${t}</b><small>${d}</small></span><u></u></button>`).join('')}</div>`;
+function featSheet(){const o=$('#sh'),y=o&&o.dataset.ft?o.scrollTop:0;sheet('Features',`<p class="mute" style="margin:4px 0 14px">Turn off what you don’t use. Shops, your cart and your orders always stay.</p>${ftRows(fOff())}`);const s=$('#sh');if(s){s.dataset.ft=1;s.scrollTop=y}}
+/* Home: leave out the rows that are turned off. */
+const homeF=home;home=function(){return homeF().split(/(?=<div class="h">)/).filter(x=>{const m=x.match(/<\/svg>([^<]+)<\/span>/),k=m&&FHOME[m[1].trim()];return !k||feat(k)}).join('')};
+const rFt=render;render=function(){document.body.dataset.hid=fOff().join(' ');if(!ACC.biz()){if((S.tab==='map'&&!feat('map')&&S.mode!=='nav')||(S.tab==='reels'&&!feat('reels')))S.tab='home';if(S.mode==='err'&&!feat('errands'))S.mode='st';if(S.tour&&!feat('travel'))S.tour=null;if(!feat('reels')&&(igt==='reels'||igt==='saved'))igt='grid'}rFt()};
+document.addEventListener('click',ev=>{const t=ev.target.closest('#sh [data-ft],[data-feats]');if(!t)return;if('feats' in t.dataset){featSheet();return}const k=t.dataset.ft,was=fOff();S.off=fFlip(was,k);save();const on=!S.off.includes(k);render();featSheet();const also=FEATS.filter(f=>f[0]!==k&&was.includes(f[0])!==S.off.includes(f[0])).map(f=>f[2]);toast(FEATS.find(f=>f[0]===k)[2]+(on?' is on':' is off')+(also.length?'. '+also.join(' and ')+(on?' too':' went off too'):''))});
+/* ---------- How a store delivers ----------
+   S.ships true: the store takes orders out itself (Mukoto runners can still help). false: products only, runners bring every delivery.
+   Accounts from before this question keep everything they had. */
+const ships=()=>S.ships!==false;
+const ownDel=o=>o.ful!=='delivery'||o.runner||!ships()?'':o.s===3?`<p class="sm mute">A Mukoto runner can take this, or bring it yourself.</p>${bbtn('ostep',o.id,'We are delivering it','btn w')}`:o.s<6?`<p class="sm">To ${esc(o.addr||'the customer')}<br>${esc(o.name||'')} ${esc(o.phone||'')}</p>${bbtn('ostep',o.id,o.s===4?'Picked up':'On the way','btn w')}`:`<p class="sm">Ask the customer for their code when you hand it over.</p>${inp('h'+o.id,'Customer code','','tel')}${bbtn('handover',o.id,'Confirm delivery','btn w')}`;
+const shipSheet=()=>sheet('How you deliver',`<div class="fts" style="margin-top:12px">${[[1,'truck','We deliver ourselves','You take orders out and confirm each one. Mukoto runners can still help on busy days.'],[0,'store','We only sell products','Mukoto runners collect from you and bring orders to your customers.']].map(([v,i,t,d])=>`<button class="ft" data-ship="${v}" aria-pressed="${ships()===!!v}"><i>${ic(i,20)}</i><span><b>${t}</b><small>${d}</small></span>${ships()===!!v?ic('check',20):''}</button>`).join('')}</div>`);
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-ship]');if(!t)return;if(t.dataset.ship==='open'){shipSheet();return}S.ships=t.dataset.ship==='1';if(!S.ships)psec='shop';save();$('#sh')?.remove();render();toast(S.ships?'You deliver your own orders':'Mukoto runners deliver for you')});
+/* A store that only sells products has no errand section of its own. */
+const psT0=bizProfile;bizProfile=function(id){if(!ships())psec='shop';const h=psT0(id);return ships()?h:h.replace(/<div class="htags pst">[\s\S]*?<\/div>/,'')};
+/* ---------- Errand runners without a store: their own figures, nothing about products ---------- */
+let rper=7;
+const bzR=bizRender;bizRender=function(){bzR();if(B().role==='runner'&&B().tab==='money'){if(CH[0])CH[0].sets[0][0]='Earned';drawCharts()}};
+runnerEarn=function(){CH=[];const m=mine(),J=[...m.e.filter(x=>x.s===4).map(x=>({t:(x.hist||[])[4]||x.t,n:x.c,v:x.offer,k:x.c})),...m.o.filter(x=>x.s>=7).map(x=>({t:(x.hist||[])[7]||x.t,n:x.store+' delivery',v:x.del,k:'Shop deliveries'}))].sort((a,b)=>b.t-a.t);
+const D0=new Date();D0.setHours(0,0,0,0);const from=n=>+D0-(n-1)*864e5,sum=L=>L.reduce((a,x)=>a+x.v,0),cur=J.filter(x=>x.t>=from(rper)),was=J.filter(x=>x.t>=from(rper*2)&&x.t<from(rper)),day=J.filter(x=>x.t>=+D0),open=m.e.filter(x=>x.s<4&&!old(x)).length+m.o.filter(x=>!fin(x)).length;
+const days=[...Array(rper)].map((_,i)=>{const a=from(rper)+i*864e5;return [new Date(a+36e5).toLocaleDateString('en-GB',rper>7?{day:'numeric',month:'short'}:{weekday:'short'}),sum(J.filter(x=>x.t>=a&&x.t<a+864e5))]}),kinds={};cur.forEach(x=>{const k=kinds[x.k]=kinds[x.k]||[0,0];k[0]++;k[1]+=x.v});const K=Object.entries(kinds).sort((a,b)=>b[1][1]-a[1][1]),top=K.length?K[0][1][1]:0,up=sum(was)?Math.round((sum(cur)-sum(was))/sum(was)*100):null,best=days.reduce((a,x)=>x[1]>a[1]?x:a,['',0]);
+return `${head('card','My statistics')}<div class="hc dark"><div class="row sp"><span class="sm">Earned, last ${rper} days</span>${up==null?'':`<span class="sm">${up<0?'Down':'Up'} ${Math.abs(up)}%</span>`}</div><h1 style="margin:4px 0 0">${M(sum(cur))}</h1><div class="two"><div><span class="sm">Today</span><b>${M(sum(day))}</b></div><div><span class="sm">Since you joined</span><b>${M(sum(J))}</b></div></div></div>
+<div class="grid rst">${stat(cur.length,'Errands done')}${stat(open,'On the go now')}${stat(M(cur.length?sum(cur)/cur.length:0),'Average fare')}${stat(best[1]?best[0]:'None yet','Best day')}</div>
+<div class="hc"><div class="row sp"><b>Day by day</b><span class="htags" style="margin:0">${[7,30].map(n=>`<button data-rper="${n}" class="${rper===n?'on':''}">${n} days</button>`).join('')}</span></div>${line(days.map(x=>x[1]),170,days.map(x=>x[0]),undefined)}</div>
+${K.length?`<div class="hc"><b>What you carried</b>${K.map(([k,[n,v]])=>`<div style="margin-top:12px"><div class="row sp sm"><span>${esc(k)} · ${n}</span><b>${M(v)}</b></div><div class="track"><i style="width:${top?v/top*100:0}%"></i></div></div>`).join('')}</div>`:''}
+<div class="h">Finished errands</div>${J.slice(0,30).map(x=>`<div class="box row sp"><span>${esc(x.n)}<br><span class="sm mute">${dy(x.t)}</span></span><b>${M(x.v)}</b></div>`).join('')||none('Your finished errands and what you earned show here.')}`};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-rper]');if(t){rper=+t.dataset.rper;render()}});
