@@ -94,7 +94,7 @@ else if(g==='login'||g==='signup'){submit(g==='signup').catch(e=>{const m=G.quer
 else if(g==='logout'){U=null;ACC.clear();step='login'}
 draw()});
 G.addEventListener('click',ev=>{const f=ev.target.closest('[data-ft]');if(!f)return;pickOff=fFlip(pickOff,f.dataset.ft);const y=G.scrollTop;draw();G.scrollTop=y});
-const tone=()=>$('#brand').classList.toggle('dk',S.tab==='reels'||(S.tab==='map'&&!!document.querySelector('#mapui .choose, #mapui .dim')));
+const tone=()=>$('#brand').classList.toggle('dk',!!$('#app .hh')||S.tab==='reels'||(S.tab==='map'&&!!document.querySelector('#mapui .choose, #mapui .dim')));
 const prevMap=mapUI;mapUI=function(){prevMap();tone()};
 const prev=render;render=function(){/* A business account only ever sees the business side, a shopper only the shopping side. */
 if(NV.on&&!(S.mode==='nav'&&S.nav&&(S.tab==='map'||S.tab==='biz')))stopLive();if(ACC.get()){if(ACC.biz())S.tab='biz';else if(S.tab==='biz')S.tab='home'}prev();const br=$('#brand');br.style.position=S.tab==='map'||S.tab==='reels'?'fixed':'absolute';tone();};
