@@ -146,7 +146,9 @@ const askNew=()=>{if($('#nwv'))return;const d=document.createElement('button');d
 
 /* Heavy parts load only when they are needed */
 const LB={};function lib(u){return LB[u]=LB[u]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete LB[u];no()};document.head.append(s)})}
-const CHJ='vendor/chart.js?v=4.4.1',PDJ='vendor/jspdf.js?v=4.2.1';
+const CHJ='vendor/chart.js?v=4.4.1',PDJ='vendor/jspdf.js?v=4.2.1',MPJ='vendor/maplibre-gl.js?v=4.7.1';
+/* The map is a third of the app. It comes when a map is opened, or quietly once the first page is up. */
+const needMap=f=>lib(MPJ).then(f,()=>{});addEventListener('load',()=>setTimeout(()=>needMap(()=>{}),4000));
 const drawC0=drawCharts;drawCharts=function(){if(window.Chart)return drawC0();lib(CHJ).then(()=>drawC0()).catch(()=>drawC0())};
 const pdf0=pdf;pdf=function(id){if(window.jspdf)return pdf0(id);toast('Preparing your receipt');lib(PDJ).then(()=>pdf0(id)).catch(()=>pdf0(id))};
 window.mkMapOn=()=>{if(S.tab==='map'||S.tab==='biz')render()};

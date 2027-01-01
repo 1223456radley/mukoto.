@@ -126,7 +126,7 @@ const bizTop=id=>`<div class="row sp hrow"><span></span><div class="row" style="
 var bizHome;
 const openReqs=()=>S.errands.filter(e=>!e.carrier&&e.until>Date.now()&&e.pickup&&(isDemo()||hv(st(B().sid).ll,e.pickup)<=(prof(B().sid).radius||40)));
 function bizMap(){const L=openReqs();return `${head('map','Customer requests')}<div id="bmap" style="height:45vh;border-radius:18px;overflow:hidden;background:#e8e8e8"></div>${L.map(e=>`<div class="box"><b>${esc(e.d||'Request')}</b><p class="sm mute">From ${esc(e.pickName||'nearby')}, customer offers ${Mp(e.offer||0)}</p>${inp('f'+e.id,'Your price','','number')}${bbtn('offer',e.id,'Send quote','btn w')}</div>`).join('')||none('No open requests. New customer errands appear here.')}`}
-function drawMap(id){if(!window.maplibregl||!$('#bmap'))return;bmap=new maplibregl.Map({container:'bmap',style:STYLE,center:ll2(st(id).ll),zoom:12});new maplibregl.Marker({color:'#000'}).setLngLat(ll2(st(id).ll)).addTo(bmap);openReqs().forEach(e=>new maplibregl.Marker({color:'#888'}).setLngLat(ll2(e.pickup.map(n=>+n.toFixed(3)))).addTo(bmap))}
+function drawMap(id){if(!$('#bmap'))return;if(!window.maplibregl)return needMap(()=>drawMap(id));bmap=new maplibregl.Map({container:'bmap',style:STYLE,center:ll2(st(id).ll),zoom:12});new maplibregl.Marker({color:'#000'}).setLngLat(ll2(st(id).ll)).addTo(bmap);openReqs().forEach(e=>new maplibregl.Marker({color:'#888'}).setLngLat(ll2(e.pickup.map(n=>+n.toFixed(3)))).addTo(bmap))}
 var bizHub;
 var bizProfile;
 bizRender=function(){const b=B();if(b.role!=='store')return prevBiz();

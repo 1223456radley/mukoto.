@@ -367,7 +367,7 @@ const homeNews=()=>{try{return newsN()}catch(e){return 0}};
 function home(){
 const o=myO().find(x=>!fin(x)),deals=P.filter(p=>p.o&&near(st(p.sid)));
 return `<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><button class="circ" data-loc="open" aria-label="Location">${ic('pin')}</button><button class="circ" data-q="notes" aria-label="Notifications">${ic('bell')}${(n=>n?`<i>${n}</i>`:'')(homeNews())}</button><button class="circ ph" data-me style="${pic()?`background-image:url('${pic()}')`:'background-color:#fff'}" aria-label="My profile">${pic()?'':ic('user')}</button></div></div>
-<h1 style="font-size:34px;margin-top:18px">${curCity()}? Say less.</h1>${ask('Tell me what you need, I will find it nearby')}
+<div class="hhi"></div>${ask('Tell me what you need, I will find it nearby')}
 <div class="rail"><button class="story you" data-q="addreel"><div class="ring">${ic('plus',22)}</div>Add</button>${list().slice(0,8).map(s=>`<button class="story" data-a="store" data-v="${s.id}"><div class="ring"><b class="ph" style="${sImg(s,120,120)}"></b></div>${s.n.split(' ')[0]}</button>`).join('')}</div>
 ${cats()}
 ${o?`<button class="up" data-a="tab" data-v="orders"><div><span class="mute sm">Up next</span><h2>${o.store}</h2><span class="tg d">${SL(o)[o.s]}</span><span class="tg">Code ${o.code}</span></div><div class="mini"><svg viewBox="0 0 92 92"><path d="M18 70 40 52 58 58 74 22" stroke="#111" stroke-width="3" fill="none"/><circle cx="18" cy="70" r="5" fill="#000"/><circle cx="74" cy="22" r="6" fill="#fff" stroke="#111" stroke-width="3"/></svg></div></button>`:''}
@@ -497,7 +497,7 @@ else{map.addSource('rt',{type:'geojson',data:gj});map.addLayer({id:'rtw',type:'l
 function fitCoords(c,pad){if(!map||!c||!c.length)return;const g=c.map(ll2),lng=g.map(p=>p[0]),lat=g.map(p=>p[1]);
 const H=map.getContainer().clientHeight,d=$('#mapui .dock')||$('#mapui .sh'),p={top:S.tab==='biz'?140:170,right:60,bottom:Math.min(H*.64,(d?d.offsetHeight:300)+50),left:60};
 try{map.setPadding({top:0,right:0,bottom:0,left:0});map.fitBounds([[Math.min(...lng),Math.min(...lat)],[Math.max(...lng),Math.max(...lat)]],{padding:p,duration:600,maxZoom:16})}catch(_){}}
-function initMap(){if(map||!window.maplibregl)return;
+function initMap(){if(map)return;if(!window.maplibregl){needMap(()=>{if(S.tab==='map')render()});return}
 try{map=new maplibregl.Map({container:'map',style:STYLE,center:ll2(S.me),zoom:13})}catch(e){map=null;noGL=true;return}setTimeout(()=>{if(S.tab==='map'&&S.mode==='st'&&!S.show&&S.scope==='near')nearView()});
 map.on('moveend',onMove);map.on('load',()=>{mapReady=true;if(S.mode==='nav')pins();else if(pendingRoute){drawRoute(pendingRoute);pendingRoute=null}});
 }
