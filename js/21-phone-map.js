@@ -4,7 +4,7 @@
    Map to app:  {cart:{p1:2}} · {errands:[...]} · {tab:'home'|'cart'|'orders'|'reels'} */
 if(PHM){
 document.head.insertAdjacentHTML('beforeend','<style>.phm #nav,.phm #brand,.phm #gate,.phm .sea-bar,.phm .sea-fall,.phm .sea-hi{display:none!important}.phm #mapui .mtop [data-v="cart"]{display:none}</style>');
-const tell=m=>{const t=JSON.stringify(m);try{window.MukotoApp?MukotoApp.post(t):webkit.messageHandlers.mukoto.postMessage(t)}catch(e){}};
+const tell=m=>{const t=JSON.stringify(m);try{window.MukotoApp?(MukotoApp.postMessage?MukotoApp.postMessage(t):MukotoApp.post(t)):webkit.messageHandlers.mukoto.postMessage(t)}catch(e){}};
 let last='',quiet=false,opened=false,page=false;
 const share=()=>{if(quiet)return;const m={cart:{...S.cart},errands:S.errands.filter(e=>e.by===ACC.uid()).slice(0,30).map(e=>({id:String(e.id),type:e.c||'',notes:e.d||'',fare:+e.offer||0,km:+e.km||0,s:Math.min(e.s,4),t:e.t}))},j=JSON.stringify(m);if(j!==last){last=j;tell(m)}};
 const svM=save;save=function(){const r=svM();share();return r};

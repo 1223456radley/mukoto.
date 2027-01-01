@@ -8,6 +8,14 @@
     "test": "node --test test/*.test.mjs",
     "deploy": "wrangler deploy"
   },
-  "dependencies": { "@neondatabase/serverless": "^1.0.0" },
-  "devDependencies": { "pg": "^8.13.0", "wrangler": "^4.0.0" }
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "devDependencies": {
+    "pg": "^8.13.0",
+    "wrangler": "^4.0.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
+  }
 }
