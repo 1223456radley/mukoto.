@@ -37,9 +37,9 @@ This is the web app of **Mukoto** (shops, errands, rides, hire and a map for Zim
 | Version | Three places, together: `?v=` in `index.html`, the `version` line in `index.html`, and `VER` in `js/05-profiles.js`. Phones keep the old app if one is missed. |
 | Who uses it | Shoppers, businesses and errand runners. Each has its own first pages (`js/20-screens.js`), home page and bottom bar. |
 | Plans | `PLANL` in `js/04-business-hub.js` must match `server/migrations/` (last change: 007). One package page (`packPage`) for shops and runners. Never add a second design. |
-| Messages | One page for all chats: `msgPage` in `js/19c-messages.js`. Shop chats live in `S.msgs`, person to person in `S.dms` (tables in migration 008). Contacts stay on the phone; only numbers are checked. Never add a second inbox or send people to another app to talk. |
+| Messages | The list, people and contacts are in `js/19c-messages.js`, the chat screen in `js/19d-chat.js` and `css/chat.css`. Shop chats live in `S.msgs`, person to person in `S.dms`; everything besides words is in `e` (migrations 008 and 009), and pictures and recordings are in the phone's own store. Contacts stay on the phone; only numbers are checked. Never add a second inbox or send people to another app to talk. |
 | Phone apps | A change people can see here must also be made in the Android and iPhone apps. The map there **is** this map (`js/21-phone-map.js`, opened with `?map=1`): change it here only. |
-| Publish | Push to `main`. Render builds it. |
+| Publish | Work on the branch `source`. `node publish.mjs "what changed"` shrinks the code and pushes it to `main`, which Render serves. Never edit `js/` or `css/` on `main`: they are overwritten. |
 
 ### Things that must stay as they are
 

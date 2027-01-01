@@ -1,7 +1,7 @@
 /* ---------- Server link. Everything still works on one phone without it; with it, accounts, shops, orders and messages are shared. ---------- */
 const API={on:false,me:null,ttk:false};
 let api=async function(path,body,method){let r;try{r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),credentials:'same-origin',headers:body?{'content-type':'application/json','x-mukoto':'1'}:{'x-mukoto':'1'},body:body?JSON.stringify(body):undefined})}catch(e){throw Error('No connection. Please try again.')}let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=Error(j.error||'Something went wrong');e.status=r.status;throw e}return j};
-const KEEPK=['cart','favs','addr','follow','notes','rsaved','rlikes','keepx','bought','wk','wkLater','lists','liked','recent','rtSkip','off','ships'],sent={};
+const KEEPK=['cart','favs','addr','follow','notes','rsaved','rlikes','keepx','bought','wk','wkLater','lists','liked','recent','rtSkip','off','ships','chp'],sent={};
 const meToU=m=>{const u={name:m.name,user:m.user,email:m.email,phone:m.phone,type:m.type,role:m.role,srv:1};if(m.type==='business')u.biz={...(m.biz||{role:'store'}),...(m.store?{store:{id:m.store,n:'Your store',c:'All',a:'',ll:[...S.me],h:'',r:0,v:false}}:{})};return u};
 const srvLogin=async(id,pass)=>meToU(API.me=await api('auth/login',{id,pass})),srvSignup=async u=>meToU(API.me=await api('auth/signup',u));
 const srvLink=window.srvLink=async(act,k,h,code)=>{if(!API.on)return'';try{await api('links',{act,k,h,code});return''}catch(e){return e.message}};
@@ -22,7 +22,7 @@ let was={e:{},o:{}};const snap_=()=>{was={e:{},o:{}};S.errands.filter(e=>e.srv).
 /* Sends whatever changed on this phone. The server checks everything again. */
 let pushing=false,again=false;async function srvPush(){if(!API.on||!ACC.get())return;if(pushing){again=true;return}pushing=true;syncOff++;let ch=false;const me=ACC.uid();try{
 for(const o of S.orders.filter(o=>!o.srv&&o.by===me&&o.pids)){try{Object.assign(o,await api('orders',{...o}));ch=true}catch(e){if(!e.status)break;S.orders=S.orders.filter(x=>x!==o);o.pids.forEach(([i,q])=>S.cart[i]=q);if(S.nav&&S.nav.id===o.id){S.nav=null;S.mode='st'}S.tab='cart';render();toast(e.message)}}
-for(const m of S.msgs.filter(m=>!m.id)){m.id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);try{await api('messages',{id:m.id,sid:m.sid,u:m.u,x:m.x,pid:m.pid,kind:m.kind});m.ok_=1}catch(e){if(e.status){m.ok_=1;S.msgs=S.msgs.filter(x=>x!==m);toast(e.message)}else delete m.id}ch=true}
+for(const m of S.msgs.filter(m=>!m.id)){m.id=m.k||'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);try{await upMed(m);await api('messages',{id:m.id,sid:m.sid,u:m.u,x:m.x,e:m.e,pid:m.pid,kind:m.kind});m.ok_=1}catch(e){if(e.status){m.ok_=1;S.msgs=S.msgs.filter(x=>x!==m);toast(e.message)}else delete m.id}ch=true}
 await dmPush().then(x=>{ch=ch||x});
 for(const e of S.errands){const w=was.e[e.id];if(!e.srv&&e.by===me){try{await api('errands',{e});e.srv=1;ch=true}catch(x){if(x.status){S.errands=S.errands.filter(y=>y!==e);toast(x.message)}}continue}if(!w)continue;
 if(e.by===me){if(e.carrier&&!w.c&&e.acc)await api(`errands/${e.id}/accept`,{offer:e.acc}).catch(x=>toast(x.message));else if(e.offer!==w.offer&&!e.carrier)await api(`errands/${e.id}/raise`,{offer:e.offer})}
@@ -56,9 +56,9 @@ const go=async()=>{const u=ACC.get();if(u&&!u.srv){srvOut();return}await srvCata
 /* One tiny question, "is there anything new?". Everything is downloaded only when the answer changed. Phones with a live order or errand ask often, the rest rarely, and never all at the same moment. */
 let rev='',revAt=0,lastFull=Date.now(),wait_=0;const busy=()=>S.orders.some(o=>!fin(o)&&!old(o))||(S.errands||[]).some(e=>e.s<4&&!old(e))||S.tab==='biz'&&['jobs','map'].includes(B().tab);
 const ask_=async()=>{clearTimeout(ask_.t);if(!document.hidden&&ACC.get())try{revAt=Date.now();const r=await api('rev');wait_=0;if(r.v!==rev||Date.now()-lastFull>6e5){rev=r.v;lastFull=Date.now();await srvSync()}}catch(e){if(e.status===401)srvOut();else wait_=Math.min(wait_+1,5)}
-ask_.t=setTimeout(ask_,(($('.chat')?3500:busy()?9000:32000)*(.8+Math.random()*.4))*2**wait_)};ask_.t=setTimeout(ask_,4000+Math.random()*6000);
+ask_.t=setTimeout(ask_,(($('#cwm')?3500:busy()?9000:32000)*(.8+Math.random()*.4))*2**wait_)};ask_.t=setTimeout(ask_,4000+Math.random()*6000);
 /* Opening a chat asks at once, so the slow timer that was already running does not hold back a reply. */
-let inChat=false;setInterval(()=>{const c=!!$('.chat');if(c&&!inChat)ask_();inChat=c},1000);
+let inChat=false;setInterval(()=>{const c=!!$('#cwm');if(c&&!inChat)ask_();inChat=c},1000);
 setInterval(()=>{if(!document.hidden){srvCatalog().catch(()=>{});if(RC.status==='asked')rcLoad()}},9e4+Math.random()*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-revAt>3000)ask_()})})();
 /* ---------- Plan and billing (shops) ---------- */
 let BL=null,blt='sum',blk='';const LS={included:'Included',billable:'Charged',duplicate:'Repeat, free',held:'Waiting',review:'Being checked',rejected:'Not counted',unbilled:'No plan',reversed:'Returned'},LK={enquiry:'Enquiry',contact:'Call',quote:'Quote request',checkin:'Shop visit'},PS={pending:'Waiting for payment',active:'Active',grace:'Payment due',expired:'Ended',suspended:'Suspended'};

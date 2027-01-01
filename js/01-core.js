@@ -84,7 +84,7 @@ set(u){const v=JSON.stringify(u);try{sessionStorage.setItem('mukotoUser',v)}catc
 clear(){const id=ACC.uid();if(API.on)api('auth/logout',{}).catch(()=>{});try{sessionStorage.removeItem('mukotoUser')}catch(e){}try{const l=JSON.parse(localStorage.getItem('mukotoUser'));if(l&&ACC.uid(l)===id)localStorage.removeItem('mukotoUser')}catch(e){}},
 uid(u=ACC.get()){return u?(u.type==='business'?'b:':'c:')+String(u.user||u.email||u.phone||'me').toLowerCase():'guest'},
 biz(){const u=ACC.get();return !!u&&u.type==='business'}};
-const MINE=['cart','favs','addr','liked','recent','opts','saved','follow','notes','fulBy','biz','pic','place','rlikes','rsaved','seenAt','keepx','bought','wk','wkLater','off','ships','contacts'];
+const MINE=['cart','favs','addr','liked','recent','opts','saved','follow','notes','fulBy','biz','pic','place','rlikes','rsaved','seenAt','keepx','bought','wk','wkLater','off','ships','contacts','chp'];
 let S={tab:'home',scope:'near',snap:'low',act:null,cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'}};
 let OLD={};try{const d=JSON.parse(localStorage.getItem('mukoto4')||'{}');for(const k of MINE)if(k in d){OLD[k]=d[k];delete d[k]}Object.assign(S,d,{tab:'home',sid:null,show:null,nav:null,mode:'st'});
 /* Data saved before accounts were separated waits here for the first shopper who signs in. */
