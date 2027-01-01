@@ -153,7 +153,7 @@ const R = {
   'GET img/:id': async (c, b, u, id) => { const i = await c.one('select mime,body from images where hash=$1', [id]); if (!i) no('Not found', 404); return new Response(i.body instanceof Uint8Array ? i.body : Uint8Array.from(String(i.body).replace(/^\\x/, '').match(/../g), h => parseInt(h, 16)), { headers: { 'content-type': i.mime, 'cache-control': 'public, max-age=31536000, immutable', ...HEAD } }); },
 
   'PUT store': async (c, b, u) => {
-    const sid = await shopOf(c, u, 'store'), d = {}; for (const [k, n] of Object.entries({ user: 40, about: 600, a: 160, h: 60, phone: 20, wa: 20, email: 120, social: 200, logo: 9e4, cover: 2e5 })) if (b[k]) d[k] = k === 'logo' || k === 'cover' ? await keepImg(c, u, b[k]) : str(b[k], n, k);
+    const sid = await shopOf(c, u, 'store'), d = {}; for (const [k, n] of Object.entries({ user: 40, about: 600, a: 160, h: 60, phone: 20, wa: 20, email: 120, social: 200, prices: 900, logo: 9e4, cover: 2e5 })) if (b[k]) d[k] = k === 'logo' || k === 'cover' ? await keepImg(c, u, b[k]) : str(b[k], n, k);
     const ll = Array.isArray(b.ll) ? b.ll.map(Number) : []; await c.q(`update stores set name=$2,category=$3,lat=coalesce($4,lat),lng=coalesce($5,lng),open=$6,data=$7,updated_at=now() where id=$1`, [sid, str(b.n, 80, 'Store name'), str(b.c || 'All', 30, 'Category'), Math.abs(ll[0]) <= 90 ? ll[0] : null, Math.abs(ll[1]) <= 180 ? ll[1] : null, b.open !== false, JSON.stringify(d)]); return { ok: true };
   },
   /* The shop's full product list. Anything brought in from an account that is not confirmed stays hidden. */

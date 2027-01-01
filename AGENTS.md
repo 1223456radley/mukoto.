@@ -38,6 +38,7 @@ This is the web app of **Mukoto** (shops, errands, rides, hire and a map for Zim
 | Who uses it | Shoppers, businesses and errand runners. Each has its own first pages (`js/20-screens.js`), home page and bottom bar. |
 | Plans | `PLANL` in `js/04-business-hub.js` must match `server/migrations/` (last change: 007). One package page (`packPage`) for shops and runners. Never add a second design. |
 | Messages | The list, people and contacts are in `js/19c-messages.js`, the chat screen in `js/19d-chat.js` and `css/chat.css`. Shop chats live in `S.msgs`, person to person in `S.dms`; everything besides words is in `e` (migrations 008 and 009), and pictures and recordings are in the phone's own store. Contacts stay on the phone; only numbers are checked. Never add a second inbox or send people to another app to talk. |
+| Prices | `js/18h-prices.js` shows them. Fuel comes from ZERA every six hours (`jobs/prices.py`); prices that places publish themselves are in `jobs/prices.json` with the page and the day they were read; a shop types its own in its profile. Never guess a price and never copy one from a booking site. Directions is always the small round button (`dirB`). |
 | Phone apps | A change people can see here must also be made in the Android and iPhone apps. The map there **is** this map (`js/21-phone-map.js`, opened with `?map=1`): change it here only. |
 | Publish | Work on the branch `source`. `node publish.mjs "what changed"` shrinks the code and pushes it to `main`, which Render serves. Never edit `js/` or `css/` on `main`: they are overwritten. |
 

@@ -90,11 +90,12 @@ const applyProfile=()=>{for(const [id,f] of Object.entries(X.profile)){const s=s
 const prof=id=>X.profile[id]||{};
 const avatar=(id,size)=>`<span aria-hidden="true" style="width:${size}px;height:${size}px;flex:none;border-radius:50%;background:#000 center/cover;color:#fff;display:grid;place-items:center;font-weight:800;${prof(id).logo?`background-image:url(${prof(id).logo})`:''}">${prof(id).logo?'':st(id).n[0]}</span>`;
 const cover=id=>prof(id).cover?`<div style="height:130px;border-radius:18px;background:url(${prof(id).cover}) center/cover"></div>`:'';
-const about=(id,f=prof(id))=>`<div class="box"><p>${f.about||'No description yet.'}</p><p class="sm">${[st(id).a,st(id).h,f.phone&&'Phone '+f.phone,f.wa&&'WhatsApp '+f.wa,f.email,f.social,f.del&&'Delivery available',f.col&&'Collection available'].filter(Boolean).join('<br>')}</p></div>`;
+const about=(id,f=prof(id))=>`<div class="box"><p>${f.about||'No description yet.'}</p><p class="sm">${[st(id).a,st(id).h,f.phone&&'Phone '+f.phone,f.wa&&'WhatsApp '+f.wa,f.email,f.social,f.del&&'Delivery available',f.col&&'Collection available'].filter(Boolean).join('<br>')}</p></div>${pBox(st(id))}`;
 const FIELDS=[['n','Store name'],['user','Username'],['about','Description'],['c','Category'],['a','Location'],['h','Opening hours'],['phone','Phone'],['wa','WhatsApp'],['email','Email'],['social','Social media link']];
 function profilePage(){
 const id=B().sid,s=st(id),f=prof(id),own=ownList();
 if(editing)return `${head('user','Edit profile')}<div class="box">${FIELDS.map(([k,l])=>inp('f_'+k,l,f[k]??s[k]??'')).join('')}
+<label for="f_prices">Fixed prices, one on each line</label><textarea id="f_prices" class="f" rows="4" maxlength="900" placeholder="Single room $50 a night">${esc(f.prices||'')}</textarea>
 <label for="logo">Logo</label><input id="logo" type="file" accept="image/*" data-img="logo"><label for="cover">Cover image</label><input id="cover" type="file" accept="image/*" data-img="cover">
 ${[['del','Delivery available'],['col','Collection available']].map(([k,l])=>`<label><input type="checkbox" id="f_${k}" ${f[k]?'checked':''}> ${l}</label>`).join('')}
 <button class="btn w" data-p="save">Save profile</button><button class="btn g w" data-p="cancel">Cancel</button></div>`;
@@ -112,7 +113,7 @@ if(a==='edit')editing=true;else if(a==='cancel')editing=false;else if(a==='view'
 else if(a==='store'){S.sid=id;S.q='';S.tab='store';scrollTo(0,0)}
 else if(a==='share'){const x=[st(id).n,st(id).a,prof(id).phone].filter(Boolean).join(', ');if(navigator.share)navigator.share({text:x}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>toast('Store details copied'),()=>toast('Could not copy'));else toast('Sharing is not supported here');return}
 else if(a==='logout'){ACC.clear();location.hash='';location.reload();return}
-else if(a==='save'){const f=Object.assign({},prof(id));for(const [k] of FIELDS)f[k]=document.getElementById('f_'+k).value.replace(/[<>"]/g,'').trim();if(!f.n){toast('Add a store name');return}for(const k of ['del','col'])f[k]=document.getElementById('f_'+k).checked;X.profile[id]=f;if(!keep())return;applyProfile();editing=false;toast('Profile saved')}
+else if(a==='save'){const f=Object.assign({},prof(id));for(const [k] of FIELDS)f[k]=document.getElementById('f_'+k).value.replace(/[<>"]/g,'').trim();if(!f.n){toast('Add a store name');return}f.prices=document.getElementById('f_prices').value.replace(/[<>"]/g,'').trim();for(const k of ['del','col'])f[k]=document.getElementById('f_'+k).checked;X.profile[id]=f;if(!keep())return;applyProfile();editing=false;toast('Profile saved')}
 render()});
 /* Photos are resized before saving; the form keeps its typed values. */
 document.addEventListener('change',ev=>{const t=ev.target,k=t.dataset&&t.dataset.img;if(!k||!t.files[0])return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,(k==='logo'?256:900)/im.width);c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const id=B().sid;(X.profile[id]=X.profile[id]||{})[k]=c.toDataURL('image/jpeg',.8);if(keep())toast('Photo saved')};im.onerror=()=>toast('Could not read that image');im.src=URL.createObjectURL(t.files[0])});

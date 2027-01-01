@@ -1,0 +1,84 @@
+{
+ "fuel": {
+  "petrol": 1.98,
+  "diesel": 2.01,
+  "zpetrol": 52.63,
+  "zdiesel": 53.31,
+  "d": "2026-12-11"
+ },
+ "places": [
+  {
+   "c": "Stays",
+   "n": "Cumberland Guest Lodge",
+   "from": 1,
+   "by": "Their own website",
+   "u": "https://cumberlandguestlodge.com/rooms-2/",
+   "t": "2027-01-01",
+   "rows": [
+    [
+     "Single room",
+     50,
+     "a night, breakfast included"
+    ],
+    [
+     "Standard room for 2",
+     60,
+     "a night, breakfast included"
+    ],
+    [
+     "Deluxe room for 2",
+     80,
+     "a night, breakfast included"
+    ],
+    [
+     "Premium room for 2",
+     100,
+     "a night, breakfast included"
+    ]
+   ]
+  },
+  {
+   "id": "t39",
+   "n": "Victoria Falls",
+   "by": "ZimParks fees for 2026",
+   "u": "https://www.tourismupdate.com/article/zimparks-increases-fees",
+   "t": "2027-01-01",
+   "rows": [
+    [
+     "Zimbabwe residents",
+     7,
+     "each"
+    ],
+    [
+     "International visitors",
+     58,
+     "each"
+    ]
+   ]
+  },
+  {
+   "id": "t41",
+   "n": "Mana Pools National Park",
+   "by": "ZimParks fees for 2026",
+   "u": "https://www.tourismupdate.com/article/zimparks-increases-fees",
+   "t": "2027-01-01",
+   "rows": [
+    [
+     "Zimbabwe residents",
+     8,
+     "each, a day"
+    ],
+    [
+     "SADC visitors",
+     18,
+     "each, a day"
+    ],
+    [
+     "International visitors",
+     24,
+     "each, a day"
+    ]
+   ]
+  }
+ ]
+}
