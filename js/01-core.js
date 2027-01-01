@@ -366,7 +366,7 @@ const sc=(s)=>`<button class="sc big ph" data-a="store" data-v="${s.id}" style="
 const homeNews=()=>{try{return newsN()}catch(e){return 0}};
 function home(){
 const o=myO().find(x=>!fin(x)),deals=P.filter(p=>p.o&&near(st(p.sid)));
-return `<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><button class="circ" data-loc="open" aria-label="Location">${ic('pin')}</button><button class="circ" data-q="notes" aria-label="Notifications">${ic('bell')}${(n=>n?`<i>${n}</i>`:'')(homeNews())}</button><button class="circ ph" data-me style="${pic()?`background-image:url('${pic()}')`:'background-color:#fff'}" aria-label="My profile">${pic()?'':ic('user')}</button></div></div>
+return `<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><button class="circ" data-loc="open" aria-label="Location">${ic('pin')}</button><button class="circ" data-q="notes" aria-label="Notifications">${ic('bell')}${(n=>n?`<i>${n}</i>`:'')(homeNews())}</button><button class="circ ph" data-me style="${pic()?`background-image:url('${pic()}')`:''}" aria-label="My profile">${pic()?'':ic('user')}</button></div></div>
 <div class="hhi"></div>${ask('Tell me what you need, I will find it nearby')}
 <div class="rail"><button class="story you" data-q="addreel"><div class="ring">${ic('plus',22)}</div>Add</button>${list().slice(0,8).map(s=>`<button class="story" data-a="store" data-v="${s.id}"><div class="ring"><b class="ph" style="${sImg(s,120,120)}"></b></div>${s.n.split(' ')[0]}</button>`).join('')}</div>
 ${cats()}
