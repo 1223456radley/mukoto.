@@ -147,7 +147,8 @@ def do_coming():
     o.sort(key=lambda x:(0 if x.get('seed') else 1 if x.get('news') else 2,-int((x['t'] or '0').replace('-',''))));save('coming.json',o[:160]);return len(o)
 import sites,shutil
 shutil.copy(HERE+'/app.json',OUT+'/app.json')
-part('sites',lambda:sites.run(get,load,save,NOW,OUT));part('towns',do_towns);part('tour',do_tour);part('brands',do_brands);part('coming',do_coming)
+import prices
+part('prices',lambda:prices.run(get,load,save));part('sites',lambda:sites.run(get,load,save,NOW,OUT));part('towns',do_towns);part('tour',do_tour);part('brands',do_brands);part('coming',do_coming)
 try:
     import events
     part('events',lambda:events.run(get,load,save,NOW))
