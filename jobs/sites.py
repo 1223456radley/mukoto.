@@ -51,8 +51,16 @@ def run(get,load,save,NOW,OUT):
     for n,d in B:
         r=C.get(d) or {}
         if r.get('match') and (r.get('logo') or r.get('icon')): N[n]=[r.get('logo') or r['icon'],r.get('img',''),'https://www.'+d+'/']
-    for n,d in B:
-        if n not in N: N[n]=[f'https://www.google.com/s2/favicons?domain={d}&sz=128','','https://www.'+d+'/']
+    # A small icon is the last choice. A site that is gone gives a blurry globe, and a tiny icon looks worse than a photo.
+    def icon(x):
+        u=f'https://www.google.com/s2/favicons?domain={x[1]}&sz=128'
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=12) as r: b=r.read(40)
+            return x,u if b[:4]!=b'\x89PNG' or int.from_bytes(b[16:20],'big')>=48 else ''
+        except Exception: return x,''
+    with cf.ThreadPoolExecutor(8) as ex:
+        for (n,d),u in ex.map(icon,[x for x in B if x[0] not in N]):
+            if u: N[n]=[u,'','https://www.'+d+'/']
     BR=load('raw_brands.json',{})
     save('logos.json',N)
     dead=[]
