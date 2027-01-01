@@ -82,6 +82,17 @@ const R = {
     if (!u) no('Wrong username, email or password', 401); if (u.status !== 'active') no('This account is suspended', 403); return [meOut(u), await signIn(c, u.id)];
   },
   'POST auth/logout': async c => { const t = (c.req.headers.get('cookie') || '').match(/mk=([A-Za-z0-9_-]{43})/); if (t) await c.q(`delete from sessions where token=decode($1,'hex')`, [await sha(t[1])]); return [{ ok: true }, { 'set-cookie': 'mk=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }]; },
+  /* Both app stores ask for this: a person can remove their account themselves. Finished orders stay for the shop's books, without the name. */
+  'POST me/delete': async (c, b, u) => {
+    need(u); await c.limit('wipe:' + u.id, 10); if (u.role === 'admin') no('An administrator account is removed from the CRM', 403);
+    if (!await c.one('select 1 from users where id=$1 and pass=crypt($2,pass)', [u.id, String(b.pass || '')])) no('That password is not right', 403);
+    if (await c.one(`select 1 from orders where status='open' and (buyer=$1 or store_id=$2) union all select 1 from errands where (customer=$1 or carrier=$1) and step between 1 and 3 limit 1`, [u.id, u.store_id])) no('Finish or cancel your open orders and errands first', 409);
+    await c.q(`with a as (update users set username='gone-'||left(replace(id::text,'-',''),20),email=id||'@deleted.invalid',name='Deleted account',phone='',pass='x',status='suspended',biz=null,state='{}',social='{}' where id=$1),
+      b as (delete from sessions where user_id=$1),d as (delete from dms where $1 in (sender,receiver)),e as (delete from messages where customer=$1),f as (delete from notifications where user_id=$1),g as (delete from runner_docs where user_id=$1),h as (delete from runner_checks where user_id=$1),
+      i as (delete from presence where user_id=$1),j as (delete from blocks where $1 in (by_user,who)),k as (delete from chat_media where owner=$1),l as (delete from store_staff where user_id=$1),m as (update orders set data='{}' where buyer=$1),n as (delete from errands where customer=$1 and carrier is null),
+      o as (update stores set name='Closed shop',open=false,lat=null,lng=null,data='{}' where owner=$1),p as (delete from products where store_id=$2),r as (delete from store_links where store_id=$2),s as (delete from tiktok where store_id=$2) delete from meta where store_id=$2`, [u.id, u.store_id || '']);
+    return [{ ok: true }, { 'set-cookie': 'mk=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }];
+  },
   'GET me': async (c, b, u) => meOut(need(u)),
   'PUT me': async (c, b, u) => { need(u); await c.q('update users set name=$2,phone=$3 where id=$1', [u.id, str(b.name, 80, 'Name'), str(b.phone, 20, 'Phone number')]); return { ok: true }; },
   /* Saved items, cart and other personal things follow the account from phone to phone. */

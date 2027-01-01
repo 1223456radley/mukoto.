@@ -9,7 +9,7 @@ const vs = [/name="version" content="(build \d+)"/.exec(readFileSync('index.html
 git('fetch', '-q', 'origin', 'main'); const at = mkdtempSync(join(tmpdir(), 'mukoto-')); git('worktree', 'add', '-q', '--detach', at, 'origin/main');
 try {
   for (const d of ['js', 'css', 'server']) rmSync(join(at, d), { recursive: true, force: true });
-  for (const f of ['index.html', 'crm.html', 'sw.js', 'manifest.webmanifest', 'vendor', 'jobs', '.github', ...readdirSync('.').filter(f => /^icon-\d+\.png$/.test(f))]) cpSync(f, join(at, f), { recursive: true });
+  for (const f of ['index.html', 'crm.html', 'privacy.html', 'terms.html', 'sw.js', 'manifest.webmanifest', 'vendor', 'jobs', '.github', ...readdirSync('.').filter(f => /^icon-\d+\.png$/.test(f))]) cpSync(f, join(at, f), { recursive: true });
   for (const d of ['js', 'css']) for (const f of readdirSync(d)) { cpSync(join(d, f), join(at, d, f)); writeFileSync(join(at, d, f), transformSync(readFileSync(join(d, f), 'utf8'), { loader: d, minify: true, charset: 'utf8', legalComments: 'none', target: ['safari15', 'chrome100'] }).code); }
   const note = 'This branch is made by `publish.mjs`. Do not edit `js/` or `css/` here. The readable code, its rules (AGENTS.md) and the server are on the branch `source`.\n'; for (const f of ['README.md', 'AGENTS.md', 'CLAUDE.md']) writeFileSync(join(at, f), note);
   if (dry) { console.log(at); process.exit(0); }

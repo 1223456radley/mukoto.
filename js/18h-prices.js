@@ -16,3 +16,5 @@ const pBox=s=>{const p=pricesOf(s);return p?`<div class="box"><b>Prices</b>${pLi
 const pTags=s=>{const p=pricesOf(s);return p?`<div class="ptags">${p.rows.slice(0,3).map(r=>`<span class="ftag">${ic(isFuel(s)?'fuel':'card',14)}${esc(r[0].replace(' (E20)',''))} ${esc(r[1])}</span>`).join('')}</div>`:''};
 /* On the cards: fuel shows both prices, other places show the lowest one. */
 const pcP=pc;pc=s=>{const p=pricesOf(s);if(!p)return pcP(s);const t=isFuel(s)?['Petrol '+p.rows[0][1],'Diesel '+p.rows[1][1]]:[(p.from?'From ':'')+p.rows[0][1]+(p.rows[0][2]?' '+p.rows[0][2]:'')];return pcP(s).replace('<div class="pcb">',()=>`<b class="pcp">${t.map(x=>`<span>${esc(x)}</span>`).join('')}</b><div class="pcb">`)};
+/* ---------- The Stays page opens with the booking sites ---------- */
+const storesP=stores;stores=function(){const h=storesP();return S.cat==='Stays'&&S.coll==null&&!S.q&&TRV.length?h.replace(/<div class="pgrid/,()=>stayBook()+'<div class="pgrid'):h};

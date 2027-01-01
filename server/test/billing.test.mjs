@@ -135,3 +135,9 @@ test('typing and last seen stay between the two people, and a block hides them',
   const w = (as, u) => call(as, 'GET', 'chat/with?u=' + encodeURIComponent(u)); assert.equal(ok(await w('uma', 'b:vic')).typing, false); ok(await call('vic', 'POST', 'chat/typing', { u: 'b:uma' })); const p = ok(await w('uma', 'b:vic')); assert.equal(p.typing, true); assert.ok(Date.now() - p.at < 20000); assert.equal(ok(await w('wes', 'b:vic')).typing, false);
   ok(await call('vic', 'POST', 'dm/block', { u: 'b:uma' })); { const r = ok(await w('uma', 'b:vic')); assert.equal(r.at, 0); assert.equal(r.typing, false); } ok(await call('vic', 'POST', 'dm/block', { u: 'b:uma', off: true })); assert.ok(ok(await w('uma', 'b:vic')).at > 0);
 });
+test('a person can delete their own account, and nothing with their name is left', async () => {
+  const S = await seller('xen'); await pay('xen', 20); ok(await plan('xen', 'starter')); await buyer('yas'); await sell('xen', 'yas', S); ok(await call('yas', 'POST', 'dm', { id: 'dgone1', to: 'c:boss', x: 'Hello' }));
+  assert.equal((await call('yas', 'POST', 'me/delete', { pass: 'wrong' })).s, 403); ok(await call('yas', 'POST', 'orders', { id: 'openx', ref: 'MK-X', sid: S, pids: [['z1', 1]], ful: 'collect', name: 'Yas', phone: '077' })); assert.equal((await call('yas', 'POST', 'me/delete', { pass: 'password1' })).s, 409);
+  await q(`update orders set status='cancelled' where id='openx'`); ok(await call('yas', 'POST', 'me/delete', { pass: 'password1' })); assert.equal((await call('yas', 'GET', 'me')).s, 401); assert.equal((await call('zed', 'POST', 'auth/login', { id: 'yas', pass: 'password1' })).s, 401);
+  for (const t of ['users', 'orders', 'dms', 'messages']) assert.ok(!/yas/i.test(JSON.stringify(await q(`select * from ${t}`))), t); ok(await call('xen', 'POST', 'me/delete', { pass: 'password1' })); assert.ok(!ok(await call('tariro', 'GET', 'catalog')).stores.some(s => s.id === S)); await buyer('yas');
+});
