@@ -463,8 +463,6 @@ const STPT={Pending:'Waiting for the store to accept',Accepted:'The store has yo
 const stepRow=(L,s,hist,say=x=>x)=>`<div class="rmap" role="list">${L.map((x,k)=>{const done=k<s||k===L.length-1&&s>=k,now=k===s&&!done,t=hist&&hist[k];return `<div class="rsp ${done?'d':now?'n':''}" role="listitem"><i>${ic(done?'check':STPI[x]||'clock',20)}</i><b>${say(x)}</b>${t?`<span>${fm(t)}</span>`:''}<small>${STPT[x]?say(STPT[x]):''}</small>${now?'<em>Now</em>':''}</div>`}).join('')}</div>`;
 window.addEventListener('DOMContentLoaded',()=>{const a=mapUI,b=render;mapUI=function(){a();stepNow()};render=function(){b();stepNow()}});
 const stepNow=()=>document.querySelectorAll('.rmap').forEach(e=>{const n=e.querySelector(".n")||[...e.querySelectorAll('.d')].pop();if(n)e.scrollLeft=n.offsetLeft-(e.clientWidth-n.offsetWidth)/2});
-/* Opened inside the Android or iPhone app as its map (js/21-phone-map.js). */
-const PHM=new URLSearchParams(location.search).has('map');if(PHM)document.documentElement.classList.add('phm');
 async function loadNav(){const i=navInfo(),N=S.nav;if(!i)return;N.r=null;let r,all=[];
 try{all=await getRoutes(i.from,i.to,i.rid?'car':N.how||'car',0);if(all[0])r=all[0]}catch(_){r={approx:true}}
 if(!S.nav||S.nav!==N)return;if(!all.length){const none=!r;r={c:[i.from,i.to],k:+hv(i.from,i.to).toFixed(1),m:0,st:[],none,approx:!none}}
@@ -505,7 +503,7 @@ map.on('moveend',onMove);map.on('load',()=>{mapReady=true;if(S.mode==='nav')pins
 /* Ask the browser for the real position so stores and errands sort by what is actually near the shopper. */
 let locAsked=0;
 function tryLocate(manual){if(!navigator.geolocation){if(manual)toast('Location is not available on this device');return}
-if(!manual&&(PHM||S.located||locAsked))return;if(!manual)locAsked=1;
+if(!manual&&(S.located||locAsked))return;if(!manual)locAsked=1;
 navigator.geolocation.getCurrentPosition(p=>{S.located=true;S.me=[p.coords.latitude,p.coords.longitude];
 if(manual)toast('Using your location');if(S.err.name==='My location'){S.err.dest=S.me;S.err.routeKey=null}if(map&&S.tab==='map'){mapUI();if(S.mode==='st'&&S.scope==='near'&&!S.show)nearView()}else if(S.tab!=='biz'&&S.tab!=='checkout')render()},
 ()=>{if(manual)toast('Allow location access to show places near you')},{enableHighAccuracy:false,timeout:9000,maximumAge:600000})}
