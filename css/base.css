@@ -235,7 +235,7 @@ nav i{position:absolute;top:2px;right:0;background:#fff;color:#000;font:700 11px
 .rn{position:relative;width:40px;height:40px;border-radius:50%;background:#000;color:#fff;border:3px solid #fff;box-shadow:0 3px 10px #0005;display:grid;place-items:center}.rn i{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 1px 4px #0005}
 .ht{display:flex;align-items:center;gap:8px}
 .reel .ryt{overflow:hidden}.reel .ryt iframe{top:-90px;height:calc(100% + 180px)}
-@media (max-height:720px){.reel .rrail{gap:8px}.reel .rav{width:40px;height:40px}}.pimg{height:48vh;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px}.pprice{font-size:24px}.fv{background:#000;color:#fff}
+@media (max-height:720px){.reel .rrail{gap:8px}.reel .rav{width:40px;height:40px}}.pimg{height:48vh;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px}.pprice{font-size:24px}
 .popts{flex-wrap:wrap;justify-content:space-between;margin:16px 0}.szb{width:28px;height:28px;border-radius:50%;background:#efefef;font-size:12px}.szb.on{background:#000;color:#fff}.sw{width:26px;height:26px;border-radius:50%;border:1px solid #999}.sw.on{outline:2px solid #000;outline-offset:2px}.btn.out{background:#fff;color:#000;border:1px solid #999}
 .xrail .ex{flex:none;width:140px;height:120px}
 .reel .ryt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

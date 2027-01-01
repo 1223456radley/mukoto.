@@ -3,8 +3,7 @@
 const gridPics=L=>{const s=new Set();return L.filter(u=>u&&!s.has(u)&&s.add(u)).slice(0,3)};
 const cityPics=s=>{const t=picCity(s);if(!t)return[];const L=[t.img,...(t.more||[]).map(x=>x[0])],k=seed(s.n||'x')%L.length;return L.slice(k).concat(L.slice(0,k))};
 const dBg=u=>/^background/.test(u)?u:`background:#e4e4e8 ${cssU(u)} center/cover no-repeat`;
-function dPage(o){const L=o.pics;return `<div class="zp dp ${o.cls||''}"><div class="zbar">${ic(o.bar[0],17)}<span>${esc(o.bar[1])}</span></div>
-<div class="zgal"><div class="dmain" ${o.full?`data-dfull="${esc(o.full)}"`:''} role="img" aria-label="${esc(o.name)}" style="${dBg(L[0]||'background:#d9d9de')}"></div>${L.length>1?`<div class="zth">${L.map((u,i)=>`<button data-dth aria-label="Photo ${i+1}" style="${dBg(u)}"></button>`).join('')}</div>`:''}</div>
+function dPage(o){const L=o.pics;return `<div class="zp dp ${o.cls||''}"><div class="zgal"><i class="zbar">${ic(o.bar[0],14)}<span>${esc(o.bar[1])}</span></i><div class="dmain" ${o.full?`data-dfull="${esc(o.full)}"`:''} role="img" aria-label="${esc(o.name)}" style="${dBg(L[0]||'background:#d9d9de')}"></div>${L.length>1?`<div class="zth">${L.map((u,i)=>`<button data-dth aria-label="Photo ${i+1}" style="${dBg(u)}"></button>`).join('')}</div>`:''}</div>
 ${o.top||''}<h2>${esc(o.name)}${o.tick?BT:''}</h2>${o.sub?`<p class="mute">${esc(o.sub)}</p>`:''}
 <div class="zperks">${o.perks.map(([i,t])=>`<div>${ic(i,22)}<span>${esc(t)}</span></div>`).join('')}</div>
 <div class="row" style="gap:12px"><b class="pprice">${esc(o.big)}</b>${o.tag?`<span class="tg d">${esc(o.tag)}</span>`:''}</div>${o.mid||''}

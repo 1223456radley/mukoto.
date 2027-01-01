@@ -84,7 +84,7 @@ set(u){const v=JSON.stringify(u);try{sessionStorage.setItem('mukotoUser',v)}catc
 clear(){const id=ACC.uid();if(API.on)api('auth/logout',{}).catch(()=>{});try{sessionStorage.removeItem('mukotoUser')}catch(e){}try{const l=JSON.parse(localStorage.getItem('mukotoUser'));if(l&&ACC.uid(l)===id)localStorage.removeItem('mukotoUser')}catch(e){}},
 uid(u=ACC.get()){return u?(u.type==='business'?'b:':'c:')+String(u.user||u.email||u.phone||'me').toLowerCase():'guest'},
 biz(){const u=ACC.get();return !!u&&u.type==='business'}};
-const MINE=['cart','favs','addr','liked','recent','opts','saved','follow','notes','fulBy','biz','pic','place','rlikes','rsaved','seenAt','keepx','bought','wk','wkLater','off','ships'];
+const MINE=['cart','favs','addr','liked','recent','opts','saved','follow','notes','fulBy','biz','pic','place','rlikes','rsaved','seenAt','keepx','bought','wk','wkLater','off','ships','contacts'];
 let S={tab:'home',scope:'near',snap:'low',act:null,cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'}};
 let OLD={};try{const d=JSON.parse(localStorage.getItem('mukoto4')||'{}');for(const k of MINE)if(k in d){OLD[k]=d[k];delete d[k]}Object.assign(S,d,{tab:'home',sid:null,show:null,nav:null,mode:'st'});
 /* Data saved before accounts were separated waits here for the first shopper who signs in. */
@@ -93,14 +93,14 @@ if(Object.keys(OLD).length&&!localStorage.getItem('mukotoMe:old'))localStorage.s
 function loadMe(){const u=ACC.get(),k='mukotoMe:'+ACC.uid();let d=null;try{d=JSON.parse(localStorage.getItem(k));
 if(!d&&u&&!ACC.biz()){d=JSON.parse(localStorage.getItem('mukotoMe:old'));if(d){delete d.biz;localStorage.setItem(k,JSON.stringify(d));localStorage.removeItem('mukotoMe:old')}}}catch(e){}
 for(const f of MINE)delete S[f];
-Object.assign(S,{cart:{},favs:[],fulBy:{},off:undefined,ships:undefined,biz:{role:'',name:'',car:'',mode:'walk',online:false,sid:'s1',tab:'jobs'}},d||{});
+Object.assign(S,{cart:{},favs:[],contacts:[],fulBy:{},off:undefined,ships:undefined,biz:{role:'',name:'',car:'',mode:'walk',online:false,sid:'s1',tab:'jobs'}},d||{});
 if(u&&!ACC.biz())[...S.orders,...S.errands].forEach(o=>{if(!o.by)o.by=ACC.uid()});
 if(S.place&&S.place.me){S.me=S.place.me;S.located=true;S.radius=S.place.radius}else if(S.radius){S.radius=undefined;S.located=false}
 S.req=S.job=S.nav=S.show=null}
 loadMe();
 const mineO=o=>o.by===ACC.uid(),myO=()=>S.orders.filter(mineO),myE=()=>S.errands.filter(mineO);
 (S.xst||[]).forEach(x=>ST.push(x));
-let save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({orders:S.orders,errands:S.errands,closed:S.closed,edits:S.edits,myreels:S.myreels,socs:S.socs,xst:S.xst,msgs:S.msgs,rcom:S.rcom,reports:S.reports}));if(ACC.get())localStorage.setItem('mukotoMe:'+ACC.uid(),JSON.stringify(Object.fromEntries(MINE.map(k=>[k,S[k]]))));return true}catch(e){return false}};
+let save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({orders:S.orders,errands:S.errands,closed:S.closed,edits:S.edits,myreels:S.myreels,socs:S.socs,xst:S.xst,msgs:S.msgs,dms:S.dms,rcom:S.rcom,reports:S.reports}));if(ACC.get())localStorage.setItem('mukotoMe:'+ACC.uid(),JSON.stringify(Object.fromEntries(MINE.map(k=>[k,S[k]]))));return true}catch(e){return false}};
 const $=s=>document.querySelector(s),M=n=>'$'+n.toFixed(2),Mp=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0)),pr=p=>p.o||p.p,st=i=>ST.find(s=>s.id===i)||PLX[i],pd=i=>{const x=P.find(p=>p.id===i);if(x||!i||!i.includes('@'))return x;const[base,sid]=i.split('@'),t=P.concat(FX).find(p=>p.id===base);return t&&st(sid)?Object.assign({},t,{id:i,sid,base,o:null}):undefined};
 /* Sample items for shops that have not uploaded a catalogue yet. */
 const FX=[{id:'f1',n:'Mandarin collar shirt',kw:'shirt',p:12},{id:'f2',n:'Cotton T-shirt',kw:'tshirt',p:6}];
@@ -363,10 +363,11 @@ const ask=ph=>`<div class="pill ask">${ic('search',18)}<input id="q" type="searc
 const cats=()=>`<div class="cats">${CATS.map(([c,i])=>`<button class="cat ${S.cat===c?'on':''}" data-a="cat" data-v="${c}"><i>${ic(i,24)}</i>${c}</button>`).join('')}</div>`;
 const sc=(s)=>`<button class="sc big ph" data-a="store" data-v="${s.id}" style="${sImg(s)}"><span class="b">${ic(s.v?'check':'store',14)}${s.v?'Verified':joined(s)?'On Mukoto':'Public listing'}</span><h3>${s.n}</h3><span class="sm" style="max-width:68%">${s.a} · ${km(s)} km · delivery from ${M(fee(s))}</span></button>`;
 
+const msgBtn=()=>{let n=0;try{n=msgN()}catch(e){}return `<button class="circ" data-ms="open" aria-label="Messages">${ic('chat')}${n?`<i>${n}</i>`:''}</button>`};
 const homeNews=()=>{try{return newsN()}catch(e){return 0}};
 function home(){
 const o=myO().find(x=>!fin(x)),deals=P.filter(p=>p.o&&near(st(p.sid)));
-return `<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><button class="circ" data-loc="open" aria-label="Location">${ic('pin')}</button><button class="circ" data-q="notes" aria-label="Notifications">${ic('bell')}${(n=>n?`<i>${n}</i>`:'')(homeNews())}</button><button class="circ ph" data-me style="${pic()?`background-image:url('${pic()}')`:''}" aria-label="My profile">${pic()?'':ic('user')}</button></div></div>
+return `<div class="row sp hrow"><span></span><div class="row" style="gap:8px"><button class="circ" data-loc="open" aria-label="Location">${ic('pin')}</button>${msgBtn()}<button class="circ" data-q="notes" aria-label="Notifications">${ic('bell')}${(n=>n?`<i>${n}</i>`:'')(homeNews())}</button><button class="circ ph" data-me style="${pic()?`background-image:url('${pic()}')`:''}" aria-label="My profile">${pic()?'':ic('user')}</button></div></div>
 <div class="hhi"></div>${ask('Tell me what you need, I will find it nearby')}
 <div class="rail"><button class="story you" data-q="addreel"><div class="ring">${ic('plus',22)}</div>Add</button>${list().slice(0,8).map(s=>`<button class="story" data-a="store" data-v="${s.id}"><div class="ring"><b class="ph" style="${sImg(s,120,120)}"></b></div>${s.n.split(' ')[0]}</button>`).join('')}</div>
 ${cats()}
