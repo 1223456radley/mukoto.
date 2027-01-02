@@ -83,7 +83,9 @@ const ACC={get(){try{const v=sessionStorage.getItem('mukotoUser');if(v)return JS
 set(u){const v=JSON.stringify(u);try{sessionStorage.setItem('mukotoUser',v)}catch(e){}localStorage.setItem('mukotoUser',v)},
 clear(){const id=ACC.uid();if(API.on)api('auth/logout',{}).catch(()=>{});try{sessionStorage.removeItem('mukotoUser')}catch(e){}try{const l=JSON.parse(localStorage.getItem('mukotoUser'));if(l&&ACC.uid(l)===id)localStorage.removeItem('mukotoUser')}catch(e){}},
 uid(u=ACC.get()){return u?(u.type==='business'?'b:':'c:')+String(u.user||u.email||u.phone||'me').toLowerCase():'guest'},
-biz(){const u=ACC.get();return !!u&&u.type==='business'}};
+biz(){const u=ACC.get();return !!u&&u.type==='business'},
+/* Looking around without an account: everything can be seen and saved, and ACC.ask (js/20-screens.js) opens the log in page when something needs a name. */
+guest(){try{return !ACC.get()&&localStorage.getItem('mukotoGuest')==='1'}catch(e){return false}}};
 const MINE=['cart','favs','addr','liked','recent','opts','saved','follow','notes','fulBy','biz','pic','place','rlikes','rsaved','seenAt','keepx','bought','wk','wkLater','off','ships','contacts','chp'];
 let S={tab:'home',scope:'near',snap:'low',act:null,cat:'All',q:'',sid:null,cart:{},orders:[],errands:[],favs:[],me:[-17.8292,31.0522],located:false,show:null,mode:'st',low:false,bounded:false,ful:'delivery',fulBy:{},filt:{area:'',maxKm:0,maxFee:0,minRat:0,sort:'near'},filtOpen:false,nav:null,req:null,job:null,err:{type:ERR[0],desc:'',dest:null,name:'',pickup:null,pickName:'',km:0,min:0,offer:0,coords:null,auto:false,touched:false,routes:null,ri:0,state:'idle',sugg:null,tier:'Standard',tf:'to'}};
 let OLD={};try{const d=JSON.parse(localStorage.getItem('mukoto4')||'{}');for(const k of MINE)if(k in d){OLD[k]=d[k];delete d[k]}Object.assign(S,d,{tab:'home',sid:null,show:null,nav:null,mode:'st'});
@@ -100,7 +102,7 @@ S.req=S.job=S.nav=S.show=null}
 loadMe();
 const mineO=o=>o.by===ACC.uid(),myO=()=>S.orders.filter(mineO),myE=()=>S.errands.filter(mineO);
 (S.xst||[]).forEach(x=>ST.push(x));
-let save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({orders:S.orders,errands:S.errands,closed:S.closed,edits:S.edits,myreels:S.myreels,socs:S.socs,xst:S.xst,msgs:S.msgs,dms:S.dms,rcom:S.rcom,reports:S.reports}));if(ACC.get())localStorage.setItem('mukotoMe:'+ACC.uid(),JSON.stringify(Object.fromEntries(MINE.map(k=>[k,S[k]]))));return true}catch(e){return false}};
+let save=()=>{try{localStorage.setItem('mukoto4',JSON.stringify({orders:S.orders,errands:S.errands,closed:S.closed,edits:S.edits,myreels:S.myreels,socs:S.socs,xst:S.xst,msgs:S.msgs,dms:S.dms,rcom:S.rcom,reports:S.reports}));if(ACC.get()||ACC.guest())localStorage.setItem('mukotoMe:'+ACC.uid(),JSON.stringify(Object.fromEntries(MINE.map(k=>[k,S[k]]))));return true}catch(e){return false}};
 const $=s=>document.querySelector(s),M=n=>'$'+n.toFixed(2),Mp=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0)),pr=p=>p.o||p.p,st=i=>ST.find(s=>s.id===i)||PLX[i],pd=i=>{const x=P.find(p=>p.id===i);if(x||!i||!i.includes('@'))return x;const[base,sid]=i.split('@'),t=P.concat(FX).find(p=>p.id===base);return t&&st(sid)?Object.assign({},t,{id:i,sid,base,o:null}):undefined};
 /* Sample items for shops that have not uploaded a catalogue yet. */
 const FX=[{id:'f1',n:'Mandarin collar shirt',kw:'shirt',p:12},{id:'f2',n:'Cotton T-shirt',kw:'tshirt',p:6}];

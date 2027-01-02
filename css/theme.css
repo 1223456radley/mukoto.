@@ -277,3 +277,4 @@ body:has(#note) #toast{top:max(148px,calc(env(safe-area-inset-top) + 140px))!imp
 .tvr{margin-bottom:18px}.tvr .tvc{flex:0 0 270px;width:270px;background:#fff;border-radius:22px;padding:12px;text-align:left}
 /* The words stay where they are, the part a finger can press is 44 high. */
 .va{position:relative}.va::after{content:'';position:absolute;inset:-14px -8px}
+.gback{position:absolute;left:18px;top:max(18px,env(safe-area-inset-top));box-shadow:none;border:1px solid #ddd;z-index:1}.ign0 .btn.w+.btn{margin-top:10px}
