@@ -3,7 +3,7 @@
 /* ---------- Blue tick: a real place from public map records ---------- */
 const isPub=s=>!!s&&!joined(s)&&!s.srv&&!goneOf(s);
 const BT='<svg class="btk" viewBox="0 0 24 24" role="img" aria-label="Verified public place"><path fill="#1d9bf0" d="M22.250 12c0-1.430-.88-2.670-2.190-3.340.46-1.390.2-2.900-.81-3.910s-2.520-1.270-3.910-.81c-.66-1.310-1.910-2.190-3.340-2.190s-2.670.88-3.330 2.190c-1.400-.46-2.910-.2-3.920.81s-1.260 2.520-.8 3.910c-1.310.67-2.200 1.910-2.200 3.340s.89 2.670 2.200 3.340c-.46 1.390-.21 2.900.8 3.910s2.520 1.260 3.910.81c.67 1.310 1.910 2.190 3.340 2.190s2.680-.88 3.340-2.190c1.390.45 2.900.2 3.910-.81s1.270-2.520.81-3.910c1.310-.67 2.190-1.910 2.190-3.340z"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.200 12.300 2.600 2.600 5-5.400"/></svg>';
-const tickIn=(h,s)=>{if(!isPub(s))return h;const n=esc(s.n);for(const [a,b] of [[`<b>${n}</b>`,`<b>${n}${BT}</b>`],[`<h2 style="font-size:24px">${n}</h2>`,`<h2 style="font-size:24px">${n}${BT}</h2>`],[`<h3>${s.n}</h3>`,`<h3>${s.n}${BT}</h3>`],[`<h3>${n}</h3>`,`<h3>${n}${BT}</h3>`]])if(h.includes(a))return h.replace(a,b);return h};
+const tickIn=(h,s)=>{if(!isPub(s))return h;const n=esc(s.n);for(const [a,b] of [[`<b>${n}</b>`,`<b>${n}${BT}</b>`],[`<h2 style="font-size:24px">${n}</h2>`,`<h2 style="font-size:24px">${n}${BT}</h2>`],[`<h3>${n}</h3>`,`<h3>${n}${BT}</h3>`]])if(h.includes(a))return h.replace(a,b);return h};
 const pcT=pc;pc=s=>tickIn(pcT(s),s);
 const selCT=selCard;selCard=s=>tickIn(selCT(s),s);
 const homeT=home;home=function(){return homeT().replace(/(<button class="(?:arc|fdc|trc)[^"]*"[^>]*data-(?:v|tr)="([^"]+)"[\s\S]*?<b>)([^<]+)(<\/b>)/g,(m,a,v,n,c)=>{const s=st(v)||PLX['q'+v];return isPub(s)?a+n+BT+c:m})};
